@@ -52,16 +52,18 @@ def completeness(decided: list[Decided]) -> float:
 
 def blocking(decided: list[Decided]) -> list[Decided]:
     """Items that stop a PASS: must requirements / constraints / deliverables / change requests not PASS, and any
-    FAIL. A must requirement nothing shows (not judged, no evidence) blocks too: it is untested. Stub output does not
-    block (no revision can fix a placeholder), nor does a constraint / deliverable nothing could check."""
+    FAIL. A must requirement or deliverable nothing shows (not judged, no evidence) blocks too: unchecked is not done
+    (2026-11-20: "prompts" and "output files" deliverables nothing checked used to pass silently). Stub output does
+    not block (no revision can fix a placeholder agent), nor does a constraint nothing could check (a process rule)
+    or a deliverable only a person can make / export (``no_action``)."""
     out = []
     for d in decided:
         if d.item.kind == "criterion" or d.verdict == "PASS":
             continue
         if d.check.no_action:
             continue
-        if d.source == "none" and d.item.kind != "requirement":
-            continue     # a constraint / deliverable nothing could check (a process rule, a format): noted, not blocked
+        if d.source == "none" and d.item.kind not in ("requirement", "deliverable"):
+            continue     # a constraint nothing could check (a process rule, a format): noted, not blocked
         if d.verdict == "FAIL" or d.item.priority == "must":
             out.append(d)
     return out
