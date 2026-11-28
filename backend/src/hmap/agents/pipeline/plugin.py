@@ -11,6 +11,7 @@ their agents; they must not add duplicate hooks for these three steps.
 
 from typing import Any
 
+from hmap.agents.pipeline.submission import router as submission_router
 from hmap.core.contracts import ArtifactRef, DomainEvent, TaskGraph
 from hmap.core.contracts.capabilities import CAPABILITY_OUTPUTS, DOCUMENT_EXTRACT, PLAN_GENERATE
 from hmap.core.plugins import ManagerHandle, Plugin, hook
@@ -66,4 +67,5 @@ async def on_plan_ready(event: DomainEvent, manager: ManagerHandle) -> None:
 
 
 PLUGIN = Plugin(name="pipeline", manager_hooks=[on_document_uploaded, on_requirements_ready, on_plan_ready],
-                priority=50, description="default upload -> extract -> plan -> approval pipeline")
+                router=submission_router, priority=50,
+                description="default upload -> extract -> plan -> approval pipeline; submission download")
