@@ -239,6 +239,14 @@ export interface Me {
   session_expires_at?: string;
 }
 
+/** `GET /pipeline/submission/{id}`: the files "Download submission" would put in the zip. */
+export interface Submission {
+  ready: boolean;
+  files: { path: string; bytes: number }[];
+  /** A plan exists that "Read as document" / "Word (.docx)" can show. */
+  plan: boolean;
+}
+
 /** `GET /projects/{id}/artifacts`: a stored file plus the task that produced it. */
 export interface ArtifactItem extends ArtifactRef {
   /** Uploads only: the name it was uploaded as ("Part A/brief.pdf", "request.txt" for a typed request). */

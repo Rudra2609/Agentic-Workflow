@@ -38,6 +38,17 @@ const buttonVariants: Record<ButtonVariant, string> = {
   "quiet-danger": "text-danger hover:bg-danger-soft",
 };
 
+/** The button look, for a link that should look like a button (e.g. a download). */
+export function buttonClass(variant: ButtonVariant = "secondary", size: "sm" | "md" = "md", className?: string): string {
+  return cx(
+    "inline-flex items-center justify-center gap-1.5 rounded-[5px] font-medium whitespace-nowrap",
+    "disabled:cursor-not-allowed disabled:opacity-55",
+    size === "sm" ? "h-7 px-2.5 text-xs" : "h-10 px-4 text-sm",
+    buttonVariants[variant],
+    className,
+  );
+}
+
 export function Button({
   variant = "secondary",
   size = "md",
@@ -53,13 +64,7 @@ export function Button({
       type={type}
       disabled={disabled || busy}
       aria-busy={busy || undefined}
-      className={cx(
-        "inline-flex items-center justify-center gap-1.5 rounded-[5px] font-medium whitespace-nowrap",
-        "disabled:cursor-not-allowed disabled:opacity-55",
-        size === "sm" ? "h-7 px-2.5 text-xs" : "h-10 px-4 text-sm",
-        buttonVariants[variant],
-        className,
-      )}
+      className={buttonClass(variant, size, className)}
       {...rest}
     >
       {busy && <Spinner className="size-3.5" />}
