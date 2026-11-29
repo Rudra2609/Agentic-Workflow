@@ -20,7 +20,7 @@ dependencies = [
     "pypdfium2>=4.30",
     "python-docx>=1.1",
     "pytesseract>=0.3.13",
-    "Pillow>=10.4",
+    "Pillow>=13.0",   # 13.0: fixes the 42 advisories pip-audit reported for 12.3 (2026-11-27)
     "networkx==3.6.1",
     # observability (Member 4, Sprint 4): traces to Jaeger over OTLP/HTTP (off unless HMAP_OTEL_ENDPOINT is set),
     # Prometheus /metrics, process + system RAM
@@ -53,6 +53,7 @@ dev = [
     "mypy>=1.11",
     "reportlab>=4.2",
     "hypothesis>=6.169.0",
+    "pytest-cov>=7.1.0",
 ]
 
 [build-system]
@@ -89,3 +90,25 @@ ignore_missing_imports = true
 [[tool.mypy.overrides]]
 module = "hmap.core.*"
 strict = true
+
+[tool.coverage.run]
+source = ["hmap"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+
+# Mutation testing (`make mutation`): the core decision modules, against their unit tests.
+[tool.mutmut]
+paths_to_mutate = [
+    "src/hmap/manager/retry.py",
+    "src/hmap/manager/executor.py",
+    "src/hmap/manager/watchdog.py",
+    "src/hmap/services/accounts/ratelimit.py",
+    "src/hmap/services/accounts/security.py",
+    "src/hmap/core/llm/classify.py",
+]
+also_copy = ["src/"]
+tests_dir = ["tests/whitebox/", "tests/manager/", "tests/services/", "tests/core/llm/"]
+pytest_add_cli_args = ["-p", "no:cacheprovider", "-q", "-x"]

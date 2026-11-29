@@ -23,6 +23,20 @@ test: ## run all backend tests (integration tests skip if infra is down)
 test-unit: ## run tests that need no Docker infra
 	$(UV) run pytest -m "not integration"
 
+coverage: ## backend + frontend code coverage (statement + branch); HTML in reports/coverage-backend, frontend/coverage
+	$(UV) run pytest -q -m "not slow" --deselect tests/e2e/test_full_stack.py --cov
+	$(UV) run pytest -q -m "not slow" tests/e2e/test_full_stack.py --cov --cov-append --cov-report=term --cov-report=html:../reports/coverage-backend
+	cd frontend && npm run test:coverage
+
+mutation: ## mutation testing of the core decision modules (mutmut; docs/testing/mutation-testing.md)
+	cd backend && uv run --with mutmut mutmut run; uv run --with mutmut mutmut results
+
+e2e: ## automated GUI tests in Chromium (needs `make demo-replay` running; docs/testing/gui-testing.md)
+	cd frontend && npm run test:e2e
+
+load-test: ## 20 users at once against the running API (docs/testing/non-functional-testing.md)
+	$(UV) run python ../scripts/load_test.py --users 20 --seconds 30
+
 lint: ## ruff lint
 	$(UV) run ruff check src tests
 
