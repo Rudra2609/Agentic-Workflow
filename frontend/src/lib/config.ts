@@ -18,7 +18,7 @@ export const API_URL = normalizeBaseUrl(process.env.NEXT_PUBLIC_API_URL ?? DEFAU
 
 /** http://host:8000 -> ws://host:8000, https -> wss. */
 export function toWebSocketUrl(httpUrl: string): string {
-  return normalizeBaseUrl(httpUrl).replace(/^http(s?):\/\//i, (_m, s: string) => `ws${s}://`);
+  return normalizeBaseUrl(httpUrl).replace(/^http(s?):\/\//i, (_m, s: string) => `ws${s.toLowerCase()}://`);
 }
 
 /** Base URL for the live-event WebSocket (no trailing slash). */
