@@ -117,6 +117,7 @@ class JudgeVote(BaseModel):
     rationale: str = ""
     cited: list[str] = Field(default_factory=list)
     valid_citations: bool = True
+    by: Literal["judge", "decider"] = "judge"                  # combined judge (29 Nov): who cast this vote
 
 
 class Decided(BaseModel):
@@ -175,6 +176,9 @@ class ReviewTrace(BaseModel):
     decided_by: dict[str, int] = Field(default_factory=dict)   # objective / judge / both / none
     judge_calls: int = 0
     judge_model_note: str = ""
+    judge_mode: Literal["single", "combined"] = "single"
+    decider_calls: int = 0                                     # combined judge: Decider requests (free, no Groq)
+    decider_decided: int = 0                                   # items settled without any judge-model call
     order_sensitive: list[str] = Field(default_factory=list)
     failures: list[FailureRec] = Field(default_factory=list)
     plan: dict[str, Any] = Field(default_factory=dict)         # actions, rerun, stop reason
