@@ -68,6 +68,25 @@ cd frontend && npm install && npm run dev      # http://localhost:3000
 Stub agents that remain (the `echo` test agent) say so in the dashboard ("placeholder, sample content");
 `tests/e2e/test_no_silent_stubs.py` fails when a stub is unflagged or this table disagrees with the code.
 
+## After the sprints: shared project brief and combined judge (Member 1)
+
+Design, measurements and every trial: [docs/members/1/brief-and-judge-plan.md](docs/members/1/brief-and-judge-plan.md).
+
+- **Shared project brief.** The Manager builds one versioned brief from the newest requirement set: every requirement in full, the constraints, the deliverables, the marking, and the submission guidelines. It pins the brief (`CTX-brief-<project>@n`) to every assignment.
+  - Agents read their part with `ctx.brief_slice()`.
+  - Coding and testing get it on every model call. It is sent as the gateway preamble, so recorded runs still replay.
+  - `ctx.ask("…", ["R7", "guidelines", "page:3"])` answers from the brief and the documents, and the question shows on the task's timeline.
+  - When the requirements change, running tasks are retried with the new brief.
+- **Combined judge** (`HMAP_JUDGE_MODE=combined`, the default). The final review's judge works in three steps:
+  1. The Perplexity Decider (free, on OpenRouter) screens each item; a clearly met item passes with no Groq call.
+  2. When there is an issue, Groq's Qwen writes one explanation.
+  3. The Decider reads that explanation next to the evidence and decides.
+
+  On the 36 human-labelled calibration items it is as accurate as the single judge (83.3 %), lets no FAIL pass, and uses 66 % fewer Groq tokens.
+  - It needs `HMAP_OPENROUTER_API_KEYS` in `.env`.
+  - Without those keys, in replay, or for a local-only project it behaves like `HMAP_JUDGE_MODE=single`.
+  - To check it again: `cd backend && uv run python -m tests.review.eval.judge_compare --decider-rules`.
+
 ## Layout
 
 | Path | What |
