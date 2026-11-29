@@ -62,6 +62,10 @@ def test_default_store_factories(tmp_path: Path) -> None:
     store = host.make_artifacts(settings)
     assert isinstance(store, LocalFSArtifactStore) and store.root == tmp_path
     assert isinstance(host.make_contexts(settings), InMemoryContextStore)
+    from hmap.services.context.pg import PostgresContextStore
+
+    shared = host.make_contexts(settings.model_copy(update={"store": "postgres"}))   # lazy: no connection yet
+    assert isinstance(shared, PostgresContextStore)
 
 
 async def test_run_stubs_in_one_process() -> None:
