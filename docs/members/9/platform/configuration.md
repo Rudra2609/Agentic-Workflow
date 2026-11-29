@@ -53,10 +53,19 @@ Generated from the code (`Settings.from_env` in `backend/src/hmap/core/config.py
 | `HMAP_CLOUD_BASE_URL` | str / None | (not set) |  |
 | `HMAP_CLOUD_OK` | bool | True | global switch (HMAP_CLOUD_OK); false keeps every call local |
 | `HMAP_CLOUD_ROLE_MAP` | dict | {'reasoner': [('gemini', 'gemini-3.6-flash'), ('groq', 'openai/gpt-oss-120b'), ('gemini', 'gemini-3.5-flash')], 'coder': [('groq', 'openai/gpt-oss-120b'), ('gemini', 'gemini-3.6-flash'), ('gemini', 'gemini-3.5-flash')], 'judge': [('groq', 'qwen/qwen3.8-27b'), ('gemini', 'gemini-3.5-flash')], 'fast': [('groq', 'openai/gpt-oss-20b'), ('gemini', 'gemini-3.5-flash-lite')], 'classify': [('groq', 'openai/gpt-oss-20b'), ('gemini', 'gemini-3.5-flash-lite')], 'vision': [('gemini', 'gemini-3.6-flash'), ('gemini', 'gemini-3.5-flash')]} |  |
+| `HMAP_DECIDER_CONFIDENCE` | float | 0.7 | p(issue) at or above = issue; at or below 1 - this = clear |
+| `HMAP_DECIDER_FINAL` | Literal | decider | who gives the verdict when both find an issue: the judge model, or the Decider after reading the judge's explanation |
+| `HMAP_DECIDER_MODEL` | str | perplexity/pplx-decider-v1.3:free |  |
+| `HMAP_DECIDER_SECOND_PART` | float | 0.25 | a second part is also checked when its probability reaches this |
+| `HMAP_DECIDER_STYLE` | Literal | binary | the Decider's first question: yes/no, met/partly/not, or a 0-4 score |
+| `HMAP_DECIDER_URL` | str | https://openrouter.ai/api/alpha/decisions |  |
 | `HMAP_GEMINI_API_KEYS` | list | (not set) | comma-separated |
 | `HMAP_GEMINI_BASE_URL` | str | https://generativelanguage.googleapis.com/v1beta/openai |  |
 | `HMAP_GROQ_API_KEYS` | list | (not set) | comma-separated, one per contributing teammate |
 | `HMAP_GROQ_BASE_URL` | str | https://api.groq.com/openai/v1 |  |
+| `HMAP_JUDGE_MODE` | Literal | combined | combined: the Perplexity Decider screens each item, Groq explains, the Decider rules (falls back to single without OpenRouter keys) |
+| `HMAP_OPENROUTER_API_KEYS` | list | (not set) | comma-separated; free models + the Perplexity Decider (combined judge) |
+| `HMAP_OPENROUTER_BASE_URL` | str | https://openrouter.ai/api/v1 |  |
 
 ## autonomous coding (Sprint 7, Member 7)
 
