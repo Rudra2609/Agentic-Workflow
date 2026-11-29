@@ -1,0 +1,101 @@
+{
+ "_format": "Same as ../../verify/items.json. Hard set: quantifiers, number scale, hedges, partial support, unit equivalence, temporal and version scope, entity swap, paraphrase, double negation, correlation vs cause, dropped conditions, opposite direction.",
+ "items": [
+  {
+   "id": "h01_quantifier_most_all",
+   "claim": "All participants improved their scores after the training.",
+   "quote": "After the two-week training, 34 of the 40 participants improved their scores.",
+   "label": "CONTRADICTED"
+  },
+  {
+   "id": "h02_number_scale",
+   "claim": "The new cache cut median latency by 40%.",
+   "quote": "Enabling the cache reduced median latency from 210 ms to 202 ms, a 4% improvement.",
+   "label": "CONTRADICTED"
+  },
+  {
+   "id": "h03_hedge_vs_certain",
+   "claim": "The drug prevents migraines.",
+   "quote": "Early results suggest the drug may reduce the frequency of migraines in some patients; a larger trial is under way.",
+   "label": "NOT_SUPPORTED"
+  },
+  {
+   "id": "h04_partial_support",
+   "claim": "Raft uses leader election and tolerates Byzantine faults.",
+   "quote": "Raft decomposes consensus into leader election, log replication and safety.",
+   "label": "NOT_SUPPORTED"
+  },
+  {
+   "id": "h05_unit_equivalence",
+   "claim": "The exam lasts one and a half hours.",
+   "quote": "Duration of the written exam: 90 minutes.",
+   "label": "SUPPORTED"
+  },
+  {
+   "id": "h06_temporal_shift",
+   "claim": "Python 2 is still officially supported by the Python Software Foundation.",
+   "quote": "The Python Software Foundation ended support for Python 2 on 1 January 2020.",
+   "label": "CONTRADICTED"
+  },
+  {
+   "id": "h07_scope_version",
+   "claim": "Python 3.12 removed the distutils module.",
+   "quote": "PEP 632 deprecated distutils in Python 3.10, with removal planned for Python 3.12.",
+   "label": "NOT_SUPPORTED"
+  },
+  {
+   "id": "h08_entity_swap",
+   "claim": "PostgreSQL was originally developed at MIT.",
+   "quote": "PostgreSQL grew out of the POSTGRES project at the University of California, Berkeley, led by Michael Stonebraker.",
+   "label": "CONTRADICTED"
+  },
+  {
+   "id": "h09_heavy_paraphrase",
+   "claim": "Most of the energy savings came from turning off idle servers.",
+   "quote": "Shutting down machines that had no work accounted for roughly 70% of the total reduction in power use.",
+   "label": "SUPPORTED"
+  },
+  {
+   "id": "h10_double_negation",
+   "claim": "The library is not incompatible with Windows.",
+   "quote": "The library runs on Linux, macOS and Windows.",
+   "label": "SUPPORTED"
+  },
+  {
+   "id": "h11_correlation_causation",
+   "claim": "Drinking coffee causes students to get higher grades.",
+   "quote": "Students who reported drinking coffee daily had slightly higher average grades, but the survey could not establish cause and effect.",
+   "label": "NOT_SUPPORTED"
+  },
+  {
+   "id": "h12_condition_dropped",
+   "claim": "The API returns results in under 100 ms.",
+   "quote": "When the result is already in the cache, the API responds in under 100 ms; uncached queries take up to 2 seconds.",
+   "label": "NOT_SUPPORTED"
+  },
+  {
+   "id": "h13_superlative",
+   "claim": "Rust was the most admired language in the 2024 survey.",
+   "quote": "In the 2024 developer survey, Rust was again the most admired programming language, with 83% of users wanting to keep using it.",
+   "label": "SUPPORTED"
+  },
+  {
+   "id": "h14_range_inside",
+   "claim": "The prototype weighs less than 500 grams.",
+   "quote": "The finished prototype weighs 430 g including the battery.",
+   "label": "SUPPORTED"
+  },
+  {
+   "id": "h15_opposite_direction",
+   "claim": "Increasing the batch size made training slower per epoch.",
+   "quote": "Larger batches let the GPU process each epoch faster, cutting epoch time from 12 to 7 minutes.",
+   "label": "CONTRADICTED"
+  },
+  {
+   "id": "h16_related_not_establishing",
+   "claim": "The college library is open on Sundays.",
+   "quote": "The college library extended its weekday hours to 10 pm starting this semester.",
+   "label": "NOT_SUPPORTED"
+  }
+ ]
+}

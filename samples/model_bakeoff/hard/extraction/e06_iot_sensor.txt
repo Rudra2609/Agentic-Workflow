@@ -1,0 +1,16 @@
+Embedded Systems Mini-Project: Cold-Storage Temperature Monitor
+
+The device reads the temperature every 30 seconds and publishes each reading to an MQTT broker. When the Wi-Fi link is
+down it must keep up to 1000 readings in a local buffer and send them once the link is back. If the temperature goes
+above 40 °C the device must raise an alert (buzzer plus an MQTT alert message). Firmware must be updatable
+over-the-air (OTA) without opening the box.
+
+Run on a battery for at least 7 days between charges. The bill of materials must cost less than Rs 2000. Write the
+firmware in C/C++ or MicroPython.
+
+Submit a wiring diagram, the firmware source code, and a one-page power analysis that shows how you reach the battery
+target.
+
+Marks: hardware build 30, firmware 35, reliability testing 20, documentation 15.
+
+Optional extra (no marks): a cloud dashboard that plots the readings.

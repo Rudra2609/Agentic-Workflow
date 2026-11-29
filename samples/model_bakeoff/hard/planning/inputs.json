@@ -1,0 +1,106 @@
+{
+ "_format": "Same as ../../planning/inputs.json. Hard set: 8-14 requirements, long must_precede chains (including fan-in), and one project that mentions code but delivers none (expects_code false).",
+ "items": [
+  {
+   "id": "p01_fraud_ml_service",
+   "expects_code": true,
+   "requirements": [
+    {"id": "R1", "text": "Survey published work on credit-card fraud detection."},
+    {"id": "R2", "text": "Fact-check the survey's key claims against their sources."},
+    {"id": "R3", "text": "Data-cleaning script for the transactions dataset."},
+    {"id": "R4", "text": "Feature-engineering module built on the cleaned data."},
+    {"id": "R5", "text": "Train a fraud classifier on the engineered features."},
+    {"id": "R6", "text": "Unit tests for the cleaning script and the feature module."},
+    {"id": "R7", "text": "Evaluation report with precision/recall of the trained model."},
+    {"id": "R8", "text": "Fairness audit of the trained model across age groups."},
+    {"id": "R9", "text": "Model card summarising the evaluation and the fairness audit."},
+    {"id": "R10", "text": "REST endpoint that serves the trained model."},
+    {"id": "R11", "text": "Load test showing the endpoint handles 100 requests per second."},
+    {"id": "R12", "text": "Final presentation slides based on the model card."}
+   ],
+   "notes": "The survey informs feature choices; claims must be fact-checked before anyone relies on them. The model card can only be written once both the evaluation report and the fairness audit exist, and the slides are made from the model card. The endpoint serves the trained model and is load-tested after it exists.",
+   "constraints": ["Python", "no proprietary data"],
+   "deliverables": ["code repository", "evaluation report", "model card", "slides"],
+   "must_precede": [["R1", "R2"], ["R2", "R4"], ["R3", "R4"], ["R4", "R5"], ["R5", "R7"], ["R5", "R8"], ["R5", "R10"], ["R10", "R11"], ["R7", "R9"], ["R8", "R9"], ["R9", "R12"]]
+  },
+  {
+   "id": "p02_air_quality_policy_brief",
+   "expects_code": false,
+   "requirements": [
+    {"id": "R1", "text": "Collect air-quality statistics for Ahmedabad for the last five years."},
+    {"id": "R2", "text": "Fact-check every statistic against its original source."},
+    {"id": "R3", "text": "Summarise the provided interview transcripts with traffic police and doctors."},
+    {"id": "R4", "text": "Compare three clean-air policies used in other Indian cities."},
+    {"id": "R5", "text": "Cost-benefit table for the three policies, using only verified statistics."},
+    {"id": "R6", "text": "Draft the policy brief (max 6 pages)."},
+    {"id": "R7", "text": "Executive summary of the finished brief (max 1 page)."},
+    {"id": "R8", "text": "References appendix in APA style."}
+   ],
+   "notes": "Last year's team wrote Python scripts to scrape pollution data; this year the data is provided and no software is to be delivered. The cost-benefit table may only use statistics that have been fact-checked. The brief draws on the cost-benefit table and the interview summary; the executive summary is written last, from the finished brief.",
+   "constraints": ["no new data collection apparatus", "APA citations"],
+   "deliverables": ["policy brief PDF", "executive summary", "references appendix"],
+   "must_precede": [["R1", "R2"], ["R2", "R5"], ["R4", "R5"], ["R5", "R6"], ["R3", "R6"], ["R6", "R7"]]
+  },
+  {
+   "id": "p03_offline_sync_app",
+   "expects_code": true,
+   "requirements": [
+    {"id": "R1", "text": "Design the local database schema."},
+    {"id": "R2", "text": "Write the sync protocol specification document."},
+    {"id": "R3", "text": "Implement the local database layer from the schema."},
+    {"id": "R4", "text": "Implement the sync engine following the specification."},
+    {"id": "R5", "text": "Implement last-writer-wins conflict resolution inside the sync engine."},
+    {"id": "R6", "text": "Automated tests that simulate network loss during sync."},
+    {"id": "R7", "text": "Security review of the sync protocol implementation."},
+    {"id": "R8", "text": "Accessibility audit of the app screens."},
+    {"id": "R9", "text": "User guide."},
+    {"id": "R10", "text": "Research existing CRDT and sync approaches before writing the specification."}
+   ],
+   "notes": "Research comes before the spec, the spec before the sync engine. The database layer must exist before the sync engine. Conflict resolution extends the sync engine. Network-loss tests and the security review need the finished sync engine with conflict resolution.",
+   "constraints": ["Kotlin or Swift", "works offline"],
+   "deliverables": ["app source", "protocol spec", "test suite", "user guide"],
+   "must_precede": [["R10", "R2"], ["R2", "R4"], ["R1", "R3"], ["R3", "R4"], ["R4", "R5"], ["R5", "R6"], ["R5", "R7"]]
+  },
+  {
+   "id": "p04_toy_compiler",
+   "expects_code": true,
+   "requirements": [
+    {"id": "R1", "text": "Grammar specification of the language."},
+    {"id": "R2", "text": "Lexer."},
+    {"id": "R3", "text": "Parser producing an AST."},
+    {"id": "R4", "text": "Semantic analysis (scopes and type checking) over the AST."},
+    {"id": "R5", "text": "Lowering of the checked AST to a three-address IR."},
+    {"id": "R6", "text": "Constant-folding and dead-code optimisation passes on the IR."},
+    {"id": "R7", "text": "Code generation from the optimised IR to a stack VM."},
+    {"id": "R8", "text": "The stack VM that runs generated code."},
+    {"id": "R9", "text": "Test suite of at least 50 programs with expected output."},
+    {"id": "R10", "text": "Benchmark comparing optimised and unoptimised code."},
+    {"id": "R11", "text": "Language reference manual."},
+    {"id": "R12", "text": "Design report on the IR and the optimisations."}
+   ],
+   "notes": "Each compiler stage consumes the previous stage's output. End-to-end tests and the benchmark need the code generator and the VM. The manual describes the final grammar; the design report covers the IR and the optimisation passes once they exist.",
+   "constraints": ["Python or OCaml", "no parser generators"],
+   "deliverables": ["compiler source", "test programs", "manual", "design report"],
+   "must_precede": [["R1", "R2"], ["R1", "R3"], ["R2", "R3"], ["R3", "R4"], ["R4", "R5"], ["R5", "R6"], ["R6", "R7"], ["R7", "R9"], ["R8", "R9"], ["R7", "R10"], ["R1", "R11"], ["R6", "R12"]]
+  },
+  {
+   "id": "p05_campus_events_hackathon",
+   "expects_code": true,
+   "requirements": [
+    {"id": "R1", "text": "Research the college's existing event-calendar API and its rate limits."},
+    {"id": "R2", "text": "Verify the API limits found in R1 against the official documentation."},
+    {"id": "R3", "text": "Backend service that syncs events from the college API."},
+    {"id": "R4", "text": "Web frontend that lists upcoming events with filters."},
+    {"id": "R5", "text": "Recommendation feature that suggests events based on a student's clubs."},
+    {"id": "R6", "text": "Integration tests covering backend sync and recommendations."},
+    {"id": "R7", "text": "Pitch deck for the judges."},
+    {"id": "R8", "text": "README with setup instructions."},
+    {"id": "R9", "text": "Two-minute demo script."}
+   ],
+   "notes": "The sync backend must respect the verified rate limits. The frontend reads from the backend; recommendations need synced events. Tests need both the sync and the recommendation feature. The pitch deck and the demo script describe the finished product.",
+   "constraints": ["48 hours", "free hosting only"],
+   "deliverables": ["source", "README", "pitch deck", "demo script"],
+   "must_precede": [["R1", "R2"], ["R2", "R3"], ["R3", "R4"], ["R3", "R5"], ["R5", "R6"], ["R3", "R6"], ["R5", "R7"], ["R4", "R9"]]
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+Web Engineering Lab — Library Management Portal
+
+Requirements (as of 1 October)
+R1. Members can search the catalogue by title, author or ISBN.
+R2. A member may reserve a book; at most 3 active reservations per member.
+R3. The system charges an overdue fine of Rs 5 per day for late returns.
+R4. Members receive email notifications when a reserved book becomes available.
+R5. Librarians can add, edit and remove books.
+R6. The interface must be responsive and usable on screens as narrow as 360 px.
+
+UPDATE 12 October: R4 (email notifications) is cancelled because the college mail server cannot be used by students.
+Do not build it.
+
+Build the portal with Django and ship it with a Docker Compose file so that `docker compose up` starts everything. The
+UI must meet WCAG 2.1 level AA.
+
+Deliverables: the source code, a deployment guide, and an ER diagram of the database.
+
+Assessment: functionality 45, UI and accessibility 20, code quality 15, documentation 10, deployment 10.

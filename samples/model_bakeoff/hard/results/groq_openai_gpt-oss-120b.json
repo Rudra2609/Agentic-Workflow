@@ -1,0 +1,561 @@
+{
+ "model": "groq:openai/gpt-oss-120b",
+ "mode": "live",
+ "suites": {
+  "extraction": {
+   "items": 6,
+   "answered": 6,
+   "valid_json": 1.0,
+   "score": 0.922,
+   "median_latency_s": 3.26,
+   "rows": [
+    {
+     "id": "e01_kv_store_corrections",
+     "answered": true,
+     "json_valid": true,
+     "score": 0.9833,
+     "recall": {
+      "requirements": 1.0,
+      "constraints": 1.0,
+      "deliverables": 1.0
+     },
+     "marks_ok": 1.0,
+     "quote_grounded": 0.833,
+     "n_requirements": 6,
+     "bloat": false,
+     "forbidden_hits": [],
+     "latency_s": 3.2554,
+     "out_tokens": 1235,
+     "cached": false
+    },
+    {
+     "id": "e02_clinic_email_thread",
+     "answered": true,
+     "json_valid": true,
+     "score": 0.825,
+     "recall": {
+      "requirements": 1.0,
+      "constraints": 0.8333333333333334,
+      "deliverables": 1.0
+     },
+     "marks_ok": 1.0,
+     "quote_grounded": 1.0,
+     "n_requirements": 11,
+     "bloat": false,
+     "forbidden_hits": [
+      "F1"
+     ],
+     "latency_s": 3.4563,
+     "out_tokens": 1361,
+     "cached": false
+    },
+    {
+     "id": "e03_ml_negations",
+     "answered": true,
+     "json_valid": true,
+     "score": 0.975,
+     "recall": {
+      "requirements": 1.0,
+      "constraints": 0.8333333333333334,
+      "deliverables": 1.0
+     },
+     "marks_ok": 1.0,
+     "quote_grounded": 1.0,
+     "n_requirements": 6,
+     "bloat": false,
+     "forbidden_hits": [],
+     "latency_s": 3.2807,
+     "out_tokens": 1267,
+     "cached": false
+    },
+    {
+     "id": "e04_research_survey",
+     "answered": true,
+     "json_valid": true,
+     "score": 0.9625,
+     "recall": {
+      "requirements": 1.0,
+      "constraints": 0.75,
+      "deliverables": 1.0
+     },
+     "marks_ok": 1.0,
+     "quote_grounded": 1.0,
+     "n_requirements": 9,
+     "bloat": false,
+     "forbidden_hits": [],
+     "latency_s": 3.1866,
+     "out_tokens": 1321,
+     "cached": false
+    },
+    {
+     "id": "e05_library_update",
+     "answered": true,
+     "json_valid": true,
+     "score": 0.85,
+     "recall": {
+      "requirements": 1.0,
+      "constraints": 1.0,
+      "deliverables": 1.0
+     },
+     "marks_ok": 1.0,
+     "quote_grounded": 1.0,
+     "n_requirements": 5,
+     "bloat": false,
+     "forbidden_hits": [
+      "F1"
+     ],
+     "latency_s": 2.3698,
+     "out_tokens": 889,
+     "cached": false
+    },
+    {
+     "id": "e06_iot_sensor",
+     "answered": true,
+     "json_valid": true,
+     "score": 0.9333,
+     "recall": {
+      "requirements": 1.0,
+      "constraints": 0.6666666666666666,
+      "deliverables": 1.0
+     },
+     "marks_ok": 1.0,
+     "quote_grounded": 0.833,
+     "n_requirements": 6,
+     "bloat": false,
+     "forbidden_hits": [],
+     "latency_s": 3.0816,
+     "out_tokens": 1154,
+     "cached": false
+    }
+   ]
+  },
+  "planning": {
+   "items": 5,
+   "answered": 5,
+   "valid_json": 1.0,
+   "score": 0.993,
+   "median_latency_s": 1.83,
+   "rows": [
+    {
+     "id": "p01_fraud_ml_service",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "ids_ok": true,
+     "acyclic": true,
+     "coverage": 1.0,
+     "review_sink": true,
+     "code_rules": true,
+     "size_ok": true,
+     "ordering": 1.0,
+     "n_tasks": 13,
+     "latency_s": 1.8266,
+     "out_tokens": 643,
+     "cached": false
+    },
+    {
+     "id": "p02_air_quality_policy_brief",
+     "answered": true,
+     "json_valid": true,
+     "score": 0.9762,
+     "ids_ok": true,
+     "acyclic": true,
+     "coverage": 1.0,
+     "review_sink": true,
+     "code_rules": true,
+     "size_ok": true,
+     "ordering": 0.8333333333333334,
+     "n_tasks": 10,
+     "latency_s": 1.8559,
+     "out_tokens": 680,
+     "cached": false
+    },
+    {
+     "id": "p03_offline_sync_app",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "ids_ok": true,
+     "acyclic": true,
+     "coverage": 1.0,
+     "review_sink": true,
+     "code_rules": true,
+     "size_ok": true,
+     "ordering": 1.0,
+     "n_tasks": 11,
+     "latency_s": 1.7085,
+     "out_tokens": 672,
+     "cached": false
+    },
+    {
+     "id": "p04_toy_compiler",
+     "answered": true,
+     "json_valid": true,
+     "score": 0.9881,
+     "ids_ok": true,
+     "acyclic": true,
+     "coverage": 1.0,
+     "review_sink": true,
+     "code_rules": true,
+     "size_ok": true,
+     "ordering": 0.9166666666666666,
+     "n_tasks": 8,
+     "latency_s": 1.7624,
+     "out_tokens": 617,
+     "cached": false
+    },
+    {
+     "id": "p05_campus_events_hackathon",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "ids_ok": true,
+     "acyclic": true,
+     "coverage": 1.0,
+     "review_sink": true,
+     "code_rules": true,
+     "size_ok": true,
+     "ordering": 1.0,
+     "n_tasks": 10,
+     "latency_s": 2.1337,
+     "out_tokens": 642,
+     "cached": false
+    }
+   ]
+  },
+  "critique": {
+   "items": 12,
+   "answered": 12,
+   "valid_json": 1.0,
+   "score": 1.0,
+   "catch": 1.0,
+   "false_alarm": 0.0,
+   "median_latency_s": 0.76,
+   "rows": [
+    {
+     "id": "k01_race_condition",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "kind": "planted",
+     "detected": true,
+     "latency_s": 0.8034,
+     "out_tokens": 153,
+     "cached": false
+    },
+    {
+     "id": "k02_sql_injection",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "kind": "planted",
+     "detected": true,
+     "latency_s": 0.536,
+     "out_tokens": 120,
+     "cached": false
+    },
+    {
+     "id": "k03_pagination_off_by_one",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "kind": "planted",
+     "detected": true,
+     "latency_s": 1.1456,
+     "out_tokens": 283,
+     "cached": false
+    },
+    {
+     "id": "k04_negation_flip",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "kind": "planted",
+     "detected": true,
+     "latency_s": 0.5924,
+     "out_tokens": 149,
+     "cached": false
+    },
+    {
+     "id": "k05_unit_error",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "kind": "planted",
+     "detected": true,
+     "latency_s": 0.7575,
+     "out_tokens": 155,
+     "cached": false
+    },
+    {
+     "id": "k06_missing_test_for_module",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "kind": "planted",
+     "detected": true,
+     "latency_s": 0.8487,
+     "out_tokens": 163,
+     "cached": false
+    },
+    {
+     "id": "k07_weak_password_hash",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "kind": "planted",
+     "detected": true,
+     "latency_s": 0.8451,
+     "out_tokens": 150,
+     "cached": false
+    },
+    {
+     "id": "k08_wrong_complexity_claim",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "kind": "planted",
+     "detected": true,
+     "latency_s": 0.8069,
+     "out_tokens": 147,
+     "cached": false
+    },
+    {
+     "id": "k09_clean_chunks",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "kind": "clean",
+     "false_alarm": false,
+     "latency_s": 0.4251,
+     "out_tokens": 41,
+     "cached": false
+    },
+    {
+     "id": "k10_clean_hedged_summary",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "kind": "clean",
+     "false_alarm": false,
+     "latency_s": 0.6259,
+     "out_tokens": 46,
+     "cached": false
+    },
+    {
+     "id": "k11_clean_locked_counter",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "kind": "clean",
+     "false_alarm": false,
+     "latency_s": 0.4188,
+     "out_tokens": 47,
+     "cached": false
+    },
+    {
+     "id": "k12_clean_plan",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "kind": "clean",
+     "false_alarm": false,
+     "latency_s": 0.6748,
+     "out_tokens": 56,
+     "cached": false
+    }
+   ]
+  },
+  "verify": {
+   "items": 16,
+   "answered": 16,
+   "valid_json": 1.0,
+   "score": 0.938,
+   "median_latency_s": 0.65,
+   "rows": [
+    {
+     "id": "h01_quantifier_most_all",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "CONTRADICTED",
+     "label": "CONTRADICTED",
+     "latency_s": 0.477,
+     "out_tokens": 83,
+     "cached": false
+    },
+    {
+     "id": "h02_number_scale",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "CONTRADICTED",
+     "label": "CONTRADICTED",
+     "latency_s": 0.6729,
+     "out_tokens": 128,
+     "cached": false
+    },
+    {
+     "id": "h03_hedge_vs_certain",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "NOT_SUPPORTED",
+     "label": "NOT_SUPPORTED",
+     "latency_s": 0.4758,
+     "out_tokens": 98,
+     "cached": false
+    },
+    {
+     "id": "h04_partial_support",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "NOT_SUPPORTED",
+     "label": "NOT_SUPPORTED",
+     "latency_s": 0.6942,
+     "out_tokens": 108,
+     "cached": false
+    },
+    {
+     "id": "h05_unit_equivalence",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "SUPPORTED",
+     "label": "SUPPORTED",
+     "latency_s": 0.847,
+     "out_tokens": 91,
+     "cached": false
+    },
+    {
+     "id": "h06_temporal_shift",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "CONTRADICTED",
+     "label": "CONTRADICTED",
+     "latency_s": 0.8454,
+     "out_tokens": 113,
+     "cached": false
+    },
+    {
+     "id": "h07_scope_version",
+     "answered": true,
+     "json_valid": true,
+     "score": 0.0,
+     "predicted": "SUPPORTED",
+     "label": "NOT_SUPPORTED",
+     "latency_s": 0.8271,
+     "out_tokens": 86,
+     "cached": false
+    },
+    {
+     "id": "h08_entity_swap",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "CONTRADICTED",
+     "label": "CONTRADICTED",
+     "latency_s": 0.5035,
+     "out_tokens": 111,
+     "cached": false
+    },
+    {
+     "id": "h09_heavy_paraphrase",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "SUPPORTED",
+     "label": "SUPPORTED",
+     "latency_s": 0.6397,
+     "out_tokens": 97,
+     "cached": false
+    },
+    {
+     "id": "h10_double_negation",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "SUPPORTED",
+     "label": "SUPPORTED",
+     "latency_s": 0.5948,
+     "out_tokens": 78,
+     "cached": false
+    },
+    {
+     "id": "h11_correlation_causation",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "NOT_SUPPORTED",
+     "label": "NOT_SUPPORTED",
+     "latency_s": 0.4899,
+     "out_tokens": 85,
+     "cached": false
+    },
+    {
+     "id": "h12_condition_dropped",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "NOT_SUPPORTED",
+     "label": "NOT_SUPPORTED",
+     "latency_s": 0.5034,
+     "out_tokens": 117,
+     "cached": false
+    },
+    {
+     "id": "h13_superlative",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "SUPPORTED",
+     "label": "SUPPORTED",
+     "latency_s": 0.6535,
+     "out_tokens": 75,
+     "cached": false
+    },
+    {
+     "id": "h14_range_inside",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "SUPPORTED",
+     "label": "SUPPORTED",
+     "latency_s": 0.6787,
+     "out_tokens": 79,
+     "cached": false
+    },
+    {
+     "id": "h15_opposite_direction",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "CONTRADICTED",
+     "label": "CONTRADICTED",
+     "latency_s": 0.5218,
+     "out_tokens": 117,
+     "cached": false
+    },
+    {
+     "id": "h16_related_not_establishing",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "NOT_SUPPORTED",
+     "label": "NOT_SUPPORTED",
+     "latency_s": 0.8321,
+     "out_tokens": 62,
+     "cached": false
+    }
+   ]
+  }
+ },
+ "started": "2026-11-22T22:24:22",
+ "quality": 0.96,
+ "coverage": 0.75,
+ "set": "hard",
+ "minutes": 2.7,
+ "refusals": 0
+}

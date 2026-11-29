@@ -1,0 +1,197 @@
+{
+ "model": "groq:openai/gpt-oss-20b",
+ "mode": "live",
+ "suites": {
+  "verify": {
+   "items": 16,
+   "answered": 16,
+   "valid_json": 1.0,
+   "score": 0.938,
+   "median_latency_s": 0.55,
+   "rows": [
+    {
+     "id": "h01_quantifier_most_all",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "CONTRADICTED",
+     "label": "CONTRADICTED",
+     "latency_s": 0.5726,
+     "out_tokens": 84,
+     "cached": false
+    },
+    {
+     "id": "h02_number_scale",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "CONTRADICTED",
+     "label": "CONTRADICTED",
+     "latency_s": 0.7088,
+     "out_tokens": 70,
+     "cached": false
+    },
+    {
+     "id": "h03_hedge_vs_certain",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "NOT_SUPPORTED",
+     "label": "NOT_SUPPORTED",
+     "latency_s": 0.5283,
+     "out_tokens": 57,
+     "cached": false
+    },
+    {
+     "id": "h04_partial_support",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "NOT_SUPPORTED",
+     "label": "NOT_SUPPORTED",
+     "latency_s": 0.5471,
+     "out_tokens": 136,
+     "cached": false
+    },
+    {
+     "id": "h05_unit_equivalence",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "SUPPORTED",
+     "label": "SUPPORTED",
+     "latency_s": 0.392,
+     "out_tokens": 90,
+     "cached": false
+    },
+    {
+     "id": "h06_temporal_shift",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "CONTRADICTED",
+     "label": "CONTRADICTED",
+     "latency_s": 0.5537,
+     "out_tokens": 70,
+     "cached": false
+    },
+    {
+     "id": "h07_scope_version",
+     "answered": true,
+     "json_valid": true,
+     "score": 0.0,
+     "predicted": "SUPPORTED",
+     "label": "NOT_SUPPORTED",
+     "latency_s": 0.5903,
+     "out_tokens": 94,
+     "cached": false
+    },
+    {
+     "id": "h08_entity_swap",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "CONTRADICTED",
+     "label": "CONTRADICTED",
+     "latency_s": 0.387,
+     "out_tokens": 102,
+     "cached": false
+    },
+    {
+     "id": "h09_heavy_paraphrase",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "SUPPORTED",
+     "label": "SUPPORTED",
+     "latency_s": 0.6115,
+     "out_tokens": 145,
+     "cached": false
+    },
+    {
+     "id": "h10_double_negation",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "SUPPORTED",
+     "label": "SUPPORTED",
+     "latency_s": 0.6155,
+     "out_tokens": 66,
+     "cached": false
+    },
+    {
+     "id": "h11_correlation_causation",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "NOT_SUPPORTED",
+     "label": "NOT_SUPPORTED",
+     "latency_s": 0.6616,
+     "out_tokens": 71,
+     "cached": false
+    },
+    {
+     "id": "h12_condition_dropped",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "NOT_SUPPORTED",
+     "label": "NOT_SUPPORTED",
+     "latency_s": 0.6836,
+     "out_tokens": 122,
+     "cached": false
+    },
+    {
+     "id": "h13_superlative",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "SUPPORTED",
+     "label": "SUPPORTED",
+     "latency_s": 0.3852,
+     "out_tokens": 86,
+     "cached": false
+    },
+    {
+     "id": "h14_range_inside",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "SUPPORTED",
+     "label": "SUPPORTED",
+     "latency_s": 0.4214,
+     "out_tokens": 91,
+     "cached": false
+    },
+    {
+     "id": "h15_opposite_direction",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "CONTRADICTED",
+     "label": "CONTRADICTED",
+     "latency_s": 0.5438,
+     "out_tokens": 108,
+     "cached": false
+    },
+    {
+     "id": "h16_related_not_establishing",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "NOT_SUPPORTED",
+     "label": "NOT_SUPPORTED",
+     "latency_s": 0.4958,
+     "out_tokens": 77,
+     "cached": false
+    }
+   ]
+  }
+ },
+ "started": "2026-11-22T22:24:22",
+ "quality": 0.938,
+ "coverage": 0.15,
+ "set": "hard",
+ "minutes": 0.9,
+ "refusals": 0
+}

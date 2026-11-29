@@ -1,0 +1,152 @@
+{
+ "model": "openrouter:particle-ai/particle-1:free",
+ "mode": "live",
+ "suites": {
+  "planning": {
+   "items": 5,
+   "answered": 4,
+   "valid_json": 1.0,
+   "score": 0.997,
+   "median_latency_s": 10.72,
+   "rows": [
+    {
+     "id": "p01_fraud_ml_service",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "ids_ok": true,
+     "acyclic": true,
+     "coverage": 1.0,
+     "review_sink": true,
+     "code_rules": true,
+     "size_ok": true,
+     "ordering": 1.0,
+     "n_tasks": 13,
+     "latency_s": 13.3186,
+     "out_tokens": 1674,
+     "cached": false
+    },
+    {
+     "id": "p02_air_quality_policy_brief",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "ids_ok": true,
+     "acyclic": true,
+     "coverage": 1.0,
+     "review_sink": true,
+     "code_rules": true,
+     "size_ok": true,
+     "ordering": 1.0,
+     "n_tasks": 9,
+     "latency_s": 9.4752,
+     "out_tokens": 1248,
+     "cached": false
+    },
+    {
+     "id": "p03_offline_sync_app",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "ids_ok": true,
+     "acyclic": true,
+     "coverage": 1.0,
+     "review_sink": true,
+     "code_rules": true,
+     "size_ok": true,
+     "ordering": 1.0,
+     "n_tasks": 13,
+     "latency_s": 10.7169,
+     "out_tokens": 1640,
+     "cached": false
+    },
+    {
+     "id": "p04_toy_compiler",
+     "answered": true,
+     "json_valid": true,
+     "score": 0.9881,
+     "ids_ok": true,
+     "acyclic": true,
+     "coverage": 1.0,
+     "review_sink": true,
+     "code_rules": true,
+     "size_ok": true,
+     "ordering": 0.9166666666666666,
+     "n_tasks": 17,
+     "latency_s": 8.0794,
+     "out_tokens": 1855,
+     "cached": false
+    },
+    {
+     "id": "p05_campus_events_hackathon",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    }
+   ]
+  },
+  "coding": {
+   "items": 10,
+   "answered": 0,
+   "valid_json": null,
+   "score": null,
+   "rows": [
+    {
+     "id": "c01_parse_duration",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "c02_semver_compare",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "c03_csv_split",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "c04_json_pointer",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "c05_expr_power",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "c06_merge_sorted_lazy",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "c07_ttl_lru",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "c08_topo_stable",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "c09_wrap_text",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "c10_sliding_window_limiter",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    }
+   ]
+  }
+ },
+ "started": "2026-11-22T22:24:22",
+ "quality": 0.997,
+ "coverage": 0.2,
+ "set": "hard",
+ "minutes": 73.1,
+ "refusals": 144
+}

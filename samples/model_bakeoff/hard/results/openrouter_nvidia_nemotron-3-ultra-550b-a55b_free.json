@@ -1,0 +1,167 @@
+{
+ "model": "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free",
+ "mode": "live",
+ "suites": {
+  "verify": {
+   "items": 16,
+   "answered": 11,
+   "valid_json": 1.0,
+   "score": 1.0,
+   "median_latency_s": 4.62,
+   "rows": [
+    {
+     "id": "h01_quantifier_most_all",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "CONTRADICTED",
+     "label": "CONTRADICTED",
+     "latency_s": 3.6101,
+     "out_tokens": 137,
+     "cached": false
+    },
+    {
+     "id": "h02_number_scale",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "CONTRADICTED",
+     "label": "CONTRADICTED",
+     "latency_s": 2.3041,
+     "out_tokens": 157,
+     "cached": false
+    },
+    {
+     "id": "h03_hedge_vs_certain",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "NOT_SUPPORTED",
+     "label": "NOT_SUPPORTED",
+     "latency_s": 3.9564,
+     "out_tokens": 266,
+     "cached": false
+    },
+    {
+     "id": "h04_partial_support",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "NOT_SUPPORTED",
+     "label": "NOT_SUPPORTED",
+     "latency_s": 5.4912,
+     "out_tokens": 346,
+     "cached": false
+    },
+    {
+     "id": "h05_unit_equivalence",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "SUPPORTED",
+     "label": "SUPPORTED",
+     "latency_s": 5.9997,
+     "out_tokens": 223,
+     "cached": false
+    },
+    {
+     "id": "h06_temporal_shift",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "CONTRADICTED",
+     "label": "CONTRADICTED",
+     "latency_s": 4.8588,
+     "out_tokens": 229,
+     "cached": false
+    },
+    {
+     "id": "h07_scope_version",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "NOT_SUPPORTED",
+     "label": "NOT_SUPPORTED",
+     "latency_s": 6.6797,
+     "out_tokens": 216,
+     "cached": false
+    },
+    {
+     "id": "h08_entity_swap",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "CONTRADICTED",
+     "label": "CONTRADICTED",
+     "latency_s": 3.38,
+     "out_tokens": 226,
+     "cached": false
+    },
+    {
+     "id": "h09_heavy_paraphrase",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "SUPPORTED",
+     "label": "SUPPORTED",
+     "latency_s": 4.699,
+     "out_tokens": 308,
+     "cached": false
+    },
+    {
+     "id": "h10_double_negation",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "SUPPORTED",
+     "label": "SUPPORTED",
+     "latency_s": 3.2289,
+     "out_tokens": 187,
+     "cached": false
+    },
+    {
+     "id": "h11_correlation_causation",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "NOT_SUPPORTED",
+     "label": "NOT_SUPPORTED",
+     "latency_s": 4.6186,
+     "out_tokens": 259,
+     "cached": false
+    },
+    {
+     "id": "h12_condition_dropped",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "h13_superlative",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "h14_range_inside",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "h15_opposite_direction",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "h16_related_not_establishing",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    }
+   ]
+  }
+ },
+ "started": "2026-11-22T22:24:22",
+ "quality": 1.0,
+ "coverage": 0.15,
+ "set": "hard",
+ "minutes": 34.2,
+ "refusals": 88
+}

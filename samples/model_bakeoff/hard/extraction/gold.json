@@ -1,0 +1,146 @@
+{
+ "_format": "Same as ../../extraction/gold.json. Hard set: requirements in prose, corrections that override earlier text (replication factor, marks), cancelled or optional items that must not be extracted ('forbidden', -0.15 each), bonus marks that are not part of the rubric (alt_marks allows listing them).",
+ "e01_kv_store_corrections": {
+  "requirements": [
+   {"id": "R1", "any": [["put", "get", "delete"]]},
+   {"id": "R2", "any": [["replicat", "3"], ["replicat", "three"]]},
+   {"id": "R3", "any": [["lineariz"]]},
+   {"id": "R4", "any": [["single node"], ["one node"], ["any node"], ["node crash"], ["node fail"]]},
+   {"id": "R5", "any": [["5 second"], ["5s"], ["five second"]]},
+   {"id": "R6", "any": [["idempot"], ["request id"]]}
+  ],
+  "constraints": [
+   {"id": "C1", "any": [["rust"]]},
+   {"id": "C2", "any": [["consensus librar"], ["etcd"], ["hashicorp"], ["openraft"], ["own consensus"]]},
+   {"id": "C3", "any": [["docker"], ["container"]]}
+  ],
+  "deliverables": [
+   {"id": "D1", "any": [["design doc"]]},
+   {"id": "D2", "any": [["repositor"], ["source"]]},
+   {"id": "D3", "any": [["video"], ["demo"]]}
+  ],
+  "marks": [35, 25, 20, 10, 10],
+  "forbidden": [
+   {"id": "F1", "any": [["shard"]]},
+   {"id": "F2", "any": [["dashboard"]]},
+   {"id": "F3", "any": [["snapshot"]]},
+   {"id": "F4", "any": [["factor of 2"], ["factor is 2"], ["factor 2"], ["two replicas"], ["2 replicas"]]}
+  ]
+ },
+ "e02_clinic_email_thread": {
+  "requirements": [
+   {"id": "R1", "any": [["two-factor"], ["two factor"], ["2fa"]]},
+   {"id": "R2", "any": [["role"]]},
+   {"id": "R3", "any": [["audit"]]},
+   {"id": "R4", "any": [["2 second"], ["2 s"], ["2s"]]},
+   {"id": "R5", "any": [["csv"]]},
+   {"id": "R6", "any": [["90 day"], ["archiv"]]}
+  ],
+  "constraints": [
+   {"id": "C1", "any": [["postgres"]]},
+   {"id": "C2", "any": [["india"], ["residency"]]},
+   {"id": "C3", "any": [["open-source"], ["open source"], ["commercial"]]}
+  ],
+  "deliverables": [
+   {"id": "D1", "any": [["srs"], ["specification"]]},
+   {"id": "D2", "any": [["prototype"]]},
+   {"id": "D3", "any": [["test plan"]]}
+  ],
+  "marks": [30, 50, 20],
+  "forbidden": [
+   {"id": "F1", "any": [["export", "pdf"]]},
+   {"id": "F2", "any": [["sms"]]},
+   {"id": "F3", "any": [["mobile app"]]}
+  ]
+ },
+ "e03_ml_negations": {
+  "requirements": [
+   {"id": "R1", "any": [["median"], ["imput"]]},
+   {"id": "R2", "any": [["stratif"]]},
+   {"id": "R3", "any": [["seed"]]},
+   {"id": "R4", "any": [["baseline"], ["majority"]]},
+   {"id": "R5", "any": [["f1"], ["precision"]]},
+   {"id": "R6", "any": [["confusion"]]}
+  ],
+  "constraints": [
+   {"id": "C1", "any": [["scikit"], ["sklearn"]]},
+   {"id": "C2", "any": [["10 min"]]},
+   {"id": "C3", "any": [["external"], ["provided"], ["loans.csv"]]}
+  ],
+  "deliverables": [
+   {"id": "D1", "any": [["notebook"], ["ipynb"]]},
+   {"id": "D2", "any": [["report"]]},
+   {"id": "D3", "any": [["requirements.txt"]]}
+  ],
+  "marks": [30, 30, 25, 15],
+  "alt_marks": [[30, 30, 25, 15, 5]],
+  "forbidden": [
+   {"id": "F1", "any": [["shap"]]}
+  ]
+ },
+ "e04_research_survey": {
+  "requirements": [
+   {"id": "R1", "any": [["compar"], ["consensus protocol"]]},
+   {"id": "R2", "any": [["threat model"]]},
+   {"id": "R3", "any": [["recommend"]]},
+   {"id": "R4", "any": [["limitation"]]}
+  ],
+  "constraints": [
+   {"id": "C1", "any": [["12"], ["peer"]]},
+   {"id": "C2", "any": [["ieee"]]},
+   {"id": "C3", "any": [["3000"], ["4000"]]},
+   {"id": "C4", "any": [["disclos"]]}
+  ],
+  "deliverables": [
+   {"id": "D1", "any": [["pdf"], ["report"]]},
+   {"id": "D2", "any": [["slide"], ["deck"]]}
+  ],
+  "marks": [50, 20, 15, 15]
+ },
+ "e05_library_update": {
+  "requirements": [
+   {"id": "R1", "any": [["isbn"], ["search"]]},
+   {"id": "R2", "any": [["3 active"], ["three active"], ["reserv"]]},
+   {"id": "R3", "any": [["fine"], ["overdue"]]},
+   {"id": "R4", "any": [["librarian"]]},
+   {"id": "R5", "any": [["360"], ["responsive"]]}
+  ],
+  "constraints": [
+   {"id": "C1", "any": [["django"]]},
+   {"id": "C2", "any": [["docker"]]},
+   {"id": "C3", "any": [["wcag"]]}
+  ],
+  "deliverables": [
+   {"id": "D1", "any": [["source"], ["code"]]},
+   {"id": "D2", "any": [["deployment guide"], ["guide"]]},
+   {"id": "D3", "any": [["er diagram"], ["entity"]]}
+  ],
+  "marks": [45, 20, 15, 10, 10],
+  "forbidden": [
+   {"id": "F1", "any": [["email notification"], ["notif", "email"]]}
+  ]
+ },
+ "e06_iot_sensor": {
+  "requirements": [
+   {"id": "R1", "any": [["30 s"], ["30-second"], ["30 second"]]},
+   {"id": "R2", "any": [["mqtt"]]},
+   {"id": "R3", "any": [["1000"], ["buffer"]]},
+   {"id": "R4", "any": [["40"], ["alert"]]},
+   {"id": "R5", "any": [["ota"], ["over-the-air"], ["over the air"]]}
+  ],
+  "constraints": [
+   {"id": "C1", "any": [["7 day"], ["battery"]]},
+   {"id": "C2", "any": [["2000"], ["bill of materials"], ["bom"], ["cost"]]},
+   {"id": "C3", "any": [["micropython"], ["c++"]]}
+  ],
+  "deliverables": [
+   {"id": "D1", "any": [["wiring"], ["schematic"]]},
+   {"id": "D2", "any": [["firmware"], ["source"]]},
+   {"id": "D3", "any": [["power analysis"], ["power"]]}
+  ],
+  "marks": [30, 35, 20, 15],
+  "forbidden": [
+   {"id": "F1", "any": [["dashboard"]]}
+  ]
+ }
+}

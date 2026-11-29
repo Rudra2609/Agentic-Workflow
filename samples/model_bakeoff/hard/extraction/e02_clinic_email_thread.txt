@@ -1,0 +1,26 @@
+Subject: RE: RE: Clinic records system — requirements for the SE project
+
+From: Course TA
+To: Team 7
+
+Hi team, summarising the client call and the follow-up emails in one place so your SRS starts from the right list.
+
+From the call: the clinic wants a records system for patients and appointments. Staff log in with a password plus
+two-factor authentication. There are three roles — admin, doctor and receptionist — and each role only sees the
+screens it needs (role-based access). Every change to a patient record must be written to an audit log with who
+changed what and when. Searching for a patient by name or phone number must return results in under 2 seconds. The
+clinic also asked for monthly reports exported as PDF and as CSV.
+
+Follow-up email from the client (two days later): "Please drop the PDF export, we will only use CSV. Also, records of
+patients who have not visited for 90 days must be archived automatically; that is a legal retention rule for us."
+
+Technical limits from the department: the database must be PostgreSQL, and the data has to stay on servers located in
+India (data residency). Only open-source libraries are allowed — nothing with a commercial licence.
+
+You will hand in the SRS document, a working prototype, and a test plan.
+
+Marks, as published on the course page: SRS 30, prototype 40, test plan 20, viva 10.
+Update from the instructor: there is no viva this term; its 10 marks are added to the prototype.
+
+Nice-to-haves the client mentioned but explicitly said are not required for the course: SMS appointment reminders and a
+patient mobile app.
