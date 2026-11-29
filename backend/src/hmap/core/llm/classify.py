@@ -80,6 +80,8 @@ def build_messages(state: str, questions: list[ClassifyQuestion]) -> list[Messag
     lines = ["State:", state.strip(), "", "Questions:"]
     for q in questions:
         lines.append(f"- {q.name} ({q.kind}); options: {' | '.join(options_for(q))}")
+        if q.instructions:            # optional (29 Nov); absent -> the prompt and its cache key are unchanged
+            lines.append(f"    question: {q.instructions}")
         for option, text in sorted(q.criteria.items()):
             lines.append(f"    {option}: {text}")
     return [Message(role="system", content=SYSTEM_PROMPT), Message(role="user", content="\n".join(lines))]

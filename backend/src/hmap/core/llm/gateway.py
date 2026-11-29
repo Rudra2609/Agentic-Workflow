@@ -57,6 +57,7 @@ from hmap.core.llm.cache import (
     validate_plugin_name,
 )
 from hmap.core.llm.cloud import CloudRouter
+from hmap.core.llm.decider import DeciderClient
 from hmap.core.llm.errors import LLMConfigError, ReplayMissError, VisionUnavailable
 from hmap.core.llm.fake import FakeLLM
 from hmap.core.llm.providers.base import ChatProvider, ChatRequest, LocalProvider
@@ -107,6 +108,14 @@ class _Shared:
         self.cache = cache
         self.cloud_roles = cloud_roles
         self.semaphore = asyncio.Semaphore(max(1, settings.llm_max_concurrency))
+        # the Perplexity Decider (combined judge, 29 Nov): only where the cloud router is built (live/record), sharing
+        # its OpenRouter key pool when OpenRouter chat routes exist
+        self.decider: DeciderClient | None = None
+        self.decide_tokens = 0          # Decider input + output tokens through this gateway (live and replayed)
+        if router is not None or (mode in ("live", "record") and settings.cloud_keys("openrouter")):
+            shared_pool = router.backends["openrouter"].pool if router is not None and "openrouter" in \
+                router.backends else None
+            self.decider = DeciderClient.from_settings(settings, pool=shared_pool)
         listener = getattr(route, "observe_attempt", None)
         if router is not None and listener is not None:
             router.attempt_listener = listener
@@ -218,6 +227,11 @@ class Gateway:
         """The ``llm_provider`` strategy (Sprint 11), shared by every bound client; ``None``: the role maps decide."""
         return self._shared.route
 
+    @property
+    def decide_tokens(self) -> int:
+        """Decider tokens used through this gateway and its bound copies (free model; reported, never billed)."""
+        return self._shared.decide_tokens
+
     def cloud_usage(self) -> dict[str, dict[str, Any]]:
         """Per key fingerprint counters of the team key pool (for ``/api/llm/usage``); ``{}`` without a pool.
         Contains no secrets."""
@@ -225,7 +239,7 @@ class Gateway:
         return router.usage() if router is not None else {}
 
     async def aclose(self) -> None:
-        for provider in (self._shared._local, self._shared.cloud, self._shared.router):
+        for provider in (self._shared._local, self._shared.cloud, self._shared.router, self._shared.decider):
             closer = getattr(provider, "aclose", None)
             if closer is not None:
                 await closer()
@@ -312,6 +326,53 @@ class Gateway:
         resp = await self.generate("classify", _classify.build_messages(state, questions), schema=schema,
                                    temperature=0.0, max_tokens=320 + 64 * len(questions))
         return _classify.to_answers(resp.parsed, questions)
+
+    async def decide(self, state: dict[str, str], questions: list[ClassifyQuestion]) -> list[ClassifyAnswer] | None:
+        """Typed answers with probabilities from the Perplexity Decider (combined judge, 29 Nov). ``None`` when it
+        cannot answer: no OpenRouter keys, cloud not allowed (local-only project / ``HMAP_CLOUD_OK=false``), every key
+        refused, or a replay miss. The caller then uses its normal judge, so ``None`` is never an error.
+        Fake mode answers like ``classify``; record/replay store the answers under role ``decide``."""
+        if self.mode == "fake":
+            return await self._fake().classify(_decide_text(state), questions)
+        if not self._cloud_permitted(None, legacy=False):
+            return None
+        ingredients = key_ingredients(
+            plugin=self.plugin, role="decide", messages=[Message(role="user", content=_decide_text(state))],
+            schema={"questions": [q.model_dump(mode="json") for q in questions]}, temperature=0.0, max_tokens=0,
+            seed=None, think=False)
+        key = cache_key(ingredients)
+        started = time.perf_counter()
+        if self.mode == "replay":
+            try:
+                record = self._replay_record(key, ingredients)
+            except ReplayMissError:
+                if not self._records_missing:
+                    log.info("llm.decide.replay_miss", plugin=self.plugin)
+                    return None
+            else:
+                response = record.get("response") or {}
+                usage = response.get("usage") or {}
+                self._shared.decide_tokens += int(usage.get("input_tokens") or 0) + int(usage.get("output_tokens") or 0)
+                self._log("decide", str(record.get("model", "")), "cache", LLMUsage(cached=True), started)
+                return [ClassifyAnswer.model_validate(a) for a in response.get("answers") or []]
+        decider = self._shared.decider
+        if decider is None:
+            return None
+        answers = await decider.decide(state, questions)
+        if answers is None:
+            return None
+        used_in, used_out = decider.last_usage
+        self._shared.decide_tokens += used_in + used_out
+        if self.mode == "record" or (self.mode == "replay" and self._records_missing):
+            self.cache.save(self.plugin, key, {
+                "role": "decide", "prompt_version": self.prompt_version, "key_ingredients": ingredients,
+                "model": decider.model, "model_digest": None, "provider": "openrouter",
+                "request": {"model": decider.model, "questions": [q.name for q in questions]},
+                "response": {"answers": [a.model_dump(mode="json") for a in answers],
+                             "usage": {"input_tokens": used_in, "output_tokens": used_out}}})
+        self._log("decide", decider.model, "openrouter", LLMUsage(model=decider.model, provider="openrouter"),
+                  started)
+        return answers
 
     async def read_images(self, prompt: str, images: list[bytes], *, max_tokens: int = 4096) -> LLMResponse:
         with telemetry.span("chat vision", kind="client", attrs={
@@ -512,6 +573,10 @@ class Gateway:
                  input_tokens=usage.input_tokens, output_tokens=usage.output_tokens,
                  latency_s=round(time.perf_counter() - started, 4), cached=usage.cached,
                  **({"texts": n_texts} if n_texts else {}))
+
+
+def _decide_text(state: dict[str, str]) -> str:
+    return "\n\n".join(f"{k}:\n{v}" for k, v in state.items())
 
 
 def _span_usage(span: telemetry.SpanHandle, usage: LLMUsage) -> None:
