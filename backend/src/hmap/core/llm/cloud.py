@@ -34,9 +34,10 @@ log = get_logger("hmap.llm.cloud")
 # How each provider is asked for JSON. Groq honours ``json_object``; Gemini's OpenAI-compatible endpoint gets the
 # schema as a system hint only (its schema dialect rejects some JSON-Schema keywords); the gateway validates and
 # repairs either way.
-JSON_MODES: dict[str, JsonMode] = {"groq": "json_object", "gemini": "none", "cloud": "json_object"}
+JSON_MODES: dict[str, JsonMode] = {"groq": "json_object", "gemini": "none", "openrouter": "json_object",
+                                   "cloud": "json_object"}
 # Gemini's OpenAI-compatible endpoint answers 400 "Unknown name seed": without this every seeded call skipped Gemini
-SEEDS: dict[str, bool] = {"groq": True, "gemini": False, "cloud": True}
+SEEDS: dict[str, bool] = {"groq": True, "gemini": False, "openrouter": True, "cloud": True}
 # Gemini's thinking models count hidden reasoning against max_tokens: with think=False (the gateway default) ask for
 # none, or the visible answer gets cut off (seen: 117 of 3000 tokens visible, JSON truncated)
 # keyed by provider, then by model-name prefix ("" = every model). gpt-oss cannot switch reasoning off: "low" keeps
