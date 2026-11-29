@@ -6,7 +6,7 @@
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 
 import { ActivityTimeline, timelineEntries } from "@/components/ActivityTimeline";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -27,6 +27,7 @@ import {
   Mono,
   Section,
   Status,
+  buttonClass,
   cx,
   inputClass,
   textareaClass,
@@ -36,6 +37,7 @@ import { PROJECT_PANELS } from "@/lib/featureRegistry";
 import { formatBytes, formatDateTime, formatRelative } from "@/lib/format";
 import { ACTIVE_PROJECT_STATES, projectStateText, roleOf } from "@/lib/plain";
 import { usePreferences } from "@/lib/preferences";
+import { useUrlParam } from "@/lib/useUrlParam";
 import type { ArtifactItem, Project, Task } from "@/lib/types";
 import { useApiQuery } from "@/lib/useApiQuery";
 import { useEventStream, useEventTrigger } from "@/lib/useEventStream";
@@ -516,36 +518,38 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
   const tasks = useApiQuery(`tasks:${projectId}`, (s) => api.listTasks(projectId, s), { intervalMs: 20_000 });
   const artifacts = useApiQuery(`artifacts:${projectId}`, (s) => api.listArtifacts(projectId, s), { intervalMs: 30_000 });
   const caps = useApiQuery("capabilities", (s) => api.listCapabilities(s), { intervalMs: 60_000 });
+  const submission = useApiQuery(`submission:${projectId}`, (s) => api.getSubmission(projectId, s), { intervalMs: 30_000 });
   const stream = useEventStream({ projectId });
-  const [selected, setSelected] = useState<string | null>(null);
-  useEffect(() => {
-    // deep link from the event stream: /projects/<id>?task=<task id> opens that step's details
-    const task = new URLSearchParams(window.location.search).get("task");
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once after hydration
-    if (task) setSelected(task);
-  }, []);
-  const [pickedRun, setPickedRun] = useState<number | null>(null);
+  // Every view of this page has its own address: ?tab=<history tab>, ?run=<number>, ?task=<step whose details are open>
+  // (also the deep link from the event stream). Reloading or sharing the link opens the same view.
+  const [selected, setSelected] = useUrlParam("task", null, "replace");
+  const [runParam, setRunParam] = useUrlParam("run", null);
+  const pickedRun = runParam !== null && /^\d+$/.test(runParam) ? Number(runParam) : null;
+  const setPickedRun = useCallback((n: number | null) => setRunParam(n === null ? null : String(n)), [setRunParam]);
   const [runAgain, setRunAgain] = useState(false);
-  const [panel, setPanel] = useState("activity");
+  const [panel, setPanel] = useUrlParam("tab", "activity");
 
   const reloadAll = useCallback(() => {
     project.reload();
     tasks.reload();
     artifacts.reload();
+    submission.reload();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [project.reload, tasks.reload, artifacts.reload]);
+  }, [project.reload, tasks.reload, artifacts.reload, submission.reload]);
   useEventTrigger(stream.events, (e) => e.project_id === projectId, reloadAll);
 
   const stubCapabilities = useMemo(() => new Set((caps.data ?? []).filter((c) => c.status !== "real").map((c) => c.capability)), [caps.data]);
 
   const p = project.data;
   const latest = p ? currentRun(p) : 1;
-  const run = pickedRun ?? latest;
+  const run = pickedRun !== null && p?.runs?.some((r) => r.number === pickedRun) ? pickedRun : latest;
+  const seenLatest = useRef<number | null>(null);
   useEffect(() => {
-    // a new run appeared (e.g. "Run again"): follow it
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPickedRun(null);
-  }, [latest]);
+    // a new run appeared while the page was open (e.g. "Run again"): follow it. Not on first load, so ?run=N stays.
+    if (!p) return;
+    if (seenLatest.current !== null && latest > seenLatest.current) setPickedRun(null);
+    seenLatest.current = latest;
+  }, [p, latest, setPickedRun]);
 
   const allTasks = useMemo(() => tasks.data ?? [], [tasks.data]);
   const runTasks = useMemo(() => allTasks.filter((t) => runOf(t) === run), [allTasks, run]);
@@ -585,7 +589,7 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
         ),
     },
     {
-      id: "history",
+      id: "runs",
       label: `Runs (${p.runs?.length ?? 0})`,
       render: () =>
         p.runs && p.runs.length ? (
@@ -629,7 +633,7 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
     ...PROJECT_PANELS.map((f) => {
       const Panel = f.ProjectPanel!;
       return {
-        id: `feature-${f.id}`,
+        id: f.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
         label: f.title,
         render: () => (
           <ErrorBoundary name={f.title}>
@@ -667,8 +671,18 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {active && <StopProjectButton projectId={projectId} onStopped={reloadAll} />}
+          {submission.data?.ready && (
+            <a
+              href={api.submissionUrl(projectId)}
+              download
+              className={buttonClass(FINISHED.has(p.state) ? "primary" : "secondary")}
+              title={`One zip with the final code, the documentation and a summary of the checks (${submission.data.files.length} files)`}
+            >
+              Download submission
+            </a>
+          )}
           {FINISHED.has(p.state) && (
-            <Button variant="primary" onClick={() => setRunAgain(true)}>
+            <Button variant={submission.data?.ready ? "secondary" : "primary"} onClick={() => setRunAgain(true)}>
               Run again
             </Button>
           )}
@@ -731,6 +745,24 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
           <Section
             title="Plan"
             description={planTasks.length ? `${planTasks.length} steps. Select a step to see its details.` : undefined}
+            actions={
+              planTasks.length && submission.data?.plan ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={api.planDocumentUrl(projectId, "html")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={buttonClass("secondary", "sm")}
+                    title="The plan as a readable document. Print it and choose “Save as PDF” for a PDF."
+                  >
+                    Read as document
+                  </a>
+                  <a href={api.planDocumentUrl(projectId, "docx")} download className={buttonClass("ghost", "sm")}>
+                    Word (.docx)
+                  </a>
+                </div>
+              ) : undefined
+            }
           >
             {tasks.loading ? (
               <LoadingState />
