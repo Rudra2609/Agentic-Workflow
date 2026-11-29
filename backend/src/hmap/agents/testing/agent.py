@@ -145,7 +145,9 @@ class TestingAgent(BaseAgent):
                                                         asked=bool(task.inputs.get("generate_tests")),
                           enabled=settings.testing_generate):
             await self._progress(ctx, trace, 15, "writing tests from the acceptance criteria")
-            gen = await testgen.generate(ctx.llm, view, list(task.acceptance_criteria), task.objective)
+            # the pinned brief (29 Nov): tests follow the document's requirements, not only planning's criteria
+            gen = await testgen.generate(await ctx.llm_with_brief(), view, list(task.acceptance_criteria),
+                                         task.objective)
             ctx.check_cancelled()
             await testgen.gate(gen, view, backend, ctx.cancelled)
             if gen.text:

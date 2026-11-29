@@ -1,9 +1,10 @@
 """``CodingAgent`` (Sprint 7 item 7.9): the real ``code.implement`` and ``code.revise``.
 
 Input (``TaskAssign``): ``objective`` + ``acceptance_criteria``; the project's latest ``requirement-set`` (the
-requirements this step covers, ``inputs.requirement_ids``, else the first few) as context; ``inputs.workspace_ref``
-(optional start tree); for ``code.revise``: ``inputs.revision_of`` (the ``code-change-set`` being revised),
-``inputs.required_changes``, ``inputs.revision_round`` and any ``test-report`` / ``review-report`` in
+requirements this step covers, ``inputs.requirement_ids``, else the first few) as context; the pinned project brief
+(29 Nov: this step's requirements in full + every submission guideline) as the gateway preamble of every call;
+``inputs.workspace_ref`` (optional start tree); for ``code.revise``: ``inputs.revision_of`` (the ``code-change-set``
+being revised), ``inputs.required_changes``, ``inputs.revision_round`` and any ``test-report`` / ``review-report`` in
 ``artifact_refs`` (see :mod:`.revise`). ``task.refine`` turns on the judge in the self-review.
 
 Output: ``code-change-set`` ``ccs-<task_id>`` (first), ``workspace`` ``ws-<task_id>``, ``code-patch``
@@ -123,7 +124,8 @@ class CodingAgent(BaseAgent):
                     trace.notes.append(f"revision limit reached ({settings.coding_max_revisions} rounds): no change")
                 else:
                     await self._run_loop(task, ctx, settings, Job(
-                        ws=ws, settings=settings, trace=trace, task=view, llm=ctx.llm, known_failures=known,
+                        ws=ws, settings=settings, trace=trace, task=view, llm=await ctx.llm_with_brief(),
+                        known_failures=known,
                         progress=self._progress(ctx, trace), cancelled=ctx.cancelled, use_judge=task.refine,
                         **({"options": self.deps["options"]} if "options" in self.deps else {})))
                 stored = await package.store(task, ctx, ws, trace, base)
