@@ -94,6 +94,32 @@ class RequirementSet(Contract):
         return self
 
 
+# ============================================================== Manager -> all agents: ProjectBrief (29 Nov)
+
+
+class Guideline(Contract):
+    """One submission rule taken from the requirement set: a non-technology constraint or a deliverable."""
+
+    id: NonEmptyStr = Field(description="the constraint (C..) or deliverable (D..) it comes from")
+    kind: Literal["format", "process", "resource", "other", "deliverable"]
+    text: NonEmptyStr
+
+
+class ProjectBrief(Contract):
+    """What every agent must build to: the full requirement set plus the submission guidelines. Built by the Manager
+    from the newest ``requirement-set`` and pinned to every assignment as a versioned context (``context_refs``)."""
+
+    project_id: NonEmptyStr
+    source: ArtifactRef | None = Field(default=None, description="the requirement-set artifact it was built from")
+    requirements: list[Requirement] = Field(default_factory=list)
+    constraints: list[Constraint] = Field(default_factory=list)
+    deliverables: list[Deliverable] = Field(default_factory=list)
+    evaluation_criteria: list[EvaluationCriterion] = Field(default_factory=list)
+    guidelines: list[Guideline] = Field(default_factory=list)
+    open_questions: list[str] = Field(default_factory=list)
+    total_marks: float | None = Field(default=None, ge=0)
+
+
 # ============================================================== M3 -> Manager (+all agents): TaskGraph
 
 
@@ -492,6 +518,7 @@ class BenchmarkResult(Contract):
 # Registry used by schema export and contract tests.
 DOMAIN_MODELS: dict[str, type[Contract]] = {
     "RequirementSet": RequirementSet,
+    "ProjectBrief": ProjectBrief,
     "TaskGraph": TaskGraph,
     "RefinementSpec": RefinementSpec,
     "RefinementTrace": RefinementTrace,
