@@ -87,6 +87,16 @@ Design, measurements and every trial: [docs/members/1/brief-and-judge-plan.md](d
   - Without those keys, in replay, or for a local-only project it behaves like `HMAP_JUDGE_MODE=single`.
   - To check it again: `cd backend && uv run python -m tests.review.eval.judge_compare --decider-rules`.
 
+## Testing and design documents
+
+- **Testing evidence:** [docs/testing/](docs/testing/README.md) covers unit tests and coverage, mutation, system (black box), acceptance, GUI (manual and Playwright) and non-functional testing (load, security, dependency audits). Each page gives the numbers and the command that reproduces them. No test needs a cloud key.
+  ```bash
+  make coverage      # backend + frontend coverage
+  make mutation      # mutmut on the core decision modules
+  make e2e           # Playwright GUI tests (start make demo-replay first)
+  ```
+- **UML (final state):** [docs/members/1/uml/](docs/members/1/uml/class-diagram.md) has the use-case, component, class, sequence, state and deployment diagrams. Open `hmap-uml.html` in a browser for all of them; `hmap-class-diagram.pdf` is the class diagram on one page.
+
 ## Layout
 
 | Path | What |
