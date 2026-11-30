@@ -31,7 +31,7 @@ from hmap.agents.models.model import now_iso
 from hmap.agents.models.registry import ModelRegistry
 from hmap.agents.models.router import MEMORY_STORE, TABLE_PATH, ModelRouter, load_table
 from hmap.agents.models.store import ModelStore, PgModelStore
-from hmap.api.deps import CurrentSession
+from hmap.api.deps import AdminSession, CurrentSession
 from hmap.core.config import Settings
 
 router = APIRouter()
@@ -72,6 +72,8 @@ def _tok_s() -> dict[str, float]:
 async def list_models(info: CurrentSession, request: Request, sync: bool = False) -> dict[str, Any]:
     store = store_for(request.app.state)
     registry = ModelRegistry(_settings(request), store)
+    if sync and not request.app.state.settings.is_admin(info.user.email):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Only an administrator can change this setting.")
     synced = sync or not await store.list_models()
     rows = await registry.sync() if synced else await store.list_models()
     speeds = _tok_s()
@@ -85,7 +87,7 @@ async def list_models(info: CurrentSession, request: Request, sync: bool = False
 
 
 @router.post("/registry/sync")
-async def sync_models(info: CurrentSession, request: Request) -> dict[str, Any]:
+async def sync_models(info: AdminSession, request: Request) -> dict[str, Any]:
     registry = ModelRegistry(_settings(request), store_for(request.app.state))
     rows = await registry.sync()
     return {"models": [r.model_dump(mode="json") for r in rows], "ollama_up": registry.ollama_up,
@@ -99,17 +101,17 @@ async def _flag(request: Request, model_id: str, **flags: Any) -> dict[str, Any]
 
 
 @router.post("/registry/{model_id:path}/pin")
-async def pin_model(model_id: str, info: CurrentSession, request: Request) -> dict[str, Any]:
+async def pin_model(model_id: str, info: AdminSession, request: Request) -> dict[str, Any]:
     return await _flag(request, model_id, pinned=True)
 
 
 @router.post("/registry/{model_id:path}/disable")
-async def disable_model(model_id: str, info: CurrentSession, request: Request) -> dict[str, Any]:
+async def disable_model(model_id: str, info: AdminSession, request: Request) -> dict[str, Any]:
     return await _flag(request, model_id, status="disabled")
 
 
 @router.post("/registry/{model_id:path}/enable")
-async def enable_model(model_id: str, info: CurrentSession, request: Request) -> dict[str, Any]:
+async def enable_model(model_id: str, info: AdminSession, request: Request) -> dict[str, Any]:
     return await _flag(request, model_id, status="installed")
 
 
@@ -118,7 +120,7 @@ class PullIn(BaseModel):
 
 
 @router.post("/pull")
-async def pull_model(body: PullIn, info: CurrentSession, request: Request) -> dict[str, Any]:
+async def pull_model(body: PullIn, info: AdminSession, request: Request) -> dict[str, Any]:
     allowed = sorted({m for models in TIER_MODELS.values() for m in models})
     if body.model not in allowed:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=f"Only tier models can be pulled here: "

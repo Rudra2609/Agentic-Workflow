@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel, Field, SecretStr, field_validator
 
@@ -290,6 +291,9 @@ class Settings(BaseModel):
     cookie_secure: bool = Field(default=False, description="Secure flag on cookies; true whenever served over HTTPS")
     session_days: float = 14.0
     allow_registration: bool = True
+    admin_emails: frozenset[str] = Field(
+        default=frozenset(), description="accounts that may change platform-wide settings (the model registry); "
+                                         "empty: every account on a laptop (localhost public URL), none when deployed")
     smtp_host: str | None = None
     smtp_port: int = 587
     smtp_username: str | None = None
@@ -400,6 +404,8 @@ class Settings(BaseModel):
             data["retry_delays_s"] = tuple(float(x) for x in value.split(",") if x.strip())
         if (value := get("HMAP_RESEARCH_PROVIDERS")) is not None:
             data["research_providers"] = tuple(p.strip() for p in value.split(",") if p.strip())
+        if (value := get("HMAP_ADMIN_EMAILS")) is not None:
+            data["admin_emails"] = frozenset(e.strip().lower() for e in value.split(",") if e.strip())
         if (value := get("HMAP_LLM_RECORD_MISSING")) is not None:
             data["llm_record_missing"] = frozenset(p.strip() for p in value.split(",") if p.strip())
         # HMAP_MODEL_ROLES (the Sprint 11 spec's name) is an alias; HMAP_ROLE_MAP wins when both are set
@@ -413,6 +419,14 @@ class Settings(BaseModel):
         data["gemini_api_keys"] = parse_key_list(get("HMAP_GEMINI_API_KEYS"))
         data["openrouter_api_keys"] = parse_key_list(get("HMAP_OPENROUTER_API_KEYS"))
         return cls.model_validate(data)
+
+    def is_admin(self, email: str) -> bool:
+        """May this account change platform-wide settings? The listed accounts; with no list, every account when the
+        platform is only reachable on this computer (a localhost public URL), and no account once it is deployed."""
+        if self.admin_emails:
+            return email.strip().lower() in self.admin_emails
+        host = (urlsplit(self.public_url).hostname or "").lower()
+        return host in ("localhost", "127.0.0.1", "::1")
 
     def cloud_keys(self, provider: str) -> list[str]:
         """The raw keys for ``provider`` (``groq`` | ``gemini`` | ``openrouter`` | legacy ``cloud``). Never log the

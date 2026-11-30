@@ -2,6 +2,22 @@
 
 Generated from the code (`Settings.from_env` in `backend/src/hmap/core/config.py`) and the comments in `.env.example` by `uv run python -m hmap.agents.docgen.config_reference`. Do not edit by hand. Set a value in `.env` (git-ignored) or the environment; the environment wins. Keys live only in `.env`.
 
+## accounts (sign-in, sessions, password reset)
+
+| Variable | Type | Default | What it does |
+|---|---|---|---|
+| `HMAP_ADMIN_EMAILS` | frozenset | frozenset() | accounts that may change platform-wide settings (the model registry); empty: every account on a laptop (localhost public URL), none when deployed |
+| `HMAP_ALLOW_REGISTRATION` | bool | True |  |
+| `HMAP_COOKIE_SECURE` | bool | False | Secure flag on cookies; true whenever served over HTTPS |
+| `HMAP_PUBLIC_URL` | str | http://localhost:3000 | where users open the dashboard (reset links) |
+| `HMAP_SESSION_DAYS` | float | 14.0 |  |
+| `HMAP_SMTP_FROM` | str | HMAP <no-reply@localhost> |  |
+| `HMAP_SMTP_HOST` | str / None | (not set) |  |
+| `HMAP_SMTP_PASSWORD` | str / None | (not set) |  |
+| `HMAP_SMTP_PORT` | int | 587 |  |
+| `HMAP_SMTP_STARTTLS` | bool | True |  |
+| `HMAP_SMTP_USERNAME` | str / None | (not set) |  |
+
 ## research verification + security (Sprint 6, Member 6)
 
 | Variable | Type | Default | What it does |
@@ -14,21 +30,6 @@ Generated from the code (`Settings.from_env` in `backend/src/hmap/core/config.py
 | `HMAP_VERIFY_CACHE_DIR` | Path | data/verify_cache | the verifier's own search results (git-ignored) |
 | `HMAP_VERIFY_INDEPENDENT` | bool | True | L3/L4: own searches + cross-source check |
 | `HMAP_VERIFY_MAX_ROUNDS` | int | 1 | follow-up research rounds after a verification flags claims (0 = never) |
-
-## accounts (sign-in, sessions, password reset)
-
-| Variable | Type | Default | What it does |
-|---|---|---|---|
-| `HMAP_ALLOW_REGISTRATION` | bool | True |  |
-| `HMAP_COOKIE_SECURE` | bool | False | Secure flag on cookies; true whenever served over HTTPS |
-| `HMAP_PUBLIC_URL` | str | http://localhost:3000 | where users open the dashboard (reset links) |
-| `HMAP_SESSION_DAYS` | float | 14.0 |  |
-| `HMAP_SMTP_FROM` | str | HMAP <no-reply@localhost> |  |
-| `HMAP_SMTP_HOST` | str / None | (not set) |  |
-| `HMAP_SMTP_PASSWORD` | str / None | (not set) |  |
-| `HMAP_SMTP_PORT` | int | 587 |  |
-| `HMAP_SMTP_STARTTLS` | bool | True |  |
-| `HMAP_SMTP_USERNAME` | str / None | (not set) |  |
 
 ## state / artifacts
 

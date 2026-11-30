@@ -424,7 +424,10 @@ class Manager:
             raise UnknownProject(project_id)
         self._ensure_not_stopped(project)
         for dep in depends_on or []:
-            if await self.store.get_task(dep) is None:
+            dep_task = await self.store.get_task(dep)
+            # a dependency in another project is "unknown" too: its results would be handed to this task, and the
+            # answer must not tell a stranger that the task exists
+            if dep_task is None or dep_task.project_id != project_id:
                 raise UnknownTask(dep)
         now = self._now()
         task = TaskRecord(task_id=new_task_id(), project_id=project_id, capability=capability, objective=objective,

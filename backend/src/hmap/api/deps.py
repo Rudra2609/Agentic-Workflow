@@ -78,3 +78,14 @@ async def current_session(request: Request) -> SessionInfo:
 
 
 CurrentSession = Annotated[SessionInfo, Depends(current_session)]
+
+
+async def admin_session(request: Request) -> SessionInfo:
+    """A signed-in account allowed to change platform-wide settings (``Settings.is_admin``, ``HMAP_ADMIN_EMAILS``)."""
+    info = await current_session(request)
+    if not request.app.state.settings.is_admin(info.user.email):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Only an administrator can change this setting.")
+    return info
+
+
+AdminSession = Annotated[SessionInfo, Depends(admin_session)]
