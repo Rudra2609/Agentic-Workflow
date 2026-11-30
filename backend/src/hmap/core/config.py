@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel, Field, SecretStr, field_validator
 
@@ -17,7 +18,7 @@ LLM_ROLES = ("fast", "reasoner", "coder", "judge", "embed", "classify")
 CLOUD_CHAT_ROLES = ("fast", "reasoner", "coder", "judge", "classify", "vision")
 # Cloud providers known to ``HMAP_CLOUD_ROLE_MAP``. ``cloud`` is the deprecated single legacy provider
 # (``HMAP_CLOUD_BASE_URL`` + ``HMAP_CLOUD_API_KEY``).
-CLOUD_PROVIDERS = ("groq", "gemini", "cloud")
+CLOUD_PROVIDERS = ("groq", "gemini", "openrouter", "cloud")
 
 CloudRoute = tuple[str, str]  # (provider, model)
 
@@ -263,8 +264,25 @@ class Settings(BaseModel):
     # --- team cloud key pool (doc 02 §2.5, item 1.14b). Keys are SecretStr and hidden from repr/str/dumps.
     groq_api_keys: list[SecretStr] = Field(default_factory=list, repr=False)
     gemini_api_keys: list[SecretStr] = Field(default_factory=list, repr=False)
+    openrouter_api_keys: list[SecretStr] = Field(default_factory=list, repr=False)
     groq_base_url: str = "https://api.groq.com/openai/v1"
     gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
+    # --- combined judge (29 Nov, docs/members/1/brief-and-judge-plan.md): the Decider finds, Qwen explains ---
+    judge_mode: Literal["single", "combined"] = Field(
+        default="combined", description="combined: the Perplexity Decider screens each item, Groq explains, the "
+                                        "Decider rules (falls back to single without OpenRouter keys)")
+    decider_style: Literal["binary", "three_way", "score"] = Field(
+        default="binary", description="the Decider's first question: yes/no, met/partly/not, or a 0-4 score")
+    decider_final: Literal["judge", "decider"] = Field(
+        default="decider", description="who gives the verdict when both find an issue: the judge model, or the Decider "
+                                     "after reading the judge's explanation")
+    decider_model: str = "perplexity/pplx-decider-v1.3:free"
+    decider_url: str = "https://openrouter.ai/api/alpha/decisions"
+    decider_confidence: float = Field(default=0.7, gt=0.5, lt=1.0,
+                                      description="p(issue) at or above = issue; at or below 1 - this = clear")
+    decider_second_part: float = Field(default=0.25, gt=0.0, lt=1.0,
+                                       description="a second part is also checked when its probability reaches this")
     cloud_role_map: dict[str, list[CloudRoute]] = Field(
         default_factory=lambda: parse_cloud_role_map(DEFAULT_CLOUD_ROLE_MAP))
     cloud_ok: bool = Field(default=True, description="global switch (HMAP_CLOUD_OK); false keeps every call local")
@@ -273,6 +291,9 @@ class Settings(BaseModel):
     cookie_secure: bool = Field(default=False, description="Secure flag on cookies; true whenever served over HTTPS")
     session_days: float = 14.0
     allow_registration: bool = True
+    admin_emails: frozenset[str] = Field(
+        default=frozenset(), description="accounts that may change platform-wide settings (the model registry); "
+                                         "empty: every account on a laptop (localhost public URL), none when deployed")
     smtp_host: str | None = None
     smtp_port: int = 587
     smtp_username: str | None = None
@@ -288,7 +309,7 @@ class Settings(BaseModel):
     def _anchor_path(cls, value: Path) -> Path:
         return value if value.is_absolute() else (REPO_ROOT / value).resolve()
 
-    @field_validator("groq_api_keys", "gemini_api_keys", mode="before")
+    @field_validator("groq_api_keys", "gemini_api_keys", "openrouter_api_keys", mode="before")
     @classmethod
     def _split_keys(cls, value: object) -> object:
         return parse_key_list(value) if isinstance(value, str) else value
@@ -340,7 +361,12 @@ class Settings(BaseModel):
             "HMAP_LLAMACPP_BASE_URL": "llamacpp_base_url", "HMAP_MODEL_TIER": "model_tier",
             "HMAP_CLOUD_BASE_URL": "cloud_base_url",
             "HMAP_CLOUD_API_KEY": "cloud_api_key", "HMAP_GROQ_BASE_URL": "groq_base_url",
-            "HMAP_GEMINI_BASE_URL": "gemini_base_url", "HMAP_PUBLIC_URL": "public_url",
+            "HMAP_GEMINI_BASE_URL": "gemini_base_url", "HMAP_OPENROUTER_BASE_URL": "openrouter_base_url",
+            "HMAP_JUDGE_MODE": "judge_mode", "HMAP_DECIDER_MODEL": "decider_model",
+            "HMAP_DECIDER_STYLE": "decider_style",
+            "HMAP_DECIDER_FINAL": "decider_final", "HMAP_DECIDER_URL": "decider_url",
+            "HMAP_DECIDER_CONFIDENCE": "decider_confidence", "HMAP_DECIDER_SECOND_PART": "decider_second_part",
+            "HMAP_PUBLIC_URL": "public_url",
             "HMAP_SESSION_DAYS": "session_days", "HMAP_SMTP_HOST": "smtp_host", "HMAP_SMTP_PORT": "smtp_port",
             "HMAP_SMTP_USERNAME": "smtp_username", "HMAP_SMTP_PASSWORD": "smtp_password", "HMAP_SMTP_FROM": "smtp_from",
         }
@@ -378,6 +404,8 @@ class Settings(BaseModel):
             data["retry_delays_s"] = tuple(float(x) for x in value.split(",") if x.strip())
         if (value := get("HMAP_RESEARCH_PROVIDERS")) is not None:
             data["research_providers"] = tuple(p.strip() for p in value.split(",") if p.strip())
+        if (value := get("HMAP_ADMIN_EMAILS")) is not None:
+            data["admin_emails"] = frozenset(e.strip().lower() for e in value.split(",") if e.strip())
         if (value := get("HMAP_LLM_RECORD_MISSING")) is not None:
             data["llm_record_missing"] = frozenset(p.strip() for p in value.split(",") if p.strip())
         # HMAP_MODEL_ROLES (the Sprint 11 spec's name) is an alias; HMAP_ROLE_MAP wins when both are set
@@ -389,20 +417,32 @@ class Settings(BaseModel):
             data["cloud_role_map"] = parse_cloud_role_map(value)
         data["groq_api_keys"] = parse_key_list(get("HMAP_GROQ_API_KEYS"))
         data["gemini_api_keys"] = parse_key_list(get("HMAP_GEMINI_API_KEYS"))
+        data["openrouter_api_keys"] = parse_key_list(get("HMAP_OPENROUTER_API_KEYS"))
         return cls.model_validate(data)
 
+    def is_admin(self, email: str) -> bool:
+        """May this account change platform-wide settings? The listed accounts; with no list, every account when the
+        platform is only reachable on this computer (a localhost public URL), and no account once it is deployed."""
+        if self.admin_emails:
+            return email.strip().lower() in self.admin_emails
+        host = (urlsplit(self.public_url).hostname or "").lower()
+        return host in ("localhost", "127.0.0.1", "::1")
+
     def cloud_keys(self, provider: str) -> list[str]:
-        """The raw keys for ``provider`` (``groq`` | ``gemini`` | legacy ``cloud``). Never log the result."""
+        """The raw keys for ``provider`` (``groq`` | ``gemini`` | ``openrouter`` | legacy ``cloud``). Never log the
+        result."""
         if provider == "groq":
             return [k.get_secret_value() for k in self.groq_api_keys]
         if provider == "gemini":
             return [k.get_secret_value() for k in self.gemini_api_keys]
+        if provider == "openrouter":
+            return [k.get_secret_value() for k in self.openrouter_api_keys]
         if provider == "cloud":
             return [self.cloud_api_key] if self.cloud_api_key and self.cloud_base_url else []
         return []
 
     def cloud_base_url_for(self, provider: str) -> str | None:
-        return {"groq": self.groq_base_url, "gemini": self.gemini_base_url,
+        return {"groq": self.groq_base_url, "gemini": self.gemini_base_url, "openrouter": self.openrouter_base_url,
                 "cloud": self.cloud_base_url}.get(provider)
 
     def enabled_plugins(self) -> set[str] | None:

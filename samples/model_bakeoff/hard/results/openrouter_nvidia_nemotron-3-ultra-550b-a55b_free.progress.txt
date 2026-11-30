@@ -1,0 +1,58 @@
+22:24:22 start openrouter:nvidia/nemotron-3-ultra-550b-a55b:free (16 items)
+22:24:29 item  1/16 [judge] answered in 3.6s
+22:24:36 item  2/16 [judge] answered in 4.4s
+22:24:44 item  3/16 [judge] answered in 4.8s
+22:24:53 item  4/16 [judge] answered in 5.8s
+22:25:02 item  5/16 [judge] answered in 6.3s
+22:25:10 item  6/16 [judge] answered in 5.3s
+22:25:20 item  7/16 [judge] answered in 6.9s
+22:25:27 item  8/16 [judge] answered in 3.4s
+22:25:35 item  9/16 [judge] answered in 5.1s
+22:25:41 item 10/16 [judge] answered in 3.6s
+22:25:49 item 11/16 [judge] answered in 4.6s
+22:25:52       [judge] every key refused; backing off (refusals 28)
+22:26:44       [judge] every key refused; backing off (refusals 36)
+22:27:33       [judge] every key refused; backing off (refusals 38)
+22:28:24       [judge] every key refused; backing off (refusals 45)
+22:29:13       [judge] every key refused; backing off (refusals 47)
+22:30:01       [judge] every key refused; backing off (refusals 47)
+22:30:49       [judge] every key refused; backing off (refusals 48)
+22:31:40       [judge] every key refused; backing off (refusals 54)
+22:32:29       [judge] every key refused; backing off (refusals 55)
+22:32:32       [judge] every key refused; backing off (refusals 55)
+22:33:20       [judge] every key refused; backing off (refusals 55)
+22:34:08       [judge] every key refused; backing off (refusals 56)
+22:34:56       [judge] every key refused; backing off (refusals 56)
+22:35:44       [judge] every key refused; backing off (refusals 56)
+22:36:32       [judge] every key refused; backing off (refusals 56)
+22:37:23       [judge] every key refused; backing off (refusals 62)
+22:38:11       [judge] every key refused; backing off (refusals 63)
+22:38:59       [judge] every key refused; backing off (refusals 63)
+22:39:02       [judge] every key refused; backing off (refusals 63)
+22:39:51       [judge] every key refused; backing off (refusals 64)
+22:40:39       [judge] every key refused; backing off (refusals 64)
+22:41:27       [judge] every key refused; backing off (refusals 64)
+22:42:15       [judge] every key refused; backing off (refusals 64)
+22:43:06       [judge] every key refused; backing off (refusals 70)
+22:43:54       [judge] every key refused; backing off (refusals 71)
+22:44:42       [judge] every key refused; backing off (refusals 71)
+22:45:31       [judge] every key refused; backing off (refusals 72)
+22:45:34       [judge] every key refused; backing off (refusals 72)
+22:46:22       [judge] every key refused; backing off (refusals 72)
+22:47:10       [judge] every key refused; backing off (refusals 72)
+22:47:58       [judge] every key refused; backing off (refusals 72)
+22:48:49       [judge] every key refused; backing off (refusals 78)
+22:49:38       [judge] every key refused; backing off (refusals 79)
+22:50:26       [judge] every key refused; backing off (refusals 79)
+22:51:14       [judge] every key refused; backing off (refusals 80)
+22:52:02       [judge] every key refused; backing off (refusals 80)
+22:52:05       [judge] every key refused; backing off (refusals 80)
+22:52:53       [judge] every key refused; backing off (refusals 80)
+22:53:41       [judge] every key refused; backing off (refusals 80)
+22:54:32       [judge] every key refused; backing off (refusals 86)
+22:55:21       [judge] every key refused; backing off (refusals 87)
+22:56:09       [judge] every key refused; backing off (refusals 87)
+22:56:57       [judge] every key refused; backing off (refusals 88)
+22:57:45       [judge] every key refused; backing off (refusals 88)
+22:58:33       [judge] every key refused; backing off (refusals 88)
+22:58:33 done in 34.2 min

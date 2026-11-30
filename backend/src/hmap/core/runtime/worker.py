@@ -37,6 +37,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from hmap.core import policy
+from hmap.core.brief import is_brief_ref
 from hmap.core.bus.base import Bus, Delivery, Subscription, capability_queue
 from hmap.core.bus.stores import InboxStore
 from hmap.core.contracts import (
@@ -45,11 +46,13 @@ from hmap.core.contracts import (
     AgentRegister,
     ArtifactRef,
     CapabilityDescriptor,
+    ContextRequest,
     Contract,
     DomainEvent,
     Envelope,
     ErrorPayload,
     EventType,
+    RetryRequest,
     TaskAck,
     TaskAssign,
     TaskCancel,
@@ -402,9 +405,14 @@ class AgentWorker:
                 log.warning("progress not sent", error=repr(exc))
 
         # a local-only project (doc 02 §2.5): this task's client can never reach a cloud model
+        async def context_request(question: str, selectors: list[str]) -> None:
+            await self._reply(exe, ContextRequest(execution_id=task.execution_id, question=question[:2000] or "-",
+                                                  selectors=selectors))
+
         llm = self.llm if task.cloud_ok else _local_only(self.llm)
         return AgentContext(task=task, agent_id=self.agent_id, llm=llm, artifacts=self.artifacts,
-                            context=self.contexts, logger=log, _progress=progress)
+                            context=self.contexts, logger=log, _progress=progress,
+                            _context_request=context_request)
 
     async def _settle_without_running(self, delivery: Delivery, exe: _Execution, reason: str | None) -> None:
         payload: Contract
@@ -451,14 +459,27 @@ class AgentWorker:
             await self._reply(exe, TaskAck(execution_id=task.execution_id, decision="accepted",
                                            available_slots=self.available_slots))
             await self._reply(exe, TaskStarted(execution_id=task.execution_id))
-            outcome = await self._run_handler(exe, ctx, log)
-            kind = outcome.outcome if isinstance(outcome, TaskResult) else "error"
-            obs_metrics.HANDLER_SECONDS.labels(task.capability, kind).observe(time.perf_counter() - started)
-            if isinstance(outcome, ErrorPayload):
-                span.error(outcome.error_code.value, code=outcome.error_code.value)
-                span.set("hmap.retryable", outcome.retryable)
+            stale = await self._stale_brief(task)
+            outcome: TaskResult | ErrorPayload | RetryRequest
+            if stale is not None:
+                # the brief changed after this assignment was made: ask for a fresh one instead of building to the
+                # old requirements (the Manager's retry reassigns it, pinned to the newest brief)
+                log.info("project brief is stale; asking for a rebase", pinned=stale[0], latest=stale[1])
+                outcome = RetryRequest(execution_id=task.execution_id,
+                                       reason=f"project brief changed ({stale[0]} -> {stale[1]}); rebase")
+                span.update({"hmap.outcome": "rebase"})
             else:
-                span.update({"hmap.outcome": outcome.outcome, "hmap.artifacts": len(outcome.artifact_refs)})
+                outcome = await self._run_handler(exe, ctx, log)
+                kind = outcome.outcome if isinstance(outcome, TaskResult) else "error"
+                obs_metrics.HANDLER_SECONDS.labels(task.capability, kind).observe(time.perf_counter() - started)
+                if isinstance(outcome, ErrorPayload):
+                    span.error(outcome.error_code.value, code=outcome.error_code.value)
+                    span.set("hmap.retryable", outcome.retryable)
+                else:
+                    if (late := await self._stale_brief(task)) is not None:   # changed while it ran: keep the work
+                        outcome = outcome.model_copy(update={"evidence": [
+                            *outcome.evidence, f"project brief changed during the run ({late[0]} -> {late[1]})"]})
+                    span.update({"hmap.outcome": outcome.outcome, "hmap.artifacts": len(outcome.artifact_refs)})
             await self._reply(exe, outcome)
         except asyncio.CancelledError:
             log.warning("execution hard-cancelled; delivery left unsettled for redelivery")
@@ -475,6 +496,20 @@ class AgentWorker:
             if not self._running:
                 self._idle.set()
                 self.lifecycle.try_to(S.AVAILABLE, f"finished {task.execution_id}")
+
+    async def _stale_brief(self, task: TaskAssign) -> tuple[str, str] | None:
+        """(pinned, latest) when a newer version of a pinned project brief exists; ``None`` when current or when this
+        host's context store cannot tell (then the agent builds with what it was given)."""
+        for ref in task.context_refs:
+            if not is_brief_ref(ref):
+                continue
+            try:
+                latest = await self.contexts.latest(ref.context_id)
+            except Exception:
+                continue
+            if latest.version > ref.version:
+                return f"{ref.context_id}@{ref.version}", f"@{latest.version}"
+        return None
 
     async def _run_handler(self, exe: _Execution, ctx: AgentContext, log: Any) -> TaskResult | ErrorPayload:
         task = exe.task

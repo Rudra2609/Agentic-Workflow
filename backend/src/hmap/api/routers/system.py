@@ -7,6 +7,7 @@ starting/stopping, which carry no project), and dead letters only of their own p
 
 import asyncio
 import contextlib
+import time
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Query, WebSocket, WebSocketDisconnect, status
@@ -52,10 +53,23 @@ class ProjectAccess:
         return ok
 
 
+HEALTH_CACHE_S = 1.0
+_health_cache: dict[int, tuple[float, dict[str, int]]] = {}
+
+
 @router.get("/health")
 async def health(s: SystemDep) -> dict[str, Any]:
-    """Public: lets the sign-in page show whether the server is up. Queue names/depths carry no user data."""
-    return {"status": "ok", "bus": type(s.bus).__name__, "queues": await s.bus.queue_depths()}
+    """Public: lets the sign-in page show whether the server is up. Queue names/depths carry no user data.
+
+    Reading the depths asks the broker about every queue one after another (behind one lock), so the answer is
+    reused for ``HEALTH_CACHE_S``: the load test (docs/testing/non-functional-testing.md) showed concurrent callers
+    otherwise queue up behind each other (p50 158 ms vs 3-4 ms for other endpoints at 20 users)."""
+    now = time.monotonic()
+    cached = _health_cache.get(id(s.bus))
+    if cached is None or now - cached[0] > HEALTH_CACHE_S:
+        cached = (now, await s.bus.queue_depths())
+        _health_cache[id(s.bus)] = cached
+    return {"status": "ok", "bus": type(s.bus).__name__, "queues": cached[1]}
 
 
 @router.get("/agents")

@@ -400,7 +400,7 @@ async def download_artifact(project_id: str, artifact_id: str, info: CurrentSess
     """The file's bytes, SHA-256 verified. Owner only; never served as HTML (no script can run from a result)."""
     await owned_project(project_id, info, m)
     refs = [r for r in await m.artifacts.list(project_id) if r.artifact_id == artifact_id]
-    ref: ArtifactRef | None = (max(refs, key=lambda r: r.version) if version is None
+    ref: ArtifactRef | None = (max(refs, key=lambda r: r.version, default=None) if version is None
                                else next((r for r in refs if r.version == version), None))
     if ref is None:
         raise _not_found("File")

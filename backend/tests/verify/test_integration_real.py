@@ -80,7 +80,9 @@ def test_verification_and_follow_up_on_rabbitmq_and_postgres(stack: tuple[TestCl
                  lambda ts: len([t for t in ts if t["capability"] == "verify.claims"]) == 2
                  and all(t["state"] in DONE for t in ts), timeout=180)
     assert [t["capability"] for t in tasks].count("research.run") == 1
-    events = client.get("/api/events", params={"project_id": pid, "limit": 500}).json()
+    # the hook emits verification.completed just after the task completes: wait for it, don't read once
+    events = poll(client, f"/api/events?project_id={pid}&limit=500",
+                  lambda es: len([e for e in es if e["event_type"] == "verification.completed"]) >= 2, timeout=30)
     assert {e["data"]["round"] for e in events if e["event_type"] == "verification.completed"} == {0, 1}
 
     # a forged message on the real broker: refused, audited in Postgres, nothing applied

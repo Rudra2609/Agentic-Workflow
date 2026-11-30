@@ -12,6 +12,7 @@ from typing import Any
 # contract -> (owner, consumers) — doc 01 §4
 OWNERS: dict[str, tuple[str, str]] = {
     "RequirementSet": ("Member 2", "Member 3, Member 10"),
+    "ProjectBrief": ("Member 1 (Manager)", "all agents"),
     "TaskGraph": ("Member 3", "Manager (Member 1), all agents"),
     "RefinementSpec": ("Member 4", "any agent using the Refiner"),
     "RefinementTrace": ("Member 4", "any agent using the Refiner, UI"),

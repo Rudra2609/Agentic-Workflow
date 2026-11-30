@@ -38,6 +38,7 @@ from hmap.core.contracts import (
     AgentHeartbeat,
     AgentRegister,
     ArtifactRef,
+    ContextRequest,
     Contract,
     DomainEvent,
     Envelope,
@@ -60,6 +61,7 @@ from hmap.core.errors import ErrorCode, HmapError
 from hmap.core.ids import new_execution_id, new_project_id, new_task_id, new_uuid
 from hmap.core.plugins import NoRecovery, Plugin, ProjectStopped, RecoveryStrategy
 from hmap.manager.assignment import IN_FLIGHT_EXECUTIONS, agent_load, assignment_order, choose_agent
+from hmap.manager.brief import BriefKeeper, with_brief
 from hmap.manager.config import ManagerConfig
 from hmap.manager.executor import GraphExecutor, NaiveTopologicalExecutor
 from hmap.manager.hooks import HookDispatcher, resolve_strategy
@@ -186,6 +188,7 @@ class Manager:
         self._subscription: Subscription | None = None
         self._watchdog_task: asyncio.Task[None] | None = None
         self.policy = _make_policy(self)
+        self.briefs = BriefKeeper(artifacts, contexts)     # the shared project brief (29 Nov)
 
     # ============================================================================ lifecycle
 
@@ -421,7 +424,10 @@ class Manager:
             raise UnknownProject(project_id)
         self._ensure_not_stopped(project)
         for dep in depends_on or []:
-            if await self.store.get_task(dep) is None:
+            dep_task = await self.store.get_task(dep)
+            # a dependency in another project is "unknown" too: its results would be handed to this task, and the
+            # answer must not tell a stranger that the task exists
+            if dep_task is None or dep_task.project_id != project_id:
                 raise UnknownTask(dep)
         now = self._now()
         task = TaskRecord(task_id=new_task_id(), project_id=project_id, capability=capability, objective=objective,
@@ -830,6 +836,8 @@ class Manager:
             await self._on_error(env, payload)
         elif isinstance(payload, RetryRequest):
             await self._on_retry_request(env, payload)
+        elif isinstance(payload, ContextRequest):
+            await self._on_context_request(env, payload)
         else:
             log.info("manager ignores %s from %s", env.message_type, env.sender.agent_id)
 
@@ -941,6 +949,19 @@ class Manager:
             await u.emit(self._task_event(EventType.TASK_PROGRESS.value, task, {
                 "percent": p.percent, "summary": p.summary,
                 "artifact_refs": [r.model_dump(mode="json") for r in p.artifact_refs]}))
+
+    async def _on_context_request(self, env: Envelope, p: ContextRequest) -> None:
+        """An agent asked for context (29 Nov). It answered itself from the brief pinned to its assignment; the
+        Manager records the question on the task's timeline (UI, audit) so a human sees what was unclear."""
+        async with self._unit() as u:
+            loaded = await self._load(u, p.execution_id)
+            if loaded is None:
+                return
+            task, exe = loaded
+            if not self._is_active(task, exe):
+                return
+            await u.emit(self._task_event(EventType.CONTEXT_REQUESTED.value, task, {
+                "question": p.question[:500], "selectors": list(p.selectors)[:20], "agent_id": env.sender.agent_id}))
 
     async def _on_result(self, env: Envelope, p: TaskResult) -> None:
         async with self._unit() as u:
@@ -1220,6 +1241,14 @@ class Manager:
                 extra = dict(await self.recovery.assign_inputs(task.to_dict(), self) or {})
             except Exception:
                 log.exception("recovery strategy assign_inputs failed for %s", task.task_id)
+        pinned = await self.briefs.pin(task.project_id)
+        if pinned is not None and pinned.created:
+            await self.emit(DomainEvent(
+                event_type=EventType.CONTEXT_UPDATED.value, aggregate_id=pinned.ref.context_id,
+                aggregate_version=pinned.ref.version, occurred_at=self._now(), project_id=task.project_id,
+                correlation_id=task.project_id,
+                data={"kind": "project-brief", "version": pinned.ref.version,
+                      "source": pinned.source.artifact_id if pinned.source else None}))
         now = self._now()
         async with self._unit() as u:
             t = await u.tx.get_task(task.task_id)
@@ -1239,7 +1268,8 @@ class Manager:
             project = await u.tx.get_project(t.project_id)
             assign = TaskAssign(
                 task_id=t.task_id, execution_id=execution_id, capability=t.capability, objective=t.objective,
-                acceptance_criteria=t.acceptance_criteria, context_refs=t.context_refs, project_id=t.project_id,
+                acceptance_criteria=t.acceptance_criteria, project_id=t.project_id,
+                context_refs=with_brief(t.context_refs, pinned.ref if pinned is not None else None),
                 artifact_refs=[*t.artifact_refs, *refs],
                 inputs={**t.inputs, "dependency_artifacts": upstream, **extra},
                 dependencies=t.depends_on, priority=t.priority,

@@ -67,7 +67,10 @@ async def review(task: TaskAssign, ctx: AgentContext, settings: Settings) -> tup
                 trace.history = list(o.history) if stale or not o.signature else [*o.history, o.signature]
             except Exception:
                 trace.notes.append("previous review trace unreadable")
-    judge = Judge(ctx.llm, samples=settings.review_judge_samples, budget=settings.review_budget_calls)
+    judge = Judge(ctx.llm, samples=settings.review_judge_samples, budget=settings.review_budget_calls,
+                  mode=settings.judge_mode, confidence=settings.decider_confidence,
+                  second_part=settings.decider_second_part, style=settings.decider_style,
+                  final=settings.decider_final)
     decided: list[Decided] = []
     for item in [i for i in b.items if i.kind != "criterion"]:
         c = checks.run(item)
@@ -106,6 +109,8 @@ async def review(task: TaskAssign, ctx: AgentContext, settings: Settings) -> tup
     for d in decided:
         trace.decided_by[d.source] = trace.decided_by.get(d.source, 0) + 1
     trace.judge_calls = judge.calls
+    trace.judge_mode, trace.decider_calls, trace.decider_decided = (settings.judge_mode, judge.decider_calls,
+                                                                    judge.decider_decided)
     trace.judge_model_note = "role judge" + (f"; {judge.failed} call(s) failed or missed" if judge.failed else "")
     trace.failures = failures
     trace.signature = signature([(f.item_id, f.category) for f in failures if not f.no_action

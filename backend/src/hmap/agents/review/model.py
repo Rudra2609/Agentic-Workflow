@@ -63,6 +63,7 @@ class DeliverableEv(BaseModel):
     name: str
     present: bool | None = None       # None: the rules could not tell
     where: str = ""
+    format_gap: str = ""              # present, but not in the format asked for ("PDF" asked, Markdown made)
 
 
 class VerificationEv(BaseModel):
@@ -81,6 +82,12 @@ class Evidence(BaseModel):
     violations: list[str] = Field(default_factory=list)        # a constraint the code breaks
     facts: list[str] = Field(default_factory=list)             # short quoted facts ("server.py imports threading")
     stub: bool = False                                         # every covering result came from a stub agent
+    placeholders: list[str] = Field(default_factory=list)      # "file:line: quote" where the covering code says it
+                                                               # is a stub / placeholder / skeleton (2026-11-20)
+    empty_steps: list[str] = Field(default_factory=list)       # covering coding steps that changed no file at all
+    code_steps: int = 0                                        # covering coding steps with a change set
+    empty_reason: str = ""            # every covering coding step changed no file, because: "no_model" (no model
+                                      # answered), "gave_up" (its own loop stalled) or "placeholder" (it planned one)
 
 
 class Item(BaseModel):
@@ -110,6 +117,7 @@ class JudgeVote(BaseModel):
     rationale: str = ""
     cited: list[str] = Field(default_factory=list)
     valid_citations: bool = True
+    by: Literal["judge", "decider"] = "judge"                  # combined judge (29 Nov): who cast this vote
 
 
 class Decided(BaseModel):
@@ -168,6 +176,9 @@ class ReviewTrace(BaseModel):
     decided_by: dict[str, int] = Field(default_factory=dict)   # objective / judge / both / none
     judge_calls: int = 0
     judge_model_note: str = ""
+    judge_mode: Literal["single", "combined"] = "single"
+    decider_calls: int = 0                                     # combined judge: Decider requests (free, no Groq)
+    decider_decided: int = 0                                   # items settled without any judge-model call
     order_sensitive: list[str] = Field(default_factory=list)
     failures: list[FailureRec] = Field(default_factory=list)
     plan: dict[str, Any] = Field(default_factory=dict)         # actions, rerun, stop reason

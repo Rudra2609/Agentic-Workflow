@@ -1,0 +1,91 @@
+{
+  "base": "http://127.0.0.1:8000",
+  "users": 20,
+  "read_phase": {
+    "requests": 17892,
+    "errors": 0,
+    "seconds": 30.1,
+    "throughput_rps": 593.8,
+    "error_rate_pct": 0.0,
+    "p50_ms": 14.6,
+    "p95_ms": 115.5,
+    "p99_ms": 165.9,
+    "endpoints": {
+      "agents": {
+        "requests": 2982,
+        "errors": 0,
+        "p50_ms": 14.5,
+        "p95_ms": 84.4,
+        "p99_ms": 153.5,
+        "max_ms": 300.0,
+        "mean_ms": 24.9
+      },
+      "health": {
+        "requests": 2982,
+        "errors": 0,
+        "p50_ms": 4.5,
+        "p95_ms": 59.6,
+        "p99_ms": 121.7,
+        "max_ms": 410.2,
+        "mean_ms": 13.3
+      },
+      "project.artifacts": {
+        "requests": 2982,
+        "errors": 0,
+        "p50_ms": 13.6,
+        "p95_ms": 78.5,
+        "p99_ms": 145.0,
+        "max_ms": 265.7,
+        "mean_ms": 23.7
+      },
+      "project.detail": {
+        "requests": 2982,
+        "errors": 0,
+        "p50_ms": 15.3,
+        "p95_ms": 73.2,
+        "p99_ms": 142.8,
+        "max_ms": 289.1,
+        "mean_ms": 24.1
+      },
+      "project.tasks": {
+        "requests": 2982,
+        "errors": 0,
+        "p50_ms": 12.7,
+        "p95_ms": 88.5,
+        "p99_ms": 164.4,
+        "max_ms": 506.5,
+        "mean_ms": 24.4
+      },
+      "projects.list": {
+        "requests": 2982,
+        "errors": 0,
+        "p50_ms": 92.6,
+        "p95_ms": 148.5,
+        "p99_ms": 189.0,
+        "max_ms": 379.4,
+        "mean_ms": 91.3
+      }
+    }
+  },
+  "write_burst": {
+    "requests": 20,
+    "errors": 0,
+    "seconds": 0.1,
+    "throughput_rps": 332.2,
+    "error_rate_pct": 0.0,
+    "p50_ms": 36.2,
+    "p95_ms": 52.5,
+    "p99_ms": 53.4,
+    "endpoints": {
+      "projects.create": {
+        "requests": 20,
+        "errors": 0,
+        "p50_ms": 36.2,
+        "p95_ms": 52.5,
+        "p99_ms": 53.4,
+        "max_ms": 53.4,
+        "mean_ms": 34.6
+      }
+    }
+  }
+}

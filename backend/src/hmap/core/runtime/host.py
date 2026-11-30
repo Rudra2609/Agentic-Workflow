@@ -125,7 +125,14 @@ def make_artifacts(settings: Settings) -> ArtifactStore:
 
 
 def make_contexts(settings: Settings) -> ContextStore:
-    from hmap.services.context.memory import InMemoryContextStore  # Postgres-backed store in Phase B
+    """With ``HMAP_STORE=postgres`` a separate agent host reads the same contexts as the Manager (the pinned project
+    brief); the connection pool opens lazily. In memory otherwise (one process, or no shared database)."""
+    if settings.store == "postgres":
+        from hmap.db import Database
+        from hmap.services.context.pg import PostgresContextStore
+
+        return PostgresContextStore(Database(settings.database_url))
+    from hmap.services.context.memory import InMemoryContextStore
 
     return InMemoryContextStore()
 

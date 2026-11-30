@@ -23,6 +23,7 @@ import type {
   NewTask,
   Project,
   StopResult,
+  Submission,
   Task,
   TaskDetail,
   UploadResult,
@@ -252,6 +253,13 @@ export function createApiClient(options: ApiClientOptions = {}) {
       request<StopResult>(`/projects/${encodeURIComponent(projectId)}/stop`, { method: "POST", json: { reason } }),
     listArtifacts: (projectId: string, signal?: AbortSignal) =>
       request<ArtifactItem[]>(`/projects/${encodeURIComponent(projectId)}/artifacts`, { signal }),
+    /** What "Download submission" would hold: final code + docs + CHECKS.md (empty before any code or docs). */
+    getSubmission: (projectId: string, signal?: AbortSignal) =>
+      request<Submission>(`/pipeline/submission/${encodeURIComponent(projectId)}`, { signal }),
+    submissionUrl: (projectId: string) => url(`/pipeline/submission/${encodeURIComponent(projectId)}/download`),
+    /** The newest plan as a readable page (print -> Save as PDF) or a Word document. */
+    planDocumentUrl: (projectId: string, format: "html" | "docx") =>
+      url(`/pipeline/plan/${encodeURIComponent(projectId)}/document.${format}`),
     artifactUrl: (projectId: string, artifactId: string, version?: number, download = false) =>
       url(`/projects/${encodeURIComponent(projectId)}/artifacts/${encodeURIComponent(artifactId)}`, {
         version,

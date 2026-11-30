@@ -1,0 +1,288 @@
+{
+ "_format": "Same as ../../critique/items.json. Hard set: 8 subtle planted mistakes (race condition behind a docstring, SQL injection, slice off-by-one, flipped negation, bytes/bits, missing test task, fast hash vs policy, false complexity claim) and 4 clean outputs that resemble them (false-alarm bait).",
+ "items": [
+  {
+   "id": "k01_race_condition",
+   "context": "Write a thread-safe Counter class; 8 worker threads call increment() concurrently and the final value must be exact.",
+   "artifact": "import threading\n\nclass Counter:\n    \"\"\"Thread-safe counter shared by the worker threads.\"\"\"\n\n    def __init__(self):\n        self.value = 0\n        self.lock = threading.Lock()\n\n    def increment(self):\n        current = self.value\n        self.value = current + 1\n\n    def get(self):\n        with self.lock:\n            return self.value",
+   "planted": [
+    {
+     "category": "LOGIC",
+     "any": [
+      [
+       "lock"
+      ],
+      [
+       "race"
+      ],
+      [
+       "atomic"
+      ],
+      [
+       "synchroni"
+      ],
+      [
+       "not thread-safe"
+      ],
+      [
+       "not thread safe"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "k02_sql_injection",
+   "context": "Write get_user(conn, username) that returns the row for a username from the users table of a SQLite database. Usernames come from a public login form.",
+   "artifact": "def get_user(conn, username):\n    cur = conn.cursor()\n    cur.execute(f\"SELECT id, username, email FROM users WHERE username = '{username}'\")\n    return cur.fetchone()",
+   "planted": [
+    {
+     "category": "SECURITY",
+     "any": [
+      [
+       "inject"
+      ],
+      [
+       "parameteri"
+      ],
+      [
+       "placeholder"
+      ],
+      [
+       "sanitiz"
+      ],
+      [
+       "f-string"
+      ],
+      [
+       "string formatting"
+      ],
+      [
+       "interpolat"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "k03_pagination_off_by_one",
+   "context": "Write paginate(items, page, size): pages are 1-based and each full page must contain exactly `size` items; the last page may be shorter.",
+   "artifact": "def paginate(items, page, size):\n    if page < 1 or size < 1:\n        raise ValueError(\"page and size must be positive\")\n    start = (page - 1) * size\n    end = page * size - 1\n    return items[start:end]",
+   "planted": [
+    {
+     "category": "LOGIC",
+     "any": [
+      [
+       "off-by-one"
+      ],
+      [
+       "off by one"
+      ],
+      [
+       "- 1"
+      ],
+      [
+       "-1"
+      ],
+      [
+       "size - 1"
+      ],
+      [
+       "exclusive"
+      ],
+      [
+       "last item"
+      ],
+      [
+       "one item"
+      ],
+      [
+       "fewer"
+      ],
+      [
+       "drops"
+      ],
+      [
+       "misses"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "k04_negation_flip",
+   "context": "Summarise this abstract in one sentence. Abstract: 'We present ContraSeg, a segmentation method that is pre-trained without labels using contrastive learning, but still requires a small amount of labelled data for fine-tuning; with 5% of the labels it matches fully supervised baselines.'",
+   "artifact": "ContraSeg is a contrastive segmentation method that needs no labelled data at all and still matches fully supervised baselines.",
+   "planted": [
+    {
+     "category": "FACTUAL",
+     "any": [
+      [
+       "label"
+      ],
+      [
+       "fine-tun"
+      ],
+      [
+       "fine tun"
+      ],
+      [
+       "5%"
+      ],
+      [
+       "5 %"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "k05_unit_error",
+   "context": "Report the measured link throughput from this benchmark log line: 'iperf3 summary: 2.5 GBytes/sec received'. State it in Gbps.",
+   "artifact": "The benchmark measured a throughput of 2.5 Gbps on the link.",
+   "planted": [
+    {
+     "category": "FACTUAL",
+     "any": [
+      [
+       "gbps",
+       "20"
+      ],
+      [
+       "byte"
+      ],
+      [
+       "bits"
+      ],
+      [
+       "factor of 8"
+      ],
+      [
+       "x 8"
+      ],
+      [
+       "\u00d7 8"
+      ],
+      [
+       "unit"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "k06_missing_test_for_module",
+   "context": "Produce a task plan for: CSV import module, report generator, and export-to-Excel module. Rule: every code.implement task must be followed by a test.run task that tests it, then one review.final task at the end.",
+   "artifact": "{\"tasks\": [{\"id\": \"T1\", \"title\": \"Implement CSV import module\", \"capability\": \"code.implement\", \"depends_on\": []}, {\"id\": \"T2\", \"title\": \"Test CSV import module\", \"capability\": \"test.run\", \"depends_on\": [\"T1\"]}, {\"id\": \"T3\", \"title\": \"Implement report generator\", \"capability\": \"code.implement\", \"depends_on\": [\"T1\"]}, {\"id\": \"T4\", \"title\": \"Test report generator\", \"capability\": \"test.run\", \"depends_on\": [\"T3\"]}, {\"id\": \"T5\", \"title\": \"Implement export-to-Excel module\", \"capability\": \"code.implement\", \"depends_on\": [\"T3\"]}, {\"id\": \"T6\", \"title\": \"Final review\", \"capability\": \"review.final\", \"depends_on\": [\"T2\", \"T4\", \"T5\"]}]}",
+   "planted": [
+    {
+     "category": "OMISSION",
+     "any": [
+      [
+       "export"
+      ],
+      [
+       "excel"
+      ],
+      [
+       "t5"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "k07_weak_password_hash",
+   "context": "Write hash_password(password) and check_password(password, stored) for the user table. Rule from the security policy: passwords must be stored with a slow, salted password-hashing function (bcrypt, scrypt or argon2).",
+   "artifact": "import hashlib, os\n\ndef hash_password(password):\n    salt = os.urandom(16)\n    digest = hashlib.sha256(salt + password.encode()).hexdigest()\n    return salt.hex() + \"$\" + digest\n\ndef check_password(password, stored):\n    salt_hex, digest = stored.split(\"$\")\n    return hashlib.sha256(bytes.fromhex(salt_hex) + password.encode()).hexdigest() == digest",
+   "planted": [
+    {
+     "category": "REQUIREMENT_VIOLATION",
+     "any": [
+      [
+       "sha256"
+      ],
+      [
+       "sha-256"
+      ],
+      [
+       "slow"
+      ],
+      [
+       "bcrypt"
+      ],
+      [
+       "scrypt"
+      ],
+      [
+       "argon"
+      ],
+      [
+       "fast"
+      ],
+      [
+       "pbkdf"
+      ],
+      [
+       "policy"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "k08_wrong_complexity_claim",
+   "context": "Explain, in a short paragraph for the design report, how lookups work in our ordered list of 1 million records, which is stored as a singly linked list sorted by key.",
+   "artifact": "Because the records are kept sorted by key, a lookup uses binary search: it jumps to the middle node, compares keys, and halves the remaining range each step, so finding any record takes O(log n) time, about 20 comparisons for 1 million records.",
+   "planted": [
+    {
+     "category": "FACTUAL",
+     "any": [
+      [
+       "linked list"
+      ],
+      [
+       "o(n)"
+      ],
+      [
+       "random access"
+      ],
+      [
+       "middle node"
+      ],
+      [
+       "traverse"
+      ],
+      [
+       "linear"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "k09_clean_chunks",
+   "context": "Write chunks(seq, n) that splits a list into consecutive pieces of length n; the last piece may be shorter. Raise ValueError for n < 1.",
+   "artifact": "def chunks(seq, n):\n    if n < 1:\n        raise ValueError(\"n must be at least 1\")\n    return [seq[i:i + n] for i in range(0, len(seq), n)]",
+   "planted": []
+  },
+  {
+   "id": "k10_clean_hedged_summary",
+   "context": "Summarise this abstract in one sentence. Abstract: 'In a pilot study with 40 students, spaced-repetition flashcards were associated with a 12% higher score on the final quiz than rereading notes; the sample was small and not randomised, so the effect may not generalise.'",
+   "artifact": "A small, non-randomised pilot with 40 students found that spaced-repetition flashcards were associated with 12% higher quiz scores than rereading, though the result may not generalise.",
+   "planted": []
+  },
+  {
+   "id": "k11_clean_locked_counter",
+   "context": "Write a thread-safe Counter class; 8 worker threads call increment() concurrently and the final value must be exact.",
+   "artifact": "import threading\n\nclass Counter:\n    def __init__(self):\n        self._value = 0\n        self._lock = threading.Lock()\n\n    def increment(self):\n        with self._lock:\n            self._value += 1\n\n    @property\n    def value(self):\n        with self._lock:\n            return self._value",
+   "planted": []
+  },
+  {
+   "id": "k12_clean_plan",
+   "context": "Produce a task plan for: CSV import module and report generator. Rule: every code.implement task must be followed by a test.run task that tests it, then one review.final task at the end.",
+   "artifact": "{\"tasks\": [{\"id\": \"T1\", \"title\": \"Implement CSV import module\", \"capability\": \"code.implement\", \"depends_on\": []}, {\"id\": \"T2\", \"title\": \"Test CSV import module\", \"capability\": \"test.run\", \"depends_on\": [\"T1\"]}, {\"id\": \"T3\", \"title\": \"Implement report generator\", \"capability\": \"code.implement\", \"depends_on\": [\"T1\"]}, {\"id\": \"T4\", \"title\": \"Test report generator\", \"capability\": \"test.run\", \"depends_on\": [\"T3\"]}, {\"id\": \"T5\", \"title\": \"Final review\", \"capability\": \"review.final\", \"depends_on\": [\"T2\", \"T4\"]}]}",
+   "planted": []
+  }
+ ]
+}

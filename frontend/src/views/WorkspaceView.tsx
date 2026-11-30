@@ -17,6 +17,7 @@ import { ACTIVE_PROJECT_STATES, NEEDS_ATTENTION_STATES, greeting, nameFromGoal, 
 import { usePreferences } from "@/lib/preferences";
 import type { Project } from "@/lib/types";
 import { useApiQuery } from "@/lib/useApiQuery";
+import { useUrlParam } from "@/lib/useUrlParam";
 
 const EXAMPLES = [
   "Create a website for my college chess club with tournament registration, player profiles and a leaderboard.",
@@ -257,7 +258,9 @@ function progressOf(p: Project): string | null {
 function ProjectList() {
   const { projects: live } = useWorkspace();
   const { developer } = usePreferences();
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filterParam, setFilterParam] = useUrlParam("filter", "all");
+  const filter: Filter = FILTERS.some((f) => f.id === filterParam) ? (filterParam as Filter) : "all";
+  const setFilter = setFilterParam;
   const [q, setQ] = useState("");
   const query = useDeferredValue(q.trim());
   const archived = useApiQuery(filter === "archived" ? `projects:archived:${query}` : null, (s) =>

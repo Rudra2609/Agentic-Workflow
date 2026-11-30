@@ -52,3 +52,6 @@ CONTRIBUTING.md
 
 samples/llm_cache/
 samples/research/search_cache/
+
+# Mutation-testing work folder (mutmut)
+mutants/

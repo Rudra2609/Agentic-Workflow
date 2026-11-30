@@ -1,0 +1,51 @@
+22:24:22 start groq:qwen/qwen3.8-27b (39 items)
+22:24:28 item  1/39 [reasoner] answered in 3.3s
+22:24:34 item  2/39 [reasoner] answered in 2.9s
+22:24:40 item  3/39 [reasoner] answered in 2.6s
+22:24:45 item  4/39 [reasoner] answered in 2.0s
+22:24:50 item  5/39 [reasoner] answered in 2.3s
+22:24:56 item  6/39 [reasoner] answered in 2.9s
+22:25:02 item  7/39 [reasoner] answered in 2.9s
+22:25:06       [reasoner] every key refused; backing off (refusals 8)
+22:25:56 item  8/39 [reasoner] answered in 2.0s
+22:26:01 item  9/39 [reasoner] answered in 2.5s
+22:26:07 item 10/39 [reasoner] answered in 3.0s
+22:26:11       [reasoner] every key refused; backing off (refusals 14)
+22:27:01 item 11/39 [reasoner] answered in 2.4s
+22:27:05 item 12/39 [judge] answered in 0.6s
+22:27:08 item 13/39 [judge] answered in 0.7s
+22:27:12       [judge] every key refused; backing off (refusals 19)
+22:28:00       [judge] every key refused; backing off (refusals 21)
+22:28:49       [judge] every key refused; backing off (refusals 26)
+22:29:38       [judge] every key refused; backing off (refusals 26)
+22:30:27       [judge] every key refused; backing off (refusals 27)
+22:31:15       [judge] every key refused; backing off (refusals 27)
+22:32:04       [judge] every key refused; backing off (refusals 27)
+22:32:52       [judge] every key refused; backing off (refusals 27)
+22:33:40       [judge] every key refused; backing off (refusals 27)
+22:33:44 item 14/39 [judge] answered in 0.5s
+22:33:48 item 15/39 [judge] answered in 0.6s
+22:33:51 item 16/39 [judge] answered in 0.6s
+22:33:55 item 17/39 [judge] answered in 0.4s
+22:33:58 item 18/39 [judge] answered in 0.6s
+22:34:01 item 19/39 [judge] answered in 0.3s
+22:34:05 item 20/39 [judge] answered in 0.3s
+22:34:08 item 21/39 [judge] answered in 0.2s
+22:34:11 item 22/39 [judge] answered in 0.2s
+22:34:14 item 23/39 [judge] answered in 0.2s
+22:34:18 item 24/39 [judge] answered in 0.3s
+22:34:21 item 25/39 [judge] answered in 0.4s
+22:34:24 item 26/39 [judge] answered in 0.3s
+22:34:28 item 27/39 [judge] answered in 0.3s
+22:34:31 item 28/39 [judge] answered in 0.3s
+22:34:34 item 29/39 [judge] answered in 0.2s
+22:34:38 item 30/39 [judge] answered in 0.3s
+22:34:41 item 31/39 [judge] answered in 0.5s
+22:34:44 item 32/39 [judge] answered in 0.3s
+22:34:48 item 33/39 [judge] answered in 0.3s
+22:34:51 item 34/39 [judge] answered in 0.4s
+22:34:54 item 35/39 [judge] answered in 0.3s
+22:34:58 item 36/39 [judge] answered in 0.5s
+22:35:01 item 37/39 [judge] answered in 0.3s
+22:35:04 item 38/39 [judge] answered in 0.3s
+22:35:04 done in 10.7 min

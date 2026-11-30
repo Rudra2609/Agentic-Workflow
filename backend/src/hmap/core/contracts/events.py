@@ -40,6 +40,7 @@ class EventType(StrEnum):
     # artifacts / context
     ARTIFACT_CREATED = "artifact.created"
     CONTEXT_UPDATED = "context.updated"
+    CONTEXT_REQUESTED = "context.requested"             # an agent asked for context (29 Nov, ctx.ask)
     # project pipeline + human gate
     PROJECT_CREATED = "project.created"
     DOCUMENT_UPLOADED = "document.uploaded"

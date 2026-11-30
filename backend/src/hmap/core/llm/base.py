@@ -38,6 +38,8 @@ class ClassifyQuestion(Contract):
     kind: Literal["bool", "choice", "score"]
     options: list[str] = Field(default_factory=list, description="choice labels, or score levels as strings")
     criteria: dict[str, str] = Field(default_factory=dict)
+    instructions: str = Field(default="", description="the question in words (Decider ``instructions``; also shown "
+                              "to a classify model when set)")
 
 
 class ClassifyAnswer(Contract):

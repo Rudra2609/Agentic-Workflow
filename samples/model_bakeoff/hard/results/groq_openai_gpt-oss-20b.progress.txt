@@ -1,0 +1,18 @@
+22:24:22 start groq:openai/gpt-oss-20b (16 items)
+22:24:26 item  1/16 [judge] answered in 0.6s
+22:24:29 item  2/16 [judge] answered in 0.7s
+22:24:33 item  3/16 [judge] answered in 0.5s
+22:24:37 item  4/16 [judge] answered in 0.5s
+22:24:40 item  5/16 [judge] answered in 0.4s
+22:24:43 item  6/16 [judge] answered in 0.6s
+22:24:47 item  7/16 [judge] answered in 0.6s
+22:24:50 item  8/16 [judge] answered in 0.4s
+22:24:54 item  9/16 [judge] answered in 0.6s
+22:24:58 item 10/16 [judge] answered in 0.6s
+22:25:01 item 11/16 [judge] answered in 0.7s
+22:25:05 item 12/16 [judge] answered in 0.7s
+22:25:08 item 13/16 [judge] answered in 0.4s
+22:25:12 item 14/16 [judge] answered in 0.4s
+22:25:15 item 15/16 [judge] answered in 0.5s
+22:25:19 item 16/16 [judge] answered in 0.5s
+22:25:19 done in 0.9 min

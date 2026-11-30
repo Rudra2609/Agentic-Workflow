@@ -113,6 +113,11 @@ RESEARCH_REPORT = d.ResearchReport(
 
 DOMAIN_EXAMPLES: dict[str, Contract] = {
     "RequirementSet": REQUIREMENT_SET,
+    "ProjectBrief": d.ProjectBrief(
+        project_id=PROJECT, requirements=REQUIREMENT_SET.requirements, constraints=REQUIREMENT_SET.constraints,
+        deliverables=REQUIREMENT_SET.deliverables, evaluation_criteria=REQUIREMENT_SET.evaluation_criteria,
+        guidelines=[d.Guideline(id="D1", kind="deliverable", text="Submit server.py and client.py as zip")],
+        open_questions=REQUIREMENT_SET.open_questions, total_marks=100),
     "TaskGraph": TASK_GRAPH,
     "RefinementSpec": d.RefinementSpec(producer="doc_intel.extract", critics=["schema", "quote_match"],
                                        reviser="targeted", stop_policy={"max_iters": 3, "threshold": 0.9}),

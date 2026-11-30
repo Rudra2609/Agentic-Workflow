@@ -17,5 +17,10 @@ def check(item: Item) -> Check | None:
     known = [d for d in ds if d.present]
     if not known:
         return None          # the rules could not tell where it would be: the judge decides
+    gaps = [d for d in known if d.format_gap]
+    if gaps:                 # e.g. "Short report (PDF)" met by Markdown: present, but a person exports it
+        return Check(verdict="PARTIAL", no_action=True,
+                     reasons=[f"{d.name} present ({d.where}) but {d.format_gap}: export it before handing in"
+                              for d in gaps])
     return Check(verdict="PASS", reasons=[f"{d.name} present ({d.where})" if d.where else f"{d.name} present"
                                           for d in known])

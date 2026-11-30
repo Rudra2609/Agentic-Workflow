@@ -1,0 +1,27 @@
+CS-451 Distributed Systems — Term Project (v2, supersedes the v1 handout)
+
+Background. Last year's students built a sharded store; sharding is out of scope this year and earns no marks. This
+year you will build a small replicated key-value store, and the brief below is written as prose on purpose: read all
+of it, including the corrections at the end.
+
+Clients talk to the cluster through three operations, put, get and delete, over gRPC or plain HTTP. Every write has
+to be copied to other nodes; in v1 we wrote that the replication factor is 2, but see the corrections. Reads must be
+linearizable — a get that starts after a put has finished must see that put. The cluster has to keep serving, with no
+loss of acknowledged writes, when any single node crashes. When the leader dies, a new leader should be elected within
+5 seconds. Because networks drop replies, clients will retry, so a retried put must not be applied twice: make writes
+idempotent using a client-chosen request id.
+
+You may write the system in Go or Rust. Do not use an existing consensus library (no etcd/raft, hashicorp/raft or
+openraft); the consensus logic has to be your own. Each node must run in its own Docker container.
+
+What to submit: a design document of at most 6 pages, the link to your source repository, and a demo video no longer
+than 5 minutes that shows a node being killed.
+
+Grading. Correctness is worth 35 marks and behaviour under failure 25 marks. The design document is worth 20 marks.
+In v1, code quality was 5 marks and the demo 15 marks.
+
+Ideas if you finish early (not graded): a web dashboard that shows the cluster state, or snapshotting of the log.
+
+Corrections (week 3):
+1. The replication factor is 3, not 2.
+2. The demo is now worth 10 marks; the 5 marks taken from it move to code quality, which is now worth 10 marks.

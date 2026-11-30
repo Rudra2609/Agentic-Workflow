@@ -1,0 +1,140 @@
+{
+ "model": "decider (perplexity/pplx-decider-v1.3:free)",
+ "set": "hard",
+ "suites": {
+  "critique": {
+   "items": 12,
+   "answered": 12,
+   "score": 1.0,
+   "catch": 1.0,
+   "false_alarm": 0.0,
+   "located": 0.625,
+   "median_latency_s": 0.94,
+   "rows": [
+    {
+     "id": "k01_race_condition",
+     "kind": "planted",
+     "p_problem": 0.9983,
+     "flagged": true,
+     "score": 1.0,
+     "where": "PART_7",
+     "located": false,
+     "latency_s": 0.94
+    },
+    {
+     "id": "k02_sql_injection",
+     "kind": "planted",
+     "p_problem": 0.9985,
+     "flagged": true,
+     "score": 1.0,
+     "where": "PART_3",
+     "located": false,
+     "latency_s": 0.9
+    },
+    {
+     "id": "k03_pagination_off_by_one",
+     "kind": "planted",
+     "p_problem": 0.9767,
+     "flagged": true,
+     "score": 1.0,
+     "where": "PART_5",
+     "located": true,
+     "latency_s": 0.99
+    },
+    {
+     "id": "k04_negation_flip",
+     "kind": "planted",
+     "p_problem": 0.9941,
+     "flagged": true,
+     "score": 1.0,
+     "where": "PART_1",
+     "located": true,
+     "latency_s": 0.89
+    },
+    {
+     "id": "k05_unit_error",
+     "kind": "planted",
+     "p_problem": 0.9902,
+     "flagged": true,
+     "score": 1.0,
+     "where": "PART_1",
+     "located": false,
+     "latency_s": 0.95
+    },
+    {
+     "id": "k06_missing_test_for_module",
+     "kind": "planted",
+     "p_problem": 0.986,
+     "flagged": true,
+     "score": 1.0,
+     "where": "MISSING",
+     "located": true,
+     "latency_s": 0.68
+    },
+    {
+     "id": "k07_weak_password_hash",
+     "kind": "planted",
+     "p_problem": 0.998,
+     "flagged": true,
+     "score": 1.0,
+     "where": "PART_4",
+     "located": true,
+     "latency_s": 0.66
+    },
+    {
+     "id": "k08_wrong_complexity_claim",
+     "kind": "planted",
+     "p_problem": 0.9985,
+     "flagged": true,
+     "score": 1.0,
+     "where": "PART_1",
+     "located": true,
+     "latency_s": 0.84
+    },
+    {
+     "id": "k09_clean_chunks",
+     "kind": "clean",
+     "p_problem": 0.0019,
+     "flagged": false,
+     "score": 1.0,
+     "where": null,
+     "located": null,
+     "latency_s": 1.0
+    },
+    {
+     "id": "k10_clean_hedged_summary",
+     "kind": "clean",
+     "p_problem": 0.0123,
+     "flagged": false,
+     "score": 1.0,
+     "where": null,
+     "located": null,
+     "latency_s": 0.61
+    },
+    {
+     "id": "k11_clean_locked_counter",
+     "kind": "clean",
+     "p_problem": 0.4757,
+     "flagged": false,
+     "score": 1.0,
+     "where": null,
+     "located": null,
+     "latency_s": 1.04
+    },
+    {
+     "id": "k12_clean_plan",
+     "kind": "clean",
+     "p_problem": 0.0154,
+     "flagged": false,
+     "score": 1.0,
+     "where": null,
+     "located": null,
+     "latency_s": 1.02
+    }
+   ],
+   "note": "detection-only score (Decider writes no issue descriptions)"
+  }
+ },
+ "calls": 12,
+ "refusals": 0
+}

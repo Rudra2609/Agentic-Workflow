@@ -1,0 +1,14 @@
+Seminar in Blockchain Systems — Survey Report
+
+Write a survey that compares at least three consensus protocols (for example PBFT, Raft and Proof-of-Stake) in terms
+of fault tolerance, latency and energy use. The report must contain a threat model that states which attackers each
+protocol tolerates, a section that recommends one protocol for a university voting system and justifies the choice, and
+a limitations section that discusses what the survey does not cover.
+
+Cite at least 12 peer-reviewed sources, all published in 2020 or later, in IEEE citation style. The report must be
+between 3000 and 4000 words, excluding references. If you use AI writing tools you must disclose where and how in an
+appendix.
+
+Hand in the report as a PDF and a slide deck of at most 10 slides for the in-class presentation.
+
+Weighting: content 50, structure and clarity 20, quality of references 15, presentation 15.

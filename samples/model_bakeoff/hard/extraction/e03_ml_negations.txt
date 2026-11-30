@@ -1,0 +1,16 @@
+IT-401 Machine Learning — Assignment 2: Predicting loan default
+
+Use only the provided loans.csv; external datasets are not allowed. You do not need to tune hyperparameters beyond the
+library defaults, and deep learning models are not required — a classical model is enough.
+
+Your pipeline must fill missing numeric values with the column median. Split the data 80/20 into train and test sets,
+stratified by the target so both sets keep the class balance, and fix the random seed to 42 so results are
+reproducible. Compare your model with a majority-class baseline. For the test set, report precision, recall and F1 for
+each class, and include a confusion matrix plot.
+
+Use scikit-learn only. The complete notebook must run in under 10 minutes on a laptop CPU.
+
+Submit a Jupyter notebook (.ipynb), a report of at most 2 pages, and a requirements.txt file.
+
+The model pipeline carries 30 marks, the evaluation another 30 marks, report quality 25 marks and reproducibility 15
+marks. You can earn up to 5 bonus marks (optional) by adding SHAP explanation plots.

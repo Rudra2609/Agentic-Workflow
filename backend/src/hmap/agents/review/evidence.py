@@ -75,6 +75,16 @@ HUMAN_ONLY = re.compile(r"\b(video|screencast|recording|presentation|slides? dec
                         r"signature|signed|hand-?written|printed|demo session)\b", re.I)
 NEEDS_PERSON = "needs a person"
 FILE_NAME = re.compile(r"\b([\w-]+\.(?:py|md|txt|json|ya?ml|toml|sh|js|ts|java|c|cpp|h|pdf|docx|csv))\b", re.I)
+# the code says it is not real (2026-11-20: a coding step shipped "stub implementation" / "placeholder" code and the
+# review passed it on its trivial tests). Only comments / docstrings, only source files, never test files.
+PLACEHOLDER = re.compile(r"\b(?:stubs?|stubbed|placeholders?|skeleton|dummy (?:implementation|logic|data|value)|"
+                         r"not (?:yet )?implemented)\b|\b(?:TODO|FIXME)\b(?!-|\s*(?:lists?|apps?|items?)\b)", re.I)
+_UPPER_ONLY = re.compile(r"^(?:TODO|FIXME)$")
+CODE_EXT = (".py", ".js", ".jsx", ".ts", ".tsx", ".java", ".c", ".cpp", ".h", ".go", ".rs")
+TEST_FILE = re.compile(r"(^|/)(tests?/|test_[^/]*$|[^/]*_test\.[a-z]+$|[^/]*\.test\.[a-z]+$|conftest\.py$)")
+PLAN = re.compile(r"\bplan: ([^|]*)")             # "... | plan: Add placeholder stakeholder functions | ..."
+STOP = re.compile(r"\bstop: (\w+)")                # the coding agent's change-set note: "... | stop: no_model | ..."
+FORMATS = re.compile(r"\b(pdf|docx|word document|pptx|powerpoint)\b", re.I)
 NOTE_MAX = 400
 
 
@@ -278,7 +288,11 @@ async def _build(b: Bundle, reader: _Reader, task: TaskAssign, ctx: AgentContext
         except Exception:
             b.notes.append("workspace head unreadable")
     facts: Facts | None = inspect_files(files, "project") if files else None
-    changed_by: dict[str, str] = {}               # file -> coding origin task
+    changed_by: dict[str, str] = {}               # file -> coding origin task (the last writer)
+    touched_by: dict[str, set[str]] = {}          # file -> every coding origin that changed it
+    wrote: dict[str, bool] = {}                   # coding origin -> did any of its change sets touch a file
+    stops: dict[str, set[str]] = {}               # coding origin -> its change sets' stop reasons ("no_model", ...)
+    plans: dict[str, str] = {}                    # coding origin -> its change sets' "plan: ..." notes
     notes_by: dict[str, str] = {}
     stub_tasks: set[str] = set()
     tests_by_req: dict[str, list[TestEv]] = {}
@@ -306,8 +320,12 @@ async def _build(b: Bundle, reader: _Reader, task: TaskAssign, ctx: AgentContext
                     if got is None:
                         continue
                     cs = got[1]
+                    wrote[origin] = wrote.get(origin, False) or bool(cs.files_changed)
+                    stops.setdefault(origin, set()).update(STOP.findall(cs.notes or ""))
+                    plans[origin] = plans.get(origin, "") + " " + " ".join(PLAN.findall(cs.notes or ""))
                     for f in cs.files_changed:
                         changed_by[f] = origin
+                        touched_by.setdefault(f, set()).add(origin)
                     if cs.notes:
                         note, removed = note_of(cs.notes)
                         b.flagged += removed
@@ -372,6 +390,20 @@ async def _build(b: Bundle, reader: _Reader, task: TaskAssign, ctx: AgentContext
                  (item.kind == "deliverable" and DOC_WORDS.search(item.text))):
             ev.doc_ungrounded = list(docs_bundle.accuracy_report.ungrounded_claims)[:10]
             used_ungrounded = True
+        steps = [o for o in sorted(cov_origins) if o in wrote]
+        ev.code_steps = len(steps)
+        empty = [o for o in steps if not wrote[o]]
+        ev.empty_steps = [(tasks[o].title or o) if o in tasks else o for o in empty]
+        if empty and len(empty) == len(steps):
+            if all(stops.get(o) == {"no_model"} for o in empty):
+                ev.empty_reason = "no_model"
+            elif all(stops.get(o) and stops[o] <= {"no_model", "plateau"} for o in empty):
+                ev.empty_reason = "gave_up"
+            elif any(PLACEHOLDER.search(plans.get(o, "")) for o in empty):
+                ev.empty_reason = "placeholder"
+            # else the step decided nothing had to change ("already handled"): the tests decide
+        ev.placeholders = [q for f in sorted(touched_by) if touched_by[f] & cov_origins and f in files
+                           for q in placeholder_lines(f, files[f])][:6]
         ev.producer_note = " ".join(notes_by[o] for o in cov_origins if o in notes_by)[:NOTE_MAX]
         ev.facts += [f"{t.name}: {t.status}" + (f" ({t.module})" if t.module else "") for t in ev.tests][:5]
         item.evidence = ev
@@ -505,6 +537,41 @@ async def _doc_coverage(reader: _Reader, t: TaskInfo) -> dict[str, str]:
     return out
 
 
+def placeholder_lines(path: str, text: str) -> list[str]:
+    """``path:line: quote`` for every comment / docstring line that calls the code a stub, placeholder, skeleton,
+    TODO... (an abstract ``raise NotImplementedError`` is a design, not a gap). Test files and non-source files say
+    nothing."""
+    if not path.endswith(CODE_EXT) or TEST_FILE.search(path):
+        return []
+    out: list[str] = []
+    in_doc = False
+    for n, line in enumerate(text.splitlines(), start=1):
+        stripped = line.strip()
+        prose = ""
+        if path.endswith(".py"):
+            quotes = stripped.count('"""') + stripped.count("'''")
+            if in_doc or quotes:
+                prose = stripped
+            elif "#" in stripped:
+                prose = stripped.split("#", 1)[1]
+            if quotes % 2 == 1:
+                in_doc = not in_doc
+        elif stripped.startswith(("/*", "*")):
+            prose = stripped
+        elif "//" in stripped and "://" not in stripped:
+            prose = stripped.split("//", 1)[1]
+        hit = None
+        for m in PLACEHOLDER.finditer(prose):
+            word = m.group(0)
+            if word.upper() in ("TODO", "FIXME") and not _UPPER_ONLY.match(word):
+                continue          # "a todo list" is a feature, "TODO" is a gap
+            hit = word
+            break
+        if hit is not None:
+            out.append(f"{path}:{n}: {stripped[:120]}")
+    return out
+
+
 def _deliverable_owner(name: str, tasks: dict[str, TaskInfo]) -> list[str]:
     def first(pred: Any) -> list[str]:
         return [t.task_id for t in tasks.values() if pred(t.capability) and not t.replaced and t.plan_task_id][:1]
@@ -535,7 +602,9 @@ def _deliverable(name: str, files: dict[str, str], bundle: DocBundle | None) -> 
         return DeliverableEv(name=name, present=False if (files or bundle) else None)
     if DOC_WORDS.search(name):
         if bundle is not None and (bundle.report_sections_ref or bundle.readme_ref):
-            return DeliverableEv(name=name, present=True, where="the documentation bundle")
+            fmt = FORMATS.search(name)
+            gap = f"asked as {fmt.group(1).upper()}, made as Markdown" if fmt else ""
+            return DeliverableEv(name=name, present=True, where="the documentation bundle", format_gap=gap)
         return DeliverableEv(name=name, present=False if (files or bundle) else None)
     if TEST_WORDS.search(name):
         tests = [f for f in files if re.search(r"(^|/)(tests?/|test_[^/]*\.py$|[^/]*_test\.py$)", f)]

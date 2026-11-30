@@ -1,0 +1,195 @@
+{
+ "model": "openrouter:baidu/ernie-5.5-flash-preview:free",
+ "mode": "live",
+ "suites": {
+  "verify": {
+   "items": 16,
+   "answered": 6,
+   "valid_json": 1.0,
+   "score": 1.0,
+   "median_latency_s": 1.94,
+   "rows": [
+    {
+     "id": "h01_quantifier_most_all",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "CONTRADICTED",
+     "label": "CONTRADICTED",
+     "latency_s": 2.3751,
+     "out_tokens": 116,
+     "cached": false
+    },
+    {
+     "id": "h02_number_scale",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "CONTRADICTED",
+     "label": "CONTRADICTED",
+     "latency_s": 2.0495,
+     "out_tokens": 99,
+     "cached": false
+    },
+    {
+     "id": "h03_hedge_vs_certain",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "NOT_SUPPORTED",
+     "label": "NOT_SUPPORTED",
+     "latency_s": 1.9387,
+     "out_tokens": 208,
+     "cached": false
+    },
+    {
+     "id": "h04_partial_support",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "NOT_SUPPORTED",
+     "label": "NOT_SUPPORTED",
+     "latency_s": 1.8913,
+     "out_tokens": 184,
+     "cached": false
+    },
+    {
+     "id": "h05_unit_equivalence",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "SUPPORTED",
+     "label": "SUPPORTED",
+     "latency_s": 1.2599,
+     "out_tokens": 60,
+     "cached": false
+    },
+    {
+     "id": "h06_temporal_shift",
+     "answered": true,
+     "json_valid": true,
+     "score": 1.0,
+     "predicted": "CONTRADICTED",
+     "label": "CONTRADICTED",
+     "latency_s": 1.8641,
+     "out_tokens": 61,
+     "cached": false
+    },
+    {
+     "id": "h07_scope_version",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "h08_entity_swap",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "h09_heavy_paraphrase",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "h10_double_negation",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "h11_correlation_causation",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "h12_condition_dropped",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "h13_superlative",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "h14_range_inside",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "h15_opposite_direction",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "h16_related_not_establishing",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    }
+   ]
+  },
+  "coding": {
+   "items": 10,
+   "answered": 0,
+   "valid_json": null,
+   "score": null,
+   "rows": [
+    {
+     "id": "c01_parse_duration",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "c02_semver_compare",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "c03_csv_split",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "c04_json_pointer",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "c05_expr_power",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "c06_merge_sorted_lazy",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "c07_ttl_lru",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "c08_topo_stable",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "c09_wrap_text",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    },
+    {
+     "id": "c10_sliding_window_limiter",
+     "answered": false,
+     "error": "LLMProviderError: cloud route not answering (rate limited / cooling); no local fallback in a benchmark"
+    }
+   ]
+  }
+ },
+ "started": "2026-11-22T22:24:22",
+ "quality": 1.0,
+ "coverage": 0.15,
+ "set": "hard",
+ "minutes": 132.2,
+ "refusals": 225
+}
