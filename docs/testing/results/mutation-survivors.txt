@@ -1,0 +1,29 @@
+# mutmut results, re-run 2026-11-30 (after classify.py gained 2 lines for the Decider): 471 mutants, 444 killed, 1 timeout, 26 survived
+# command: cd backend && uv run --with mutmut mutmut run && uv run --with mutmut mutmut results
+    hmap.manager.executor.xǁNaiveTopologicalExecutorǁblocked__mutmut_5: survived
+    hmap.manager.executor.xǁNaiveTopologicalExecutorǁblocked__mutmut_6: timeout
+    hmap.manager.watchdog.x_agent_vouches__mutmut_3: survived
+    hmap.services.accounts.security.x__b64__mutmut_4: survived
+    hmap.services.accounts.security.x__unb64__mutmut_6: survived
+    hmap.services.accounts.security.x__unb64__mutmut_7: survived
+    hmap.services.accounts.security.x_new_token__mutmut_1: survived
+    hmap.core.llm.classify.x__canonical__mutmut_6: survived
+    hmap.core.llm.classify.x__canonical__mutmut_8: survived
+    hmap.core.llm.classify.x__clamp__mutmut_1: survived
+    hmap.core.llm.classify.x_build_schema__mutmut_12: survived
+    hmap.core.llm.classify.x_build_schema__mutmut_16: survived
+    hmap.core.llm.classify.x_build_schema__mutmut_19: survived
+    hmap.core.llm.classify.x_build_schema__mutmut_28: survived
+    hmap.core.llm.classify.x_build_schema__mutmut_30: survived
+    hmap.core.llm.classify.x_build_schema__mutmut_32: survived
+    hmap.core.llm.classify.x_build_schema__mutmut_33: survived
+    hmap.core.llm.classify.x_build_schema__mutmut_34: survived
+    hmap.core.llm.classify.x_build_schema__mutmut_35: survived
+    hmap.core.llm.classify.x_build_messages__mutmut_2: survived
+    hmap.core.llm.classify.x_build_messages__mutmut_3: survived
+    hmap.core.llm.classify.x_build_messages__mutmut_4: survived
+    hmap.core.llm.classify.x_build_messages__mutmut_5: survived
+    hmap.core.llm.classify.x_build_messages__mutmut_6: survived
+    hmap.core.llm.classify.x_build_messages__mutmut_7: survived
+    hmap.core.llm.classify.x_build_messages__mutmut_8: survived
+    hmap.core.llm.classify.x_build_messages__mutmut_29: survived
