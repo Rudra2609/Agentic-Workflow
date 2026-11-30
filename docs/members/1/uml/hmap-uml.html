@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hmap UML Diagrams</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a drafting-sheet index — sticky sheet tabs on top, one numbered "sheet" per UML view, each with a title block. */
+:root {
+  --paper: #f5f7f9;
+  --sheet: #ffffff;
+  --ink: #17212b;
+  --muted: #5a6875;
+  --rule: #d5dde4;
+  --accent: #1f5fa8;
+  --built: #2f7d4f;
+  --new: #7a3fb0;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f151b; --sheet: #161e26; --ink: #e3e9ef; --muted: #98a6b3; --rule: #2a3642;
+    --accent: #6ea8ec; --built: #6cc28e; --new: #c49af0; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0f151b; --sheet: #161e26; --ink: #e3e9ef; --muted: #98a6b3; --rule: #2a3642;
+  --accent: #6ea8ec; --built: #6cc28e; --new: #c49af0; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.55; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-inline: 16px; padding-block: 32px 64px; }
+header.top { display: grid; gap: 10px; margin-bottom: 20px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; margin: 0; text-wrap: balance; }
+.lede { max-width: 68ch; color: var(--muted); margin: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 14px; border-radius: 3px; border: 2px solid; display: inline-block; }
+.sw.b { border-color: var(--built); }
+.sw.n { border-color: var(--new); }
+.sw.c { border-color: var(--accent); }
+nav.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); border-bottom: 1px solid var(--rule); margin-bottom: 28px; overflow-x: auto; }
+nav.tabs ol { list-style: none; display: flex; gap: 4px; margin: 0; padding: 8px 0; white-space: nowrap; }
+nav.tabs a { display: inline-block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+nav.tabs a:hover, nav.tabs a:focus-visible { background: var(--sheet); outline: 2px solid var(--accent); outline-offset: -2px; }
+nav.tabs .n { font-family: var(--font-mono); color: var(--muted); font-weight: 400; margin-right: 4px; }
+section.sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; margin-bottom: 28px; scroll-margin-top: 64px; break-inside: avoid-page; }
+.titleblock { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; padding: 16px 20px; border-bottom: 1px solid var(--rule); }
+.titleblock .no { grid-row: span 2; font-family: var(--font-mono); font-size: 13px; color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; padding: 2px 8px; align-self: start; }
+.titleblock h2 { font-family: var(--font-display); font-weight: 700; font-size: 21px; margin: 0; }
+.titleblock p { margin: 0; color: var(--muted); font-size: 15px; max-width: 80ch; min-width: 0; }
+.canvas { overflow-x: auto; padding: 20px; }
+.canvas pre.mermaid { margin: 0; background: transparent; min-width: 960px; display: flex; justify-content: center; }
+.notes { padding: 0 20px 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 24px; font-size: 14.5px; color: var(--muted); }
+.notes b { color: var(--ink); font-weight: 600; }
+code { font-family: var(--font-mono); font-size: .88em; }
+footer { color: var(--muted); font-size: 13px; font-family: var(--font-mono); }
+@media (max-width: 520px) { .titleblock { grid-template-columns: 1fr; } .titleblock .no { grid-row: auto; justify-self: start; } }
+@media print { nav.tabs { display: none; } .canvas { overflow: visible; } .canvas pre.mermaid { min-width: 0; } section.sheet { break-before: page; } section.sheet:first-of-type { break-before: auto; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">IT314 · Group 23 · hmap · final state after Sprint 11 and the post-sprint work (2026-11-30)</div>
+    <h1>Hierarchical multi-agent platform, in UML</h1>
+    <p class="lede">Eight views of the finished system: the Member 1 core and Manager, the eleven members' agent plug-ins (none is a stub any more), and the two post-sprint additions, the shared project brief and the combined judge. Class and method names are taken from <code>backend/src/hmap</code>.</p>
+    <div class="legend">
+      <span><i class="sw c"></i>Member 1 core</span>
+      <span><i class="sw b"></i>member plug-in (built and running)</span>
+      <span><i class="sw n"></i>added after the sprints (29 Nov: shared brief, combined judge)</span>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Diagrams">
+    <ol>
+      <li><a href="#usecase"><span class="n">1</span>Use cases</a></li>
+      <li><a href="#component"><span class="n">2</span>Components</a></li>
+      <li><a href="#classes"><span class="n">3</span>Framework classes</a></li>
+      <li><a href="#brief"><span class="n">4</span>Brief and judge</a></li>
+      <li><a href="#contracts"><span class="n">5</span>Data contracts</a></li>
+      <li><a href="#sequence"><span class="n">6</span>Project run</a></li>
+      <li><a href="#state"><span class="n">7</span>Task states</a></li>
+      <li><a href="#deploy"><span class="n">8</span>Deployment</a></li>
+    </ol>
+  </nav>
+
+  <section class="sheet" id="usecase">
+    <div class="titleblock"><span class="no">1</span><h2>Use case diagram</h2><p>What the two kinds of actors do with the platform. The end user works through the dashboard; a team member extends it with a plug-in.</p></div>
+    <div class="canvas"><pre class="mermaid">
+flowchart TB
+  U(["🧑 End user"])
+  D(["🧑‍💻 Team member (developer)"])
+  subgraph G1["Account and projects"]
+    direction TB
+    UC1(["Sign up / sign in"]) ~~~ UC2(["Create project"]) ~~~ UC3(["Upload documents or a folder"]) ~~~ UC10(["Keep on this computer (no cloud)"])
+  end
+  subgraph G2["Plan and run"]
+    direction TB
+    UC5(["Review and edit the plan"]) ~~~ UC6(["Approve plan / auto mode"]) ~~~ UC4(["Watch live progress"]) ~~~ UC7(["Stop a run"])
+  end
+  subgraph G3["Results"]
+    direction TB
+    UC8(["Read requirements, plan, research, verification"]) ~~~ UC15(["See code diff, tests, docs, final review"]) ~~~ UC16(["Request changes / accept or override review"]) ~~~ UC17(["Download submission zip and plan document"])
+  end
+  subgraph G5["Operations"]
+    direction TB
+    UC9(["Turn on Check and improve results"]) ~~~ UC11(["Inspect failed task / replay dead letter"]) ~~~ UC18(["Models page: tiers, routing, benchmarks"])
+  end
+  subgraph G4["Extend the platform"]
+    direction TB
+    UC12(["Add an agent plug-in"]) ~~~ UC13(["Run check_sprint and tests"]) ~~~ UC14(["Record replay cache"])
+  end
+  U --- G1 & G2 & G3 & G5
+  D --- G4
+  UC3 -. "«include»" .-> UC2
+  UC6 -. "«include»" .-> UC5
+  UC16 -. "«extend»" .-> UC15
+</pre></div>
+    <div class="notes">
+      <div><b>Results (UC15–UC17)</b> come from Members 7–10 and the pipeline plug-in: the Coding, Testing, Docs and Review tabs, and the one-zip submission download.</div>
+      <div><b>Keep on this computer</b> is the per-project <code>cloud_ok</code> switch. When it is on, only the local Ollama model is used, and the combined judge falls back to the normal votes.</div>
+    </div>
+  </section>
+
+  <section class="sheet" id="component">
+    <div class="titleblock"><span class="no">2</span><h2>Component diagram</h2><p>The layers and which member owns each part. Plug-ins are found automatically by scanning <code>hmap.agents.*</code>, so no member edits a shared file.</p></div>
+    <div class="canvas"><pre class="mermaid">
+flowchart TB
+  subgraph FE["Frontend · Next.js 16"]
+    SHELL["Dashboard shell, Simple / Developer modes (M1)"]
+    PANELS["Feature panels: doc_intel · planning · refine · research · verify · coding · testing · docs · review · ops · models"]
+  end
+  subgraph API["API · FastAPI"]
+    R1["auth · projects · system routers (M1)"]
+    FEED["EventFeed + WebSocket /api/ws/events (M1)"]
+    PR["Plug-in routers mounted at /api/plugin-name"]
+  end
+  subgraph CORE["Core (M1)"]
+    MGR["Manager: state machine, retries, watchdog, approval gate"]
+    BRF["BriefKeeper: pins the project brief to every assignment"]
+    PLUG["plugins.py: discovery, hooks, strategy slots (executor · recovery · llm_provider)"]
+    BUS["Bus: InMemoryBus / RabbitBus + outbox + inbox"]
+    RT["Runtime: BaseAgent, AgentContext, AgentWorker, AgentHost"]
+    LLM["LLM Gateway: roles, 4 modes, replay cache, CloudRouter + KeyPools"]
+    DEC["DeciderClient + judging.screen / rule"]
+    CON["Contracts: Envelope, 15 messages, domain models incl. ProjectBrief"]
+    SEC["Security policy: signed messages, audit (M6)"]
+  end
+  subgraph SVC["Services (M1)"]
+    REG["Registry"]
+    CTX["Context store (versioned briefs)"]
+    ART["Artifact store (write-once, SHA-256)"]
+    ACC["Accounts (scrypt, sessions, CSRF)"]
+  end
+  subgraph AG["Agent plug-ins · one host process"]
+    PIPE["pipeline (M1): upload → extract → plan; submission + plan document"]
+    DI["doc_intel (M2)"]
+    PL["planning (M3) + LayerParallelExecutor"]
+    RF["refine (M4) · ops (M4)"]
+    RS["research (M5)"]
+    VF["verify (M6)"]
+    CD["coding (M7)"]
+    TS["testing (M8)"]
+    DG["docgen (M9)"]
+    RV["review (M10) + ReviewRecovery"]
+    MD["models (M11) + ModelRouter"]
+  end
+  subgraph INF["Infrastructure"]
+    PG[("PostgreSQL 16 + pgvector")]
+    MQ{{"RabbitMQ 3.13"}}
+    FS[("Local FS ./data/artifacts")]
+    SB["Docker sandbox (tests, examples)"]
+    OL["Ollama · qwen3.5:9b, nomic-embed-text"]
+    CL["Groq / Gemini free tier"]
+    OR["OpenRouter: Perplexity Decider, free models"]
+  end
+  SHELL & PANELS -->|"REST + WS"| API
+  API --> MGR
+  PLUG -.->|"mounts"| PR
+  PLUG -.->|"registers"| AG
+  MGR --> BRF
+  BRF --> CTX
+  MGR --> BUS
+  BUS <--> MQ
+  MGR --> PG
+  RT --> BUS
+  AG --> RT
+  RT --> LLM
+  RT --> ART
+  RT --> CTX
+  RV --> DEC
+  DEC --> LLM
+  MGR --> REG
+  ART --> FS
+  REG & CTX & ACC --> PG
+  TS & DG --> SB
+  LLM --> OL
+  LLM -.->|"cloud-first, local fallback"| CL
+  LLM -.->|"Decider, free"| OR
+
+  classDef core stroke:#1f5fa8,stroke-width:2px
+  classDef built stroke:#2f7d4f,stroke-width:2px
+  classDef new stroke:#7a3fb0,stroke-width:3px
+  class MGR,PLUG,BUS,RT,LLM,CON,REG,CTX,ART,ACC,SHELL,R1,FEED,PIPE,SEC core
+  class DI,PL,RF,RS,VF,CD,TS,DG,RV,MD,PANELS built
+  class BRF,DEC,OR new
+</pre></div>
+    <div class="notes">
+      <div><b>Strategy slots:</b> planning provides <code>executor</code>, review provides <code>recovery</code>, models provides <code>llm_provider</code>. The Manager and the gateway call them through <code>core/plugins.py</code> interfaces.</div>
+      <div><b>Post-sprint additions (purple):</b> the BriefKeeper and versioned briefs, the Decider client with the two judging steps, and OpenRouter as a provider.</div>
+    </div>
+  </section>
+
+  <section class="sheet" id="classes">
+    <div class="titleblock"><span class="no">3</span><h2>Class diagram: the plug-in framework</h2><p>How a member's agent connects to the core. A member writes one <code>BaseAgent</code> subclass and one <code>Plugin</code>; everything else is supplied by the core.</p></div>
+    <div class="canvas"><pre class="mermaid">
+classDiagram
+  direction TB
+  class Plugin {
+    +name: str
+    +agents: list~BaseAgent~
+    +router: APIRouter
+    +manager_hooks: list~Hook~
+    +provides: dict
+    +refiners: dict
+    +priority: int
+  }
+  class Hook {
+    +event_type: str
+    +capability: str
+    +fn: HookFn
+  }
+  class BaseAgent {
+    &lt;&lt;abstract&gt;&gt;
+    +capabilities: tuple
+    +max_slots: int
+    +on_start()
+    +on_stop()
+    +handle(task, ctx) TaskResult
+  }
+  class AgentContext {
+    +task: TaskAssign
+    +llm: LLMClient
+    +artifacts: ArtifactStore
+    +context: ContextStore
+    +progress(percent, summary)
+    +check_cancelled()
+    +put_json(obj, artifact_type) ArtifactRef
+    +get_json(ref, model)
+    +result(artifact_refs) TaskResult
+    +brief() ProjectBrief
+    +brief_slice(ids) BriefSlice
+    +llm_with_brief() LLMClient
+    +ask(question, selectors) dict
+  }
+  class AgentWorker {
+    -lifecycle: STARTING..OFFLINE
+    +register()
+    +heartbeat()
+    -dedup via inbox
+    -stale brief check, retry.request
+  }
+  class AgentHost {
+    +build_workers()
+    +start()
+    +stop(reason)
+  }
+  class Bus {
+    &lt;&lt;interface&gt;&gt;
+    +send_command(capability, env)
+    +publish_event(event)
+    +send_reply(env)
+    +consume_commands(capability, handler)
+    +consume_replies(handler)
+    +subscribe_events(pattern, handler)
+    +dead_letters()
+  }
+  class InMemoryBus
+  class RabbitBus
+  class OutboxPublisher {
+    +flush()
+  }
+  class ManagerHandle {
+    &lt;&lt;interface&gt;&gt;
+    +create_task()
+    +submit_graph(graph)
+    +replace_graph(graph)
+    +emit(event)
+    +get_task(id)
+  }
+  class Manager {
+    +briefs: BriefKeeper
+    +create_project()
+    +start_run()
+    +approve()
+    +stop_project()
+    +replay_dead_letter()
+    +handle_message(env)
+    +tick()
+  }
+  class TaskStore {
+    &lt;&lt;interface&gt;&gt;
+  }
+  class InMemoryTaskStore
+  class PostgresTaskStore
+  class GraphExecutor {
+    &lt;&lt;interface&gt;&gt;
+  }
+  class NaiveTopologicalExecutor
+  class LayerParallelExecutor
+  class RecoveryStrategy {
+    &lt;&lt;interface&gt;&gt;
+  }
+  class ReviewRecovery
+  class LLMClient {
+    &lt;&lt;interface&gt;&gt;
+    +generate(role, messages, schema)
+    +classify(state, questions)
+    +embed(texts)
+    +read_images(prompt, images)
+  }
+  class Gateway {
+    -mode: live|record|replay|fake
+    -cache: ReplayCache
+    -preamble: str
+    +decide(state, questions) list
+    +for_plugin(name, preamble)
+    +local_only()
+  }
+  class RouteStrategy {
+    &lt;&lt;interface&gt;&gt;
+  }
+  class ModelRouter
+  class CloudRouter {
+    +chat(request) LLMResponse
+  }
+  class KeyPool {
+    +acquire(exclude) KeyLease
+    +mark_rate_limited(fp, retry_after)
+  }
+  class ArtifactStore {
+    &lt;&lt;interface&gt;&gt;
+    +put(data) ArtifactRef
+    +get(ref) bytes
+  }
+  class ContextStore {
+    &lt;&lt;interface&gt;&gt;
+    +create(project_id, content) ContextRef
+    +get(ref) ContextSnapshot
+    +latest(context_id) ContextRef
+    +is_stale(ref) bool
+  }
+  class Registry {
+    &lt;&lt;interface&gt;&gt;
+    +register()
+    +heartbeat()
+    +find_candidates(capability)
+  }
+
+  Plugin "1" o-- "*" BaseAgent : declares
+  Plugin "1" o-- "*" Hook : declares
+  AgentHost "1" *-- "*" AgentWorker : runs
+  AgentWorker "1" --> "1" BaseAgent : wraps
+  AgentWorker ..> AgentContext : creates per task
+  AgentWorker --> Bus
+  BaseAgent ..> AgentContext : uses
+  AgentContext --> LLMClient
+  AgentContext --> ArtifactStore
+  AgentContext --> ContextStore
+  Bus <|.. InMemoryBus
+  Bus <|.. RabbitBus
+  ManagerHandle <|.. Manager
+  Manager --> TaskStore
+  Manager --> GraphExecutor
+  Manager --> RecoveryStrategy
+  Manager --> OutboxPublisher
+  Manager --> Registry
+  OutboxPublisher --> Bus
+  TaskStore <|.. InMemoryTaskStore
+  TaskStore <|.. PostgresTaskStore
+  GraphExecutor <|.. NaiveTopologicalExecutor
+  NaiveTopologicalExecutor <|-- LayerParallelExecutor
+  RecoveryStrategy <|.. ReviewRecovery
+  LLMClient <|.. Gateway
+  Gateway --> CloudRouter
+  Gateway --> RouteStrategy
+  RouteStrategy <|.. ModelRouter
+  CloudRouter --> KeyPool
+  Hook ..> ManagerHandle : called with
+</pre></div>
+    <div class="canvas" style="padding-top:0"><pre class="mermaid">
+classDiagram
+  direction LR
+  class BaseAgent {
+    &lt;&lt;abstract&gt;&gt;
+  }
+  class DocIntelAgent {
+    M2 · document.extract
+  }
+  class PlanningAgent {
+    M3 · plan.generate, plan.replan
+  }
+  class RefineAgent {
+    M4 · refine.run
+  }
+  class ResearchAgent {
+    M5 · research.run
+  }
+  class VerifyAgent {
+    M6 · verify.claims
+  }
+  class CodingAgent {
+    M7 · code.implement, code.revise
+  }
+  class TestingAgent {
+    M8 · test.run
+  }
+  class DocAgent {
+    M9 · docs.generate, docs.update
+  }
+  class ReviewAgent {
+    M10 · review.final
+  }
+  class StubAgent {
+    priority 0, unused
+  }
+  class EchoAgent {
+    test agent
+  }
+  BaseAgent <|-- DocIntelAgent
+  BaseAgent <|-- PlanningAgent
+  BaseAgent <|-- RefineAgent
+  BaseAgent <|-- ResearchAgent
+  BaseAgent <|-- VerifyAgent
+  BaseAgent <|-- CodingAgent
+  BaseAgent <|-- TestingAgent
+  BaseAgent <|-- DocAgent
+  BaseAgent <|-- ReviewAgent
+  BaseAgent <|-- StubAgent
+  BaseAgent <|-- EchoAgent
+</pre></div>
+    <div class="notes">
+      <div><b>Stub yield:</b> stub plug-ins have priority 0, so a real plug-in for the same capability replaces them. All pipeline capabilities have a real agent now; <code>tests/e2e/test_no_silent_stubs.py</code> checks it.</div>
+      <div><b>Interfaces with two implementations</b> (memory and Postgres/RabbitMQ) run the same test suite. That is how fast unit tests check the same behaviour as the demo stack.</div>
+    </div>
+  </section>
+
+  <section class="sheet" id="brief">
+    <div class="titleblock"><span class="no">4</span><h2>Class diagram: shared project brief and combined judge</h2><p>The two additions of 29 Nov. Every agent receives the full requirements and submission guidelines; the final review's judge lets the free Decider sort items and Qwen explain only the problems.</p></div>
+    <div class="canvas"><pre class="mermaid">
+classDiagram
+  direction LR
+  class BriefKeeper {
+    -pinned: project → (source, ContextRef)
+    +pin(project_id) PinnedBrief
+  }
+  class PinnedBrief {
+    +ref: ContextRef
+    +created: bool
+    +source: ArtifactRef
+  }
+  class ProjectBrief {
+    +project_id
+    +source: ArtifactRef
+    +requirements: list~Requirement~
+    +constraints
+    +deliverables
+    +evaluation_criteria
+    +guidelines: list~Guideline~
+  }
+  class Guideline {
+    +id: C.. or D..
+    +kind: format|process|resource|other|deliverable
+    +text
+  }
+  class BriefSlice {
+    +requirements
+    +technology
+    +guidelines
+    +marking
+    +lines(max_chars) list
+  }
+  class Judge {
+    +mode: single|combined
+    +style: binary|three_way|score
+    +final: judge|decider
+    +verdict(item) Verdict
+    +rubric_level(item)
+  }
+  class Screen {
+    +verdict: clear|issue|unsure
+    +p_issue: float
+    +parts: list~int~
+    +severity: PARTIAL|FAIL
+    +met: float
+  }
+  class JudgeVote {
+    +order: given|reversed
+    +verdict
+    +rationale
+    +cited
+    +by: judge|decider
+  }
+  class DeciderClient {
+    +model: pplx-decider-v1.3
+    +decide(state, questions) list
+  }
+  class judging {
+    &lt;&lt;module&gt;&gt;
+    +screen(llm, task, parts) Screen
+    +rule(llm, task, parts, analysis) Verdict
+  }
+
+  BriefKeeper ..> PinnedBrief : returns
+  BriefKeeper ..> ProjectBrief : builds from RequirementSet
+  ProjectBrief "1" *-- "*" Guideline
+  ProjectBrief ..> BriefSlice : slice_brief()
+  Judge ..> judging : step 1 screen, step 3 rule
+  judging ..> Screen : returns
+  Judge "1" *-- "*" JudgeVote
+  judging ..> DeciderClient : via Gateway.decide
+</pre></div>
+    <div class="notes">
+      <div><b>Brief:</b> the Manager stores it as <code>CTX-brief-&lt;project&gt;@n</code> and adds the ref to <code>TaskAssign.context_refs</code>. Coding and testing get their slice as the gateway preamble, which is not part of the replay key, so recorded runs still replay.</div>
+      <div><b>Combined judge (default):</b> the Decider screens (clearly met → PASS, no Groq call); on an issue Qwen explains once; the Decider rules after reading it. Same accuracy as the 3-vote judge on 36 labelled items, 66 % fewer Groq tokens.</div>
+    </div>
+  </section>
+
+  <section class="sheet" id="contracts">
+    <div class="titleblock"><span class="no">5</span><h2>Class diagram: data contracts between members</h2><p>The Pydantic v2 models that one member's agent produces and the next one consumes. Each is stored as an immutable artifact and passed around as an <code>ArtifactRef</code>.</p></div>
+    <div class="canvas"><pre class="mermaid">
+classDiagram
+  direction LR
+  class ArtifactRef {
+    +artifact_id
+    +version
+    +sha256
+    +artifact_type
+  }
+  class RequirementSet {
+    M2 → M3, M10
+    +requirements: list~Requirement~
+    +constraints
+    +deliverables
+    +evaluation_criteria
+  }
+  class Requirement {
+    +id: R1, R2…
+    +text
+    +priority: must|should|could
+    +source_ref: doc, page, quote
+  }
+  class ProjectBrief {
+    Manager → all agents
+    +requirements
+    +guidelines
+  }
+  class TaskGraph {
+    M3 → Manager
+    +version
+    +tasks: list~PlanTask~
+    +coverage_matrix
+  }
+  class PlanTask {
+    +agent_capability
+    +requirement_ids
+    +acceptance_criteria
+    +depends_on
+  }
+  class ResearchReport {
+    M5 → M6
+    +claims: list~Claim~
+    +evidence: list~Evidence~
+  }
+  class VerificationReport {
+    M6 → M10
+    +claim_verdicts: list~ClaimVerdict~
+    +follow_up_questions
+  }
+  class CodeChangeSet {
+    M7 → M8, M9
+    +workspace_ref
+    +patch_ref
+    +files_changed
+  }
+  class TestReport {
+    M8 → M7, M10
+    +stages
+    +failures
+    +coverage
+  }
+  class DocBundle {
+    M9 → M10
+    +readme_ref
+    +architecture_ref
+    +accuracy_report
+  }
+  class ReviewReport {
+    M10 → Manager
+    +requirement_results
+    +rubric_scores
+    +revision_requests
+    +recommendation
+  }
+  class RefinementTrace {
+    M4
+    +iterations
+    +stop_reason
+  }
+  RequirementSet "1" *-- "*" Requirement
+  RequirementSet ..> ProjectBrief : built into
+  TaskGraph "1" *-- "1..*" PlanTask
+  PlanTask ..> Requirement : requirement_ids
+  ResearchReport ..> VerificationReport : checked by M6
+  CodeChangeSet ..> TestReport : tested by M8
+  CodeChangeSet ..> DocBundle : documented by M9
+  TestReport ..> ReviewReport : evidence
+  VerificationReport ..> ReviewReport : evidence
+  DocBundle ..> ReviewReport : evidence
+  RequirementSet ..> ReviewReport : checked against
+  CodeChangeSet --> ArtifactRef : workspace_ref
+  RefinementTrace ..> RequirementSet : can refine
+  RefinementTrace ..> TaskGraph : can refine
+</pre></div>
+    <div class="notes">
+      <div><b>Versioning:</b> each contract has a <code>schema_version</code>. Within the same major version only optional fields are added, and unknown fields are ignored.</div>
+      <div><b>Snapshots:</b> <code>tests/contracts/snapshots</code> fail the build if a change would break an older member's data. <code>ProjectBrief</code> was added on 29 Nov as a new contract (additive).</div>
+    </div>
+  </section>
+
+  <section class="sheet" id="sequence">
+    <div class="titleblock"><span class="no">6</span><h2>Sequence diagram: one project run</h2><p>From upload to the final review, on the real stack. Every state change and its message are committed in one transaction (outbox), and agents reply over RabbitMQ.</p></div>
+    <div class="canvas"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant UI as Dashboard
+  participant M as Manager
+  participant DB as PostgreSQL (outbox, contexts)
+  participant MQ as RabbitMQ
+  participant DI as doc_intel / planning
+  participant AG as research · verify · coding · testing · docgen
+  participant RV as review (M10)
+  participant DC as Decider (OpenRouter)
+  U->>UI: upload documents
+  UI->>M: start_run(project)
+  M->>DB: tx: run + document.uploaded event
+  M->>DI: document.extract, then plan.generate (via outbox and MQ)
+  DI-->>M: RequirementSet, then TaskGraph
+  M->>DB: project AWAITING_APPROVAL
+  U->>UI: review plan, Approve
+  loop each ready layer of the DAG (LayerParallelExecutor)
+    M->>DB: BriefKeeper.pin: CTX-brief@n (new version if requirements changed)
+    M->>AG: task.assign (context_refs = brief, artifact_refs = dependency results)
+    AG->>AG: ctx.brief_slice() as preamble, ctx.ask() if unclear
+    AG-->>M: result or error
+    alt retryable error, or stale brief (retry.request)
+      M->>M: RETRY_SCHEDULED, backoff, new execution pins the newest brief
+    else retries exhausted
+      M->>M: DEAD_LETTERED, dependants BLOCKED
+    end
+  end
+  M->>RV: review.final
+  RV->>DC: screen each undecided item
+  alt clearly met
+    DC-->>RV: PASS, no Groq call
+  else issue found
+    RV->>RV: Qwen (Groq) explains the flagged evidence
+    RV->>DC: rule with the explanation
+    DC-->>RV: PASS / PARTIAL / FAIL
+  end
+  RV-->>M: ReviewReport (revise / re-run / replan through ReviewRecovery)
+  M-->>UI: project COMPLETED, submission zip ready (live)
+</pre></div>
+  </section>
+
+  <section class="sheet" id="state">
+    <div class="titleblock"><span class="no">7</span><h2>State machine diagram: task</h2><p>From <code>manager/transitions.py</code>. Each transition is a compare-and-swap on <code>state_version</code>, so a late or duplicate reply cannot move a task backwards. Terminal states never change.</p></div>
+    <div class="canvas"><pre class="mermaid">
+stateDiagram-v2
+  direction LR
+  [*] --> CREATED
+  CREATED --> READY: dependencies done, plan approved
+  CREATED --> BLOCKED: dependency failed
+  READY --> ASSIGNED: agent chosen, brief pinned, task.assign in outbox
+  ASSIGNED --> ACCEPTED: task.ack
+  ASSIGNED --> READY: ack rejected
+  ACCEPTED --> RUNNING: task.started
+  RUNNING --> RESULT_SUBMITTED: task.result
+  RESULT_SUBMITTED --> COMPLETED: no reviewer
+  RESULT_SUBMITTED --> REVIEWING
+  REVIEWING --> COMPLETED
+  REVIEWING --> NEEDS_REVISION
+  NEEDS_REVISION --> READY: revision task
+  ASSIGNED --> RETRY_SCHEDULED: timeout
+  RUNNING --> RETRY_SCHEDULED: retryable error / retry.request
+  RETRY_SCHEDULED --> READY: backoff elapsed
+  RETRY_SCHEDULED --> DEAD_LETTERED: budget exhausted
+  DEAD_LETTERED --> READY: operator replay
+  RUNNING --> FAILED: non-retryable error
+  READY --> CANCELLED: Stop
+  RUNNING --> CANCELLED: Stop
+  COMPLETED --> [*]
+  FAILED --> [*]
+  CANCELLED --> [*]
+</pre></div>
+    <div class="canvas" style="padding-top:0"><pre class="mermaid">
+stateDiagram-v2
+  direction LR
+  state "Agent lifecycle (core/runtime/lifecycle.py)" as L {
+    [*] --> STARTING
+    STARTING --> REGISTERING
+    REGISTERING --> AVAILABLE
+    REGISTERING --> RECOVERING: registration failed
+    RECOVERING --> REGISTERING
+    AVAILABLE --> BUSY: task accepted
+    BUSY --> AVAILABLE: task done
+    AVAILABLE --> DRAINING: shutdown
+    DRAINING --> OFFLINE
+    OFFLINE --> [*]
+  }
+</pre></div>
+    <div class="notes">
+      <div><b>Operator edges:</b> <code>DEAD_LETTERED → READY</code> and <code>BLOCKED → CREATED</code> exist only through the audited <code>replay_dead_letter</code> action, never from an agent report.</div>
+      <div><b>Stale brief:</b> a worker whose pinned brief is out of date sends <code>retry.request</code> instead of a result; the retry is assigned with the newest brief.</div>
+    </div>
+  </section>
+
+  <section class="sheet" id="deploy">
+    <div class="titleblock"><span class="no">8</span><h2>Deployment diagram</h2><p>The demo runs on one 16 GB M3 laptop. Postgres, RabbitMQ and the test sandbox run in containers (Colima); the app, the agents and Ollama run natively. The cloud model APIs are optional.</p></div>
+    <div class="canvas"><pre class="mermaid">
+flowchart LR
+  subgraph LAP["«device» Member 1 laptop · macOS · 16 GB"]
+    direction TB
+    subgraph NAT["«execution env» native processes"]
+      WEB["Next.js dashboard :3000"]
+      APIP["uvicorn FastAPI + Manager :8000"]
+      HOSTP["hmap-agents run --all (one process, every agent)"]
+      OLP["Ollama :11434 · models on /Volumes/Tirth_SSD/ollama"]
+    end
+    subgraph COL["«execution env» Colima Docker VM"]
+      PGC[("pgvector/pgvector:pg16 · host port 5433")]
+      MQC{{"rabbitmq:3.13-management · 5672 / 15672"}}
+      SBX["hmap sandbox image (testing, doc examples)"]
+    end
+    FSD[("./data/artifacts on disk")]
+  end
+  CLOUD["«external» Groq / Gemini APIs (keys only in .env)"]
+  ORT["«external» OpenRouter: Perplexity Decider (keys only in .env)"]
+  WEB -->|"HTTP /api proxy"| APIP
+  APIP --> PGC
+  APIP <--> MQC
+  HOSTP <--> MQC
+  HOSTP --> FSD
+  APIP --> FSD
+  HOSTP --> OLP
+  HOSTP --> SBX
+  HOSTP -.->|"HTTPS, optional"| CLOUD
+  HOSTP -.->|"HTTPS, optional"| ORT
+</pre></div>
+    <div class="notes">
+      <div><b>Why one agent process:</b> it saves 1–2 GB of RAM next to the 9B model, and the bus still behaves the same as with separate processes.</div>
+      <div><b>No keys needed:</b> with no cloud keys every role uses the local model and the judge uses the normal votes. Tests and CI use <code>fake</code> / <code>replay</code> mode. A hosted deployment (Vercel frontend, one backend container) is planned in <code>docs/02</code>.</div>
+    </div>
+  </section>
+
+  <footer>Source: backend/src/hmap · docs/members/1/design.md · docs/members/1/brief-and-judge-plan.md · docs/01-architecture-and-contracts.md</footer>
+</div>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+  const dark = window.matchMedia("(prefers-color-scheme: dark)").matches
+    && document.documentElement.dataset.theme !== "light";
+  mermaid.initialize({ startOnLoad: false, theme: dark ? "dark" : "neutral", securityLevel: "strict",
+                       flowchart: { htmlLabels: true }, themeVariables: { fontFamily: "Source Sans 3, system-ui, sans-serif" } });
+  await mermaid.run({ querySelector: "pre.mermaid" });
+  document.title = "hmap UML Diagrams";
+  document.body.dataset.rendered = "yes";
+</script>
+</body>
+</html>
