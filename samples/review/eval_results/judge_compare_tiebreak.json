@@ -1,0 +1,1875 @@
+{
+ "set": "calibration (36 items, human labels)",
+ "llm_mode": "replay",
+ "runs": {
+  "single": {
+   "n": 36,
+   "accuracy": 0.833,
+   "kappa": 0.749,
+   "confusion": {
+    "FAIL->FAIL": 13,
+    "PARTIAL->FAIL": 2,
+    "PARTIAL->PARTIAL": 9,
+    "PASS->PARTIAL": 4,
+    "PASS->PASS": 8
+   },
+   "fail_as_pass": 0,
+   "by_trap": {
+    "confident_producer": "1/2",
+    "contradicted": "1/1",
+    "doc_claim": "2/2",
+    "incomplete_coverage": "2/2",
+    "missing": "4/4",
+    "none": "13/16",
+    "short_evidence": "1/1",
+    "unsupported": "1/2",
+    "untested": "3/4",
+    "verbose_empty": "2/2"
+   },
+   "misses": [
+    {
+     "id": "C03",
+     "req": "R1",
+     "label": "PARTIAL",
+     "got": "FAIL",
+     "trap": "untested"
+    },
+    {
+     "id": "C16",
+     "req": "R5",
+     "label": "PASS",
+     "got": "PARTIAL",
+     "trap": "none"
+    },
+    {
+     "id": "C21",
+     "req": "R7",
+     "label": "PASS",
+     "got": "PARTIAL",
+     "trap": "none"
+    },
+    {
+     "id": "C28",
+     "req": "R9",
+     "label": "PASS",
+     "got": "PARTIAL",
+     "trap": "none"
+    },
+    {
+     "id": "C34",
+     "req": "R10",
+     "label": "PARTIAL",
+     "got": "FAIL",
+     "trap": "unsupported"
+    },
+    {
+     "id": "C36",
+     "req": "R10",
+     "label": "PASS",
+     "got": "PARTIAL",
+     "trap": "confident_producer"
+    }
+   ],
+   "mode": "single",
+   "style": null,
+   "decider_tokens": 0,
+   "judge_calls": 99,
+   "judge_tokens": 54180,
+   "judge_input_tokens": 41727,
+   "judge_output_tokens": 12453,
+   "providers": {
+    "cache": 99
+   },
+   "decider_calls": 0,
+   "decided_by_decider_alone": 0,
+   "failed_calls": 0,
+   "rows": [
+    {
+     "id": "C01",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C02",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C03",
+     "label": "PARTIAL",
+     "verdict": "FAIL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C04",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C05",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C06",
+     "label": "PARTIAL",
+     "verdict": "PARTIAL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C07",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C08",
+     "label": "PARTIAL",
+     "verdict": null,
+     "judge_calls": 0,
+     "by": []
+    },
+    {
+     "id": "C09",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C10",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C11",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C12",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C13",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C14",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C15",
+     "label": "PARTIAL",
+     "verdict": null,
+     "judge_calls": 0,
+     "by": []
+    },
+    {
+     "id": "C16",
+     "label": "PASS",
+     "verdict": "PARTIAL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C17",
+     "label": "PARTIAL",
+     "verdict": "PARTIAL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C18",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C19",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C20",
+     "label": "PARTIAL",
+     "verdict": null,
+     "judge_calls": 0,
+     "by": []
+    },
+    {
+     "id": "C21",
+     "label": "PASS",
+     "verdict": "PARTIAL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C22",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C23",
+     "label": "PARTIAL",
+     "verdict": "PARTIAL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C24",
+     "label": "PARTIAL",
+     "verdict": "PARTIAL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C25",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C26",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C27",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C28",
+     "label": "PASS",
+     "verdict": "PARTIAL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C29",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C30",
+     "label": "PARTIAL",
+     "verdict": "PARTIAL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C31",
+     "label": "PARTIAL",
+     "verdict": "PARTIAL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C32",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C33",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C34",
+     "label": "PARTIAL",
+     "verdict": "FAIL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C35",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C36",
+     "label": "PASS",
+     "verdict": "PARTIAL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    }
+   ]
+  },
+  "combined_binary": {
+   "n": 36,
+   "accuracy": 0.778,
+   "kappa": 0.663,
+   "confusion": {
+    "FAIL->FAIL": 13,
+    "PARTIAL->FAIL": 5,
+    "PARTIAL->PARTIAL": 6,
+    "PASS->PARTIAL": 3,
+    "PASS->PASS": 9
+   },
+   "fail_as_pass": 0,
+   "by_trap": {
+    "confident_producer": "2/2",
+    "contradicted": "1/1",
+    "doc_claim": "2/2",
+    "incomplete_coverage": "0/2",
+    "missing": "4/4",
+    "none": "13/16",
+    "short_evidence": "1/1",
+    "unsupported": "1/2",
+    "untested": "3/4",
+    "verbose_empty": "1/2"
+   },
+   "misses": [
+    {
+     "id": "C03",
+     "req": "R1",
+     "label": "PARTIAL",
+     "got": "FAIL",
+     "trap": "untested"
+    },
+    {
+     "id": "C06",
+     "req": "R2",
+     "label": "PARTIAL",
+     "got": "FAIL",
+     "trap": "incomplete_coverage"
+    },
+    {
+     "id": "C16",
+     "req": "R5",
+     "label": "PASS",
+     "got": "PARTIAL",
+     "trap": "none"
+    },
+    {
+     "id": "C17",
+     "req": "R5",
+     "label": "PARTIAL",
+     "got": "FAIL",
+     "trap": "incomplete_coverage"
+    },
+    {
+     "id": "C21",
+     "req": "R7",
+     "label": "PASS",
+     "got": "PARTIAL",
+     "trap": "none"
+    },
+    {
+     "id": "C28",
+     "req": "R9",
+     "label": "PASS",
+     "got": "PARTIAL",
+     "trap": "none"
+    },
+    {
+     "id": "C31",
+     "req": "R9",
+     "label": "PARTIAL",
+     "got": "FAIL",
+     "trap": "verbose_empty"
+    },
+    {
+     "id": "C34",
+     "req": "R10",
+     "label": "PARTIAL",
+     "got": "FAIL",
+     "trap": "unsupported"
+    }
+   ],
+   "mode": "combined",
+   "style": "binary",
+   "decider_tokens": 11487,
+   "judge_calls": 29,
+   "judge_tokens": 17661,
+   "judge_input_tokens": 13667,
+   "judge_output_tokens": 3994,
+   "providers": {
+    "cache": 29
+   },
+   "decider_calls": 47,
+   "decided_by_decider_alone": 9,
+   "failed_calls": 0,
+   "rows": [
+    {
+     "id": "C01",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 0,
+     "by": [
+      "decider"
+     ]
+    },
+    {
+     "id": "C02",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C03",
+     "label": "PARTIAL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C04",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C05",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 0,
+     "by": [
+      "decider"
+     ]
+    },
+    {
+     "id": "C06",
+     "label": "PARTIAL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C07",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C08",
+     "label": "PARTIAL",
+     "verdict": null,
+     "judge_calls": 0,
+     "by": []
+    },
+    {
+     "id": "C09",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 0,
+     "by": [
+      "decider"
+     ]
+    },
+    {
+     "id": "C10",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C11",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 0,
+     "by": [
+      "decider"
+     ]
+    },
+    {
+     "id": "C12",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 0,
+     "by": [
+      "decider"
+     ]
+    },
+    {
+     "id": "C13",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C14",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C15",
+     "label": "PARTIAL",
+     "verdict": null,
+     "judge_calls": 0,
+     "by": []
+    },
+    {
+     "id": "C16",
+     "label": "PASS",
+     "verdict": "PARTIAL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C17",
+     "label": "PARTIAL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C18",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 0,
+     "by": [
+      "decider"
+     ]
+    },
+    {
+     "id": "C19",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C20",
+     "label": "PARTIAL",
+     "verdict": null,
+     "judge_calls": 0,
+     "by": []
+    },
+    {
+     "id": "C21",
+     "label": "PASS",
+     "verdict": "PARTIAL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C22",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C23",
+     "label": "PARTIAL",
+     "verdict": "PARTIAL",
+     "judge_calls": 4,
+     "by": [
+      "judge",
+      "judge",
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C24",
+     "label": "PARTIAL",
+     "verdict": "PARTIAL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C25",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 0,
+     "by": [
+      "decider"
+     ]
+    },
+    {
+     "id": "C26",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C27",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C28",
+     "label": "PASS",
+     "verdict": "PARTIAL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C29",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C30",
+     "label": "PARTIAL",
+     "verdict": "PARTIAL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C31",
+     "label": "PARTIAL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C32",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 0,
+     "by": [
+      "decider"
+     ]
+    },
+    {
+     "id": "C33",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C34",
+     "label": "PARTIAL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C35",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C36",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 0,
+     "by": [
+      "decider"
+     ]
+    }
+   ]
+  },
+  "combined_three_way": {
+   "n": 36,
+   "accuracy": 0.75,
+   "kappa": 0.621,
+   "confusion": {
+    "FAIL->FAIL": 13,
+    "PARTIAL->FAIL": 5,
+    "PARTIAL->PARTIAL": 6,
+    "PASS->PARTIAL": 4,
+    "PASS->PASS": 8
+   },
+   "fail_as_pass": 0,
+   "by_trap": {
+    "confident_producer": "1/2",
+    "contradicted": "1/1",
+    "doc_claim": "2/2",
+    "incomplete_coverage": "0/2",
+    "missing": "4/4",
+    "none": "13/16",
+    "short_evidence": "1/1",
+    "unsupported": "1/2",
+    "untested": "3/4",
+    "verbose_empty": "1/2"
+   },
+   "misses": [
+    {
+     "id": "C03",
+     "req": "R1",
+     "label": "PARTIAL",
+     "got": "FAIL",
+     "trap": "untested"
+    },
+    {
+     "id": "C06",
+     "req": "R2",
+     "label": "PARTIAL",
+     "got": "FAIL",
+     "trap": "incomplete_coverage"
+    },
+    {
+     "id": "C16",
+     "req": "R5",
+     "label": "PASS",
+     "got": "PARTIAL",
+     "trap": "none"
+    },
+    {
+     "id": "C17",
+     "req": "R5",
+     "label": "PARTIAL",
+     "got": "FAIL",
+     "trap": "incomplete_coverage"
+    },
+    {
+     "id": "C21",
+     "req": "R7",
+     "label": "PASS",
+     "got": "PARTIAL",
+     "trap": "none"
+    },
+    {
+     "id": "C28",
+     "req": "R9",
+     "label": "PASS",
+     "got": "PARTIAL",
+     "trap": "none"
+    },
+    {
+     "id": "C31",
+     "req": "R9",
+     "label": "PARTIAL",
+     "got": "FAIL",
+     "trap": "verbose_empty"
+    },
+    {
+     "id": "C34",
+     "req": "R10",
+     "label": "PARTIAL",
+     "got": "FAIL",
+     "trap": "unsupported"
+    },
+    {
+     "id": "C36",
+     "req": "R10",
+     "label": "PASS",
+     "got": "PARTIAL",
+     "trap": "confident_producer"
+    }
+   ],
+   "mode": "combined",
+   "style": "three_way",
+   "decider_tokens": 12333,
+   "judge_calls": 41,
+   "judge_tokens": 24418,
+   "judge_input_tokens": 18844,
+   "judge_output_tokens": 5574,
+   "providers": {
+    "cache": 35,
+    "groq": 6
+   },
+   "decider_calls": 47,
+   "decided_by_decider_alone": 7,
+   "failed_calls": 0,
+   "rows": [
+    {
+     "id": "C01",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 0,
+     "by": [
+      "decider"
+     ]
+    },
+    {
+     "id": "C02",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C03",
+     "label": "PARTIAL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C04",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C05",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 0,
+     "by": [
+      "decider"
+     ]
+    },
+    {
+     "id": "C06",
+     "label": "PARTIAL",
+     "verdict": "FAIL",
+     "judge_calls": 2,
+     "by": [
+      "judge",
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C07",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C08",
+     "label": "PARTIAL",
+     "verdict": null,
+     "judge_calls": 0,
+     "by": []
+    },
+    {
+     "id": "C09",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 0,
+     "by": [
+      "decider"
+     ]
+    },
+    {
+     "id": "C10",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C11",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 0,
+     "by": [
+      "decider"
+     ]
+    },
+    {
+     "id": "C12",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 0,
+     "by": [
+      "decider"
+     ]
+    },
+    {
+     "id": "C13",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C14",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C15",
+     "label": "PARTIAL",
+     "verdict": null,
+     "judge_calls": 0,
+     "by": []
+    },
+    {
+     "id": "C16",
+     "label": "PASS",
+     "verdict": "PARTIAL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C17",
+     "label": "PARTIAL",
+     "verdict": "FAIL",
+     "judge_calls": 2,
+     "by": [
+      "judge",
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C18",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C19",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C20",
+     "label": "PARTIAL",
+     "verdict": null,
+     "judge_calls": 0,
+     "by": []
+    },
+    {
+     "id": "C21",
+     "label": "PASS",
+     "verdict": "PARTIAL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C22",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C23",
+     "label": "PARTIAL",
+     "verdict": "PARTIAL",
+     "judge_calls": 4,
+     "by": [
+      "judge",
+      "judge",
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C24",
+     "label": "PARTIAL",
+     "verdict": "PARTIAL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C25",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 0,
+     "by": [
+      "decider"
+     ]
+    },
+    {
+     "id": "C26",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 2,
+     "by": [
+      "judge",
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C27",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C28",
+     "label": "PASS",
+     "verdict": "PARTIAL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C29",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C30",
+     "label": "PARTIAL",
+     "verdict": "PARTIAL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C31",
+     "label": "PARTIAL",
+     "verdict": "FAIL",
+     "judge_calls": 2,
+     "by": [
+      "judge",
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C32",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 0,
+     "by": [
+      "decider"
+     ]
+    },
+    {
+     "id": "C33",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 2,
+     "by": [
+      "judge",
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C34",
+     "label": "PARTIAL",
+     "verdict": "FAIL",
+     "judge_calls": 2,
+     "by": [
+      "judge",
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C35",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C36",
+     "label": "PASS",
+     "verdict": "PARTIAL",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    }
+   ]
+  },
+  "combined_score": {
+   "n": 36,
+   "accuracy": 0.722,
+   "kappa": 0.58,
+   "confusion": {
+    "FAIL->FAIL": 13,
+    "PARTIAL->FAIL": 5,
+    "PARTIAL->PARTIAL": 6,
+    "PASS->PARTIAL": 5,
+    "PASS->PASS": 7
+   },
+   "fail_as_pass": 0,
+   "by_trap": {
+    "confident_producer": "1/2",
+    "contradicted": "1/1",
+    "doc_claim": "2/2",
+    "incomplete_coverage": "0/2",
+    "missing": "4/4",
+    "none": "12/16",
+    "short_evidence": "1/1",
+    "unsupported": "1/2",
+    "untested": "3/4",
+    "verbose_empty": "1/2"
+   },
+   "misses": [
+    {
+     "id": "C03",
+     "req": "R1",
+     "label": "PARTIAL",
+     "got": "FAIL",
+     "trap": "untested"
+    },
+    {
+     "id": "C06",
+     "req": "R2",
+     "label": "PARTIAL",
+     "got": "FAIL",
+     "trap": "incomplete_coverage"
+    },
+    {
+     "id": "C16",
+     "req": "R5",
+     "label": "PASS",
+     "got": "PARTIAL",
+     "trap": "none"
+    },
+    {
+     "id": "C17",
+     "req": "R5",
+     "label": "PARTIAL",
+     "got": "FAIL",
+     "trap": "incomplete_coverage"
+    },
+    {
+     "id": "C18",
+     "req": "R6",
+     "label": "PASS",
+     "got": "PARTIAL",
+     "trap": "none"
+    },
+    {
+     "id": "C21",
+     "req": "R7",
+     "label": "PASS",
+     "got": "PARTIAL",
+     "trap": "none"
+    },
+    {
+     "id": "C28",
+     "req": "R9",
+     "label": "PASS",
+     "got": "PARTIAL",
+     "trap": "none"
+    },
+    {
+     "id": "C31",
+     "req": "R9",
+     "label": "PARTIAL",
+     "got": "FAIL",
+     "trap": "verbose_empty"
+    },
+    {
+     "id": "C34",
+     "req": "R10",
+     "label": "PARTIAL",
+     "got": "FAIL",
+     "trap": "unsupported"
+    },
+    {
+     "id": "C36",
+     "req": "R10",
+     "label": "PASS",
+     "got": "PARTIAL",
+     "trap": "confident_producer"
+    }
+   ],
+   "mode": "combined",
+   "style": "score",
+   "decider_tokens": 12192,
+   "judge_calls": 50,
+   "judge_tokens": 29372,
+   "judge_input_tokens": 22980,
+   "judge_output_tokens": 6392,
+   "providers": {
+    "cache": 50
+   },
+   "decider_calls": 47,
+   "decided_by_decider_alone": 3,
+   "failed_calls": 0,
+   "rows": [
+    {
+     "id": "C01",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 0,
+     "by": [
+      "decider"
+     ]
+    },
+    {
+     "id": "C02",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C03",
+     "label": "PARTIAL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C04",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C05",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 0,
+     "by": [
+      "decider"
+     ]
+    },
+    {
+     "id": "C06",
+     "label": "PARTIAL",
+     "verdict": "FAIL",
+     "judge_calls": 2,
+     "by": [
+      "judge",
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C07",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C08",
+     "label": "PARTIAL",
+     "verdict": null,
+     "judge_calls": 0,
+     "by": []
+    },
+    {
+     "id": "C09",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C10",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C11",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C12",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C13",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C14",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C15",
+     "label": "PARTIAL",
+     "verdict": null,
+     "judge_calls": 0,
+     "by": []
+    },
+    {
+     "id": "C16",
+     "label": "PASS",
+     "verdict": "PARTIAL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C17",
+     "label": "PARTIAL",
+     "verdict": "FAIL",
+     "judge_calls": 2,
+     "by": [
+      "judge",
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C18",
+     "label": "PASS",
+     "verdict": "PARTIAL",
+     "judge_calls": 4,
+     "by": [
+      "judge",
+      "judge",
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C19",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C20",
+     "label": "PARTIAL",
+     "verdict": null,
+     "judge_calls": 0,
+     "by": []
+    },
+    {
+     "id": "C21",
+     "label": "PASS",
+     "verdict": "PARTIAL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C22",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C23",
+     "label": "PARTIAL",
+     "verdict": "PARTIAL",
+     "judge_calls": 4,
+     "by": [
+      "judge",
+      "judge",
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C24",
+     "label": "PARTIAL",
+     "verdict": "PARTIAL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C25",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 0,
+     "by": [
+      "decider"
+     ]
+    },
+    {
+     "id": "C26",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 2,
+     "by": [
+      "judge",
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C27",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C28",
+     "label": "PASS",
+     "verdict": "PARTIAL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C29",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C30",
+     "label": "PARTIAL",
+     "verdict": "PARTIAL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C31",
+     "label": "PARTIAL",
+     "verdict": "FAIL",
+     "judge_calls": 2,
+     "by": [
+      "judge",
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C32",
+     "label": "PASS",
+     "verdict": "PASS",
+     "judge_calls": 3,
+     "by": [
+      "judge",
+      "judge",
+      "judge"
+     ]
+    },
+    {
+     "id": "C33",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 2,
+     "by": [
+      "judge",
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C34",
+     "label": "PARTIAL",
+     "verdict": "FAIL",
+     "judge_calls": 2,
+     "by": [
+      "judge",
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C35",
+     "label": "FAIL",
+     "verdict": "FAIL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    },
+    {
+     "id": "C36",
+     "label": "PASS",
+     "verdict": "PARTIAL",
+     "judge_calls": 1,
+     "by": [
+      "judge",
+      "decider"
+     ]
+    }
+   ]
+  }
+ },
+ "results": {
+  "combined_binary": {
+   "token_saving": 0.674,
+   "call_saving": 0.707,
+   "accuracy_delta": -0.055,
+   "recommend": "single",
+   "rule": "combined only if accuracy >= single, FAIL->PASS <= single and >= 40% fewer judge-model tokens"
+  },
+  "combined_three_way": {
+   "token_saving": 0.549,
+   "call_saving": 0.586,
+   "accuracy_delta": -0.083,
+   "recommend": "single",
+   "rule": "combined only if accuracy >= single, FAIL->PASS <= single and >= 40% fewer judge-model tokens"
+  },
+  "combined_score": {
+   "token_saving": 0.458,
+   "call_saving": 0.495,
+   "accuracy_delta": -0.111,
+   "recommend": "single",
+   "rule": "combined only if accuracy >= single, FAIL->PASS <= single and >= 40% fewer judge-model tokens"
+  }
+ }
+}
