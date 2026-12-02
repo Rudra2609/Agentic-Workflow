@@ -58,9 +58,10 @@ from hmap.core.llm.cache import (
 )
 from hmap.core.llm.cloud import CloudRouter
 from hmap.core.llm.decider import DeciderClient
-from hmap.core.llm.errors import LLMConfigError, ReplayMissError, VisionUnavailable
+from hmap.core.llm.errors import LLMConfigError, LocalModelsDisabled, ReplayMissError, VisionUnavailable
 from hmap.core.llm.fake import FakeLLM
 from hmap.core.llm.providers.base import ChatProvider, ChatRequest, LocalProvider
+from hmap.core.llm.providers.disabled import DisabledLocalProvider
 from hmap.core.llm.providers.ollama import OllamaProvider
 from hmap.core.llm.providers.openai_compat import OpenAICompatProvider
 from hmap.core.llm.structured import MAX_REPAIRS, generate_structured, inline_refs
@@ -122,6 +123,8 @@ class _Shared:
 
     @property
     def local(self) -> LocalProvider:
+        if not self.settings.local_models:   # cloud keys only: never reach for Ollama
+            return DisabledLocalProvider()
         if self._local is None:  # built lazily so replay/fake never touch the network stack
             self._local = OllamaProvider(self.settings.ollama_base_url, num_ctx=self.settings.ollama_num_ctx)
         return self._local
@@ -561,6 +564,11 @@ class Gateway:
             except (HmapError, httpx.HTTPError) as exc:
                 log.warning("llm.cloud.fallback", plugin=self.plugin, role=request.role,
                             error_code=str(getattr(exc, "code", type(exc).__name__)), error=str(exc)[:200])
+        if not self._shared.settings.local_models:
+            if not self._cloud_permitted(allow_cloud, legacy=False):
+                raise LocalModelsDisabled("this project keeps its work on local models, and local models are off on "
+                                          "this server (HMAP_LOCAL_MODELS=false); allow cloud models for it")
+            return await DisabledLocalProvider().chat(request), "none"
         if plan is not None and plan.local is not None:   # a routed backend serialises its own calls (scheduler)
             return await plan.local.chat(request), str(plan.local.name)
         local = self._shared.local
