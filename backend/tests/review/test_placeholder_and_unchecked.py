@@ -105,3 +105,20 @@ def test_coding_steps_that_wrote_nothing() -> None:
     constraint = Item(id="C1", kind="constraint", text="Use LangChain", evidence=Evidence(
         facts=["the code imports langchain"], placeholders=["app/pipeline.py:3: skeleton"]))
     assert checks.run(constraint).verdict == "PASS"
+
+
+def test_static_example_and_analysis_phrasing_flagged_as_placeholder() -> None:
+    static_mod = '''def identify_issues():
+    """Static analysis identifying potential issues."""
+    # In a real scenario, inspect AST or run tests instead of this static example.
+    return ["example issue"]
+'''
+    hits = placeholder_lines("app/requirements.py", static_mod)
+    assert len(hits) == 2
+    assert any("Static analysis" in h for h in hits)
+    assert any("In a real scenario" in h for h in hits)
+    item = Item(id="R1", text="Implement quiz logic", evidence=Evidence(
+        tests=[TestEv(name="tests: Test the work passed", status="passed", covers=["R1"])],
+        placeholders=hits))
+    c = checks.run(item)
+    assert (c.verdict, c.category, c.module) == ("PARTIAL", "INCORRECT", "app/requirements.py")

@@ -77,8 +77,13 @@ NEEDS_PERSON = "needs a person"
 FILE_NAME = re.compile(r"\b([\w-]+\.(?:py|md|txt|json|ya?ml|toml|sh|js|ts|java|c|cpp|h|pdf|docx|csv))\b", re.I)
 # the code says it is not real (2026-11-20: a coding step shipped "stub implementation" / "placeholder" code and the
 # review passed it on its trivial tests). Only comments / docstrings, only source files, never test files.
-PLACEHOLDER = re.compile(r"\b(?:stubs?|stubbed|placeholders?|skeleton|dummy (?:implementation|logic|data|value)|"
-                         r"not (?:yet )?implemented)\b|\b(?:TODO|FIXME)\b(?!-|\s*(?:lists?|apps?|items?)\b)", re.I)
+PLACEHOLDER = re.compile(
+    r"\b(?:stubs?|stubbed|placeholders?|skeleton|dummy (?:implementation|logic|data|value)|"
+    r"not (?:yet )?implemented|static (?:example|analysis|list|data|response|issues?)|"
+    r"in a real scenario|hard[- ]?coded (?:example|list|response|data))\b|"
+    r"\b(?:TODO|FIXME)\b(?!-|\s*(?:lists?|apps?|items?)\b)",
+    re.I,
+)
 _UPPER_ONLY = re.compile(r"^(?:TODO|FIXME)$")
 CODE_EXT = (".py", ".js", ".jsx", ".ts", ".tsx", ".java", ".c", ".cpp", ".h", ".go", ".rs")
 TEST_FILE = re.compile(r"(^|/)(tests?/|test_[^/]*$|[^/]*_test\.[a-z]+$|[^/]*\.test\.[a-z]+$|conftest\.py$)")
