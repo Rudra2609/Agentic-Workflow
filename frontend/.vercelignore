@@ -1,0 +1,7 @@
+# not uploaded by `vercel deploy` (Vercel builds from source)
+node_modules
+.next
+coverage
+test-results
+playwright-report
+.env*

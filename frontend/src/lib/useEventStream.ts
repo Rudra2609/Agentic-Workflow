@@ -42,6 +42,8 @@ export interface UseEventStreamOptions {
   WebSocketImpl?: WebSocketCtor;
   flushMs?: number;
   backoff?: { baseMs?: number; maxMs?: number };
+  /** Give up on a socket that has not opened by then and reconnect at once (a tunnel can hang a handshake ~30 s). */
+  connectTimeoutMs?: number;
 }
 
 export interface EventStream extends StreamState {
@@ -60,6 +62,7 @@ export function useEventStream(options: UseEventStreamOptions = {}): EventStream
     WebSocketImpl,
     flushMs = 50,
     backoff,
+    connectTimeoutMs = 10_000,
   } = options;
   const baseMs = backoff?.baseMs;
   const maxMs = backoff?.maxMs;
@@ -86,6 +89,7 @@ export function useEventStream(options: UseEventStreamOptions = {}): EventStream
     let socket: WebSocket | null = null;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
     let flushTimer: ReturnType<typeof setTimeout> | undefined;
+    let openTimer: ReturnType<typeof setTimeout> | undefined;
     let attempt = 0;
     let buffer: HmapEvent[] = [];
 
@@ -147,8 +151,19 @@ export function useEventStream(options: UseEventStreamOptions = {}): EventStream
         return;
       }
       socket = ws;
+      if (openTimer !== undefined) clearTimeout(openTimer);
+      openTimer = setTimeout(() => {
+        if (socket !== ws || ws.readyState !== WS_CONNECTING) return;
+        socket = null;                                  // abandon it quietly; close it if it opens after all
+        ws.onmessage = null;
+        ws.onerror = null;
+        ws.onclose = null;
+        ws.onopen = () => ws.close();
+        scheduleReconnect("Live connection timed out");
+      }, connectTimeoutMs);
       ws.onopen = () => {
         if (socket !== ws) return;
+        clearTimeout(openTimer);
         attempt = 0;
         dispatch({ type: "status", status: "open" });
       };
@@ -165,6 +180,7 @@ export function useEventStream(options: UseEventStreamOptions = {}): EventStream
       };
       ws.onclose = () => {
         if (socket !== ws) return;
+        clearTimeout(openTimer);
         socket = null;
         flush();
         scheduleReconnect("Live connection lost");
@@ -176,6 +192,7 @@ export function useEventStream(options: UseEventStreamOptions = {}): EventStream
     return () => {
       stopped = true;
       if (retryTimer !== undefined) clearTimeout(retryTimer);
+      if (openTimer !== undefined) clearTimeout(openTimer);
       flush();
       const ws = socket;
       socket = null;
@@ -191,7 +208,7 @@ export function useEventStream(options: UseEventStreamOptions = {}): EventStream
       }
       dispatch({ type: "status", status: "closed" });
     };
-  }, [projectId, enabled, client, WebSocketImpl, flushMs, baseMs, maxMs]);
+  }, [projectId, enabled, client, WebSocketImpl, flushMs, baseMs, maxMs, connectTimeoutMs]);
 
   const clear = useCallback(() => dispatch({ type: "clear" }), []);
   return { ...state, clear };

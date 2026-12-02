@@ -48,7 +48,7 @@ function ev(seq: number, id = `id-${seq}`): HmapEvent {
   };
 }
 
-function setup(probe: (afterSeq: number) => HmapEvent[]) {
+function setup(probe: (afterSeq: number) => HmapEvent[], connectTimeoutMs?: number) {
   FakeWebSocket.instances = [];
   const listEvents = vi.fn(async (q?: { afterSeq?: number }) => probe(q?.afterSeq ?? 0));
   const client = { baseUrl: "http://api.test:8000", listEvents } as never;
@@ -58,6 +58,7 @@ function setup(probe: (afterSeq: number) => HmapEvent[]) {
       WebSocketImpl: FakeWebSocket as unknown as new (url: string) => WebSocket,
       flushMs: 1,
       backoff: { baseMs: 1, maxMs: 5 },
+      connectTimeoutMs,
     }),
   );
   return { hook, listEvents };
@@ -118,5 +119,18 @@ describe("useEventStream", () => {
     expect(FakeWebSocket.last().closed).toBe(true);
     await new Promise((r) => setTimeout(r, 20));
     expect(FakeWebSocket.instances).toHaveLength(1);
+  });
+
+  it("gives up on a handshake that hangs and reconnects at once (a stalled tunnel)", async () => {
+    const { hook } = setup(() => [], 100);
+    await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
+    const hung = FakeWebSocket.last();                       // never opens
+    await waitFor(() => expect(FakeWebSocket.instances.length).toBeGreaterThanOrEqual(2));   // retried without waiting
+    expect(hung.closed).toBe(false);                         // abandoned, not force-closed mid-handshake
+    act(() => FakeWebSocket.last().open());
+    await waitFor(() => expect(hook.result.current.status).toBe("open"));
+    act(() => hung.open());                                  // the old one opening late is closed, not used
+    expect(hung.closed).toBe(true);
+    expect(hook.result.current.status).toBe("open");
   });
 });
