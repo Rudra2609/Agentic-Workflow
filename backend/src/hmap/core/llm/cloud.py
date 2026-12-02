@@ -49,6 +49,19 @@ NO_THINK: dict[str, dict[str, dict[str, str]]] = {
 
 Outcome = str  # ok | rate_limited | auth_error | rejected | error | fallback_local
 
+# Words a provider uses when the PROMPT is too big (2 Dec: a Groq 400 for a bad JSON answer was taken as a size limit
+# and Groq was skipped for every research prompt until restart). Only these make the router learn a size limit.
+SIZE_HINTS = ("context length", "context_length", "context window", "maximum context", "too large", "too long",
+              "too many tokens", "reduce the length", "token limit", "tokens per minute", "request entity")
+
+
+def prompt_too_large(status: object, body: object) -> bool:
+    """True when a rejection says the prompt was too big: HTTP 413, or a 4xx whose message talks about size."""
+    if status == 413:
+        return True
+    text = str(body or "").lower()
+    return any(hint in text for hint in SIZE_HINTS)
+
 
 @dataclass
 class CloudBackend:
@@ -77,7 +90,8 @@ class CloudRouter:
         self.local_fallbacks = 0
         # Sprint 11: called with (provider, model, role, outcome, latency_s) after each HTTP attempt (the router's
         # per-route statistics); must not raise
-        self.attempt_listener: Callable[[str, str, str, Outcome, float], None] | None = None
+        # (provider, model, role, outcome, latency_s, *, too_large) — the model router's observe_attempt
+        self.attempt_listener: Callable[..., None] | None = None
         self._client = client
         self._owns_client = owns_client
 
@@ -169,7 +183,8 @@ class CloudRouter:
                                 model=model, key=fp, latency_s=latency, outcome=outcome, **extra)
             if self.attempt_listener is not None:
                 try:
-                    self.attempt_listener(backend.name, model, request.role, outcome, latency)
+                    self.attempt_listener(backend.name, model, request.role, outcome, latency,
+                                          too_large=bool(extra.get("too_large")))
                 except Exception:  # a listener never breaks a call
                     log.exception("llm.cloud.listener_failed")
 
@@ -187,7 +202,8 @@ class CloudRouter:
                 emit("auth_error", input_tokens=0, output_tokens=0, status=status)
                 return None, "next_key"
             pool.mark_error(fp)
-            emit("rejected", input_tokens=0, output_tokens=0, status=status)
+            emit("rejected", input_tokens=0, output_tokens=0, status=status,
+                 too_large=prompt_too_large(status, exc.details.get("body")))
             return None, "next_provider"
         except (ModelTransientError, httpx.HTTPError) as exc:
             pool.mark_error(fp)
