@@ -260,3 +260,21 @@ async def test_code_supplied_with_the_task(settings: Settings) -> None:
     _, res = await _run(store, settings, inputs={"files": repo_files("tcp_chat")})
     trace = await _get(store, res, "docgen-trace", DocgenTrace)
     assert res.outcome == "success" and trace.source == "6 file(s) supplied with the task"
+
+
+async def test_docs_update_reuses_unchanged_summaries(settings: Settings) -> None:
+    store = InMemoryArtifactStore()
+    files = repo_files("todo_api")
+    ws1 = await store.put(tar_of(files), project_id="P", artifact_type="workspace", media_type="application/gzip",
+                          created_by="t", artifact_id="ws")
+    _, first = await _run(store, settings, task_id="G1", artifact_refs=[ws1])
+    first_summ = await _get(store, first, "doc-summaries")
+
+    updated = dict(files)
+    updated["requirements.txt"] = "fastapi>=0.100\n"
+    ws2 = await store.put(tar_of(updated), project_id="P", artifact_type="workspace", media_type="application/gzip",
+                          created_by="t", artifact_id="ws")
+    _, res = await _run(store, settings, task_id="U1", capability=DOCS_UPDATE, artifact_refs=[ws2])
+    trace = await _get(store, res, "docgen-trace", DocgenTrace)
+    assert "summaries" not in trace.changed_sections
+    assert await _get(store, res, "doc-summaries") == first_summ

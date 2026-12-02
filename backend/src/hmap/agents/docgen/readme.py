@@ -110,10 +110,10 @@ def sections(facts: Facts, arch: Architecture, summaries: Summaries | None) -> l
         out += ["## Endpoints", "", "| Endpoint | Defined in |", "|---|---|"]
         out += [f"| {r.method} {r.path} | `{r.file}` |" for r in facts.routes[:MAX_ROUTE_ROWS]]
         if len(facts.routes) > MAX_ROUTE_ROWS:
-            out += ["", f"… {len(facts.routes) - MAX_ROUTE_ROWS} more in [the API reference](api.md)."]
+            out += ["", f"… {len(facts.routes) - MAX_ROUTE_ROWS} more in [the API reference](API.md)."]
         out.append("")
     out += ["## Architecture", "", "```mermaid", mermaid(arch, externals=len(arch.components) <= 12).rstrip(), "```",
-            "", "More: [architecture](architecture.md).", ""]
+            "", "More: [architecture](ARCHITECTURE.md).", ""]
     out += ["## Code", ""]
     described = {s.path: s for s in (summaries.symbols if summaries else [])}
     for path, mod in list(code_modules(facts).items())[:40]:

@@ -280,14 +280,18 @@ class DocAgent(BaseAgent):
         trace.fact_hashes = hashes
         keep = {n for n in SOFTWARE_DOCS if old_docs.get(n) and old_hashes.get(n) == hashes[n]}
         arch = architecture.extract(facts)
-        await self._progress(ctx, trace, 20, "summarising the code")
-        summaries = await summ.summarize(facts, files, llm, limit=settings.docgen_summary_limit, previous=old_summ,
-                                         arch=arch)
-        trace.model_calls += summaries.model_calls
-        trace.tokens += summaries.tokens
-        if summaries.removed:
-            trace.citations_removed = summaries.removed[:50]
-        degraded = summaries.note is not None and summaries.model_calls == 0 and summaries.repo_by == "facts"
+        if "summaries" in keep and old_summ is not None:
+            summaries = old_summ
+            degraded = False
+        else:
+            await self._progress(ctx, trace, 20, "summarising the code")
+            summaries = await summ.summarize(facts, files, llm, limit=settings.docgen_summary_limit, previous=old_summ,
+                                             arch=arch)
+            trace.model_calls += summaries.model_calls
+            trace.tokens += summaries.tokens
+            if summaries.removed:
+                trace.citations_removed = summaries.removed[:50]
+            degraded = summaries.note is not None and summaries.model_calls == 0 and summaries.repo_by == "facts"
         docs: dict[str, str] = {}
         if "readme" in keep:
             docs["readme"] = old_docs["readme"]
@@ -302,7 +306,7 @@ class DocAgent(BaseAgent):
         else:
             narrative = summaries.repo if summaries.repo_by == "model" else summ.facts_overview(facts, arch)
             docs["architecture"] = architecture.render_doc(facts, arch, architecture.details(facts, arch), narrative)
-        docs["summaries"] = summ.render(summaries, facts)
+        docs["summaries"] = old_docs["summaries"] if "summaries" in keep else summ.render(summaries, facts)
         test_report = await self._test_report(task, ctx)
         title = next((d for d in report.doc_deliverables(rs)), "Project report")
         rep = report.software(facts, arch, summaries, rs, test_report, title)
