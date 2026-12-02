@@ -175,12 +175,13 @@ async def test_meta_instructions_skipped_and_under_extraction_supplemented() -> 
 async def test_structured_output_error_splits_dense_chunk_and_retries() -> None:
     from hmap.agents.doc_intel.extract.llm import ExtractedItem
     from hmap.core.llm.errors import StructuredOutputError
+    from hmap.core.llm.fake import FakeCall
 
     lines = ["4. Functional Requirements"] + [f"The system must support feature {i}." for i in range(1, 9)]
     doc = InputDocument("d1", "quiz.txt", ("\n".join(lines) + "\n").encode(), "text/plain")
 
-    def reply(call: object) -> ChunkExtraction:
-        content = getattr(call, "messages")[-1].content
+    def reply(call: FakeCall) -> ChunkExtraction:
+        content = call.messages[-1].content
         if "feature 1." in content and "feature 8." in content:
             raise StructuredOutputError("truncated")
         items = [

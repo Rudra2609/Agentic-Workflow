@@ -95,7 +95,8 @@ def parse_markdown(text: str, *, page: int | None = None, ocr: bool = False) -> 
             continue
         if (num_level := _numbered_heading_level(lines, idx)) is not None:
             flush()
-            blocks.append(RawBlock("heading", clean_spaces(line.replace("**", "")), page=page, level=num_level, ocr=ocr))
+            heading_text = clean_spaces(line.replace("**", ""))
+            blocks.append(RawBlock("heading", heading_text, page=page, level=num_level, ocr=ocr))
             continue
         bullet = BULLET_RE.match(line) or NUMBER_RE.match(line)
         if bullet:

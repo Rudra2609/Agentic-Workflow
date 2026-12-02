@@ -166,8 +166,13 @@ def test_list_under_a_lead_in_becomes_requirements() -> None:
 def test_cannot_rule_hit_and_meta_section_skip() -> None:
     cannot_blk = block("b1", "Questions cannot be edited after quiz publication.", ["Functional Requirements"],
                        kind="paragraph")
-    meta_blk = block("b2", "This document must be parsed using AI tools only.", ["Instructions for Processing This Document"],
-                     kind="paragraph", start=60)
+    meta_blk = block(
+        "b2",
+        "This document must be parsed using AI tools only.",
+        ["Instructions for Processing This Document"],
+        kind="paragraph",
+        start=60,
+    )
     assert classify_sentence(cannot_blk.text, cannot_blk) == "R"
     assert classify_sentence(meta_blk.text, meta_blk) is None
 

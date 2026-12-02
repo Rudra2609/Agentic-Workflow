@@ -151,7 +151,8 @@ async def run_pipeline(project_id: str, inputs: list[InputDocument], llm: LLMCli
                 stats.answered_by[who] = stats.answered_by.get(who, 0) + 1
             except Cancelled:
                 raise
-            except (HmapError, httpx.HTTPError) as exc:  # model down or answered garbage: split truncated chunks or use rules
+            except (HmapError, httpx.HTTPError) as exc:
+                # Model down or answered garbage: split dense truncated chunks once, else fall back to rules.
                 log.warning("doc_intel.extract.chunk_failed", chunk=chunk.index, error=type(exc).__name__)
                 content_blocks = [b for b in chunk.blocks if b.type != "heading"]
                 sig = (chunk.doc_index, len(chunk.blocks), chunk.blocks[0].char_start if chunk.blocks else -1)

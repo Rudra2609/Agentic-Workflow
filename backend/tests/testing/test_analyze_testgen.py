@@ -186,7 +186,11 @@ async def test_testing_agent_triggers_testgen_when_new_module_lacks_tests(tmp_pa
                     )
                     out.append(StepResult(name=s.name, stage=s.stage, exit_code=1, files={".xml": junit}))
                 else:
-                    junit = "<testsuites><testsuite><testcase classname='test_core' name='test_normalise'/></testsuite></testsuites>"
+                    junit = (
+                        "<testsuites><testsuite>"
+                        "<testcase classname='test_core' name='test_normalise'/>"
+                        "</testsuite></testsuites>"
+                    )
                     extra = {".xml": junit} if s.kind == "pytest" else {}
                     out.append(StepResult(name=s.name, stage=s.stage, exit_code=0, files=extra))
             return RunResult(backend="local", steps=out)
@@ -195,7 +199,10 @@ async def test_testing_agent_triggers_testgen_when_new_module_lacks_tests(tmp_pa
         "app/__init__.py": "",
         "app/core.py": "def normalise(x: str) -> str:\n    return x.strip()\n",
         "app/quiz.py": "def score(correct: int, total: int) -> float:\n    return correct / total if total else 0.0\n",
-        "tests/test_core.py": "from app.core import normalise\n\ndef test_normalise():\n    assert normalise(' a ') == 'a'\n",
+        "tests/test_core.py": (
+            "from app.core import normalise\n\n"
+            "def test_normalise():\n    assert normalise(' a ') == 'a'\n"
+        ),
     }
     assert _needs_tests_for_changes(view_of(files), ["app/quiz.py"])
     assert not _needs_tests_for_changes(view_of(files), ["app/core.py"])
