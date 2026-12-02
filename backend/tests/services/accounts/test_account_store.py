@@ -65,3 +65,19 @@ async def test_reset_tokens_are_single_use_and_expire(store) -> None:
     assert await store.use_reset(good.token_hash, NOW) is None          # second use
     assert await store.use_reset(old.token_hash, NOW) is None           # expired
     assert await store.use_reset("0" * 64, NOW) is None                 # unknown
+
+
+async def test_pending_accounts_found_by_approval_hash_then_approved_or_deleted(store) -> None:
+    waiting = await store.create_user(_user().model_copy(update={"approval_hash": "a" * 64}))
+    assert waiting.pending and (await store.get_user(waiting.user_id)).pending
+    assert (await store.get_user_by_approval("a" * 64)).user_id == waiting.user_id
+    assert await store.get_user_by_approval("b" * 64) is None
+    approved = await store.update_user(waiting.model_copy(update={"approval_hash": None}))
+    assert not approved.pending and await store.get_user_by_approval("a" * 64) is None
+    assert not (await store.get_user(waiting.user_id)).pending
+    refused = await store.create_user(_user().model_copy(update={"approval_hash": "c" * 64}))
+    await store.create_session(_session(refused))
+    await store.delete_user(refused.user_id)
+    assert await store.get_user(refused.user_id) is None and await store.get_user_by_email(refused.email) is None
+    assert await store.delete_user_sessions(refused.user_id) == 0          # its sessions went with it
+    await store.create_user(_user(refused.email))                          # the email is free again

@@ -185,6 +185,7 @@ export function RegisterView() {
   const [confirm, setConfirm] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<string | null>(null);
   const ids = { name: useId(), email: useId(), password: useId(), confirm: useId() };
 
   async function submit(e: FormEvent) {
@@ -198,12 +199,29 @@ export function RegisterView() {
     if (Object.keys(v).length) return;
     setBusy(true);
     try {
-      await api.register(name.trim(), email.trim(), password);
+      const result = await api.register(name.trim(), email.trim(), password);
+      if ("pending" in result && result.pending) {
+        setPending(result.message);
+        return;
+      }
       router.replace(next);
     } catch (err) {
       setErrors(apiErrors(err));
       setBusy(false);
     }
+  }
+
+  if (pending) {
+    return (
+      <>
+        <Header title="Waiting for approval" subtitle={pending} />
+        <p className="mt-6 text-sm text-fg-2">
+          <Link href="/login" className="font-medium text-accent-ink hover:underline">
+            Back to sign in
+          </Link>
+        </p>
+      </>
+    );
   }
 
   return (

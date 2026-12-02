@@ -30,6 +30,18 @@ class InMemoryAccountStore:
         uid = self._by_email.get(email)
         return await self.get_user(uid) if uid else None
 
+    async def get_user_by_approval(self, approval_hash: str) -> User | None:
+        found = next((u for u in self._users.values() if u.approval_hash == approval_hash), None)
+        return found.model_copy() if found else None
+
+    async def delete_user(self, user_id: str) -> None:
+        async with self._lock:
+            user = self._users.pop(user_id, None)
+            if user is not None:
+                self._by_email.pop(user.email, None)
+            for h in [h for h, s in self._sessions.items() if s.user_id == user_id]:
+                del self._sessions[h]
+
     async def update_user(self, user: User) -> User:
         async with self._lock:
             self._users[user.user_id] = user.model_copy()

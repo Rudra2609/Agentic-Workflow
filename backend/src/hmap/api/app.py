@@ -63,7 +63,8 @@ def create_app(hmap_system: HmapSystem | None = None, *, run_agents: bool | None
         await s.start(with_agents=run_agents)
         app.state.accounts = AccountService(s.accounts, mailer or build_mailer(settings),
                                             public_url=settings.public_url, session_days=settings.session_days,
-                                            allow_registration=settings.allow_registration)
+                                            allow_registration=settings.allow_registration,
+                                            may_sign_up=settings.may_sign_up, approver=settings.signup_approver)
         feed = EventFeed(s.bus)
         if s.persistence.db is not None:
             await feed.preload_from(s.persistence.db)   # history survives restarts (before live events arrive)
