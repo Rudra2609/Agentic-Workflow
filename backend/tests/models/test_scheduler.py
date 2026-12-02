@@ -1,6 +1,6 @@
 import asyncio
 
-from hmap.agents.models.hardware import Hardware, snapshot_specs
+from hmap.agents.models.hardware import Hardware
 from hmap.agents.models.scheduler import Scheduler
 from hmap.core.llm.errors import LLMProviderError
 from hmap.core.llm.providers.base import ChatRequest
@@ -15,7 +15,17 @@ def req(model: str, role: str = "reasoner") -> ChatRequest:
 
 
 def scheduler(backend: MemoryBackend, hw: Hardware | None, **kw: object) -> Scheduler:
-    specs = snapshot_specs()
+    specs = {
+        model: {
+            "file_bytes": int(size * 1e9),
+            "block_count": 1,
+            "attention.head_count": 1,
+            "attention.head_count_kv": 1,
+            "embedding_length": 1,
+        }
+        for model, size in SIZES.items()
+        if "embed" not in model
+    }
     return Scheduler(backend, specs=lambda m: specs.get(m), hardware=lambda: hw, **kw)  # type: ignore[arg-type]
 
 
