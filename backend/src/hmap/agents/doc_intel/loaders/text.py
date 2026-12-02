@@ -13,6 +13,12 @@ from hmap.agents.doc_intel.loaders.base import (
 )
 
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
+NUM_HEADING_RE = re.compile(r"^\s*(\d+(?:\.\d+)*)[.)]?\s+([A-Z][^\n]{1,80})$")
+CODE_HEADING_RE = re.compile(r"^\s*((?:FR|NFR)-\d+)\s*:\s+([A-Z][^\n]{1,80})$")
+SENTENCE_VERB_RE = re.compile(
+    r"\b(must|shall|should|will|needs? to|has to|have to|may|could|cannot|can't|is|are|was|were)\b",
+    re.IGNORECASE,
+)
 TABLE_SEP_RE = re.compile(r"^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$")
 FENCE_RE = re.compile(r"^\s*```")
 
@@ -20,6 +26,28 @@ FENCE_RE = re.compile(r"^\s*```")
 def _table_row(line: str) -> list[str]:
     cells = line.strip().strip("|").split("|")
     return [clean_spaces(c.replace("**", "")) for c in cells]
+
+
+def _numbered_heading_level(lines: list[str], idx: int) -> int | None:
+    """Detect plain-text numbered section headings (e.g. '1. Overview', '3.1 Student', 'FR-01: Login')."""
+    line = lines[idx].strip()
+    if line.endswith((".", "!", "?", ":", ";", ",")):
+        return None
+    if m_code := CODE_HEADING_RE.match(line):
+        if not SENTENCE_VERB_RE.search(m_code.group(2)):
+            return 3
+        return None
+    m = NUM_HEADING_RE.match(line)
+    if not m or SENTENCE_VERB_RE.search(m.group(2)):
+        return None
+    num = m.group(1)
+    if "." in num:
+        return min(6, num.count(".") + 1)
+    prev_line = lines[idx - 1].strip() if idx > 0 else ""
+    next_line = lines[idx + 1].strip() if idx + 1 < len(lines) else ""
+    if NUMBER_RE.match(prev_line) or NUMBER_RE.match(next_line):
+        return None
+    return 1
 
 
 def parse_markdown(text: str, *, page: int | None = None, ocr: bool = False) -> list[RawBlock]:
@@ -42,7 +70,8 @@ def parse_markdown(text: str, *, page: int | None = None, ocr: bool = False) -> 
             blocks.append(RawBlock("table", rows_to_markdown(table), page=page, rows=table, ocr=ocr))
             table = []
 
-    for raw in text.replace("\r\n", "\n").split("\n"):
+    lines = text.replace("\r\n", "\n").split("\n")
+    for idx, raw in enumerate(lines):
         line = raw.rstrip()
         if FENCE_RE.match(line):
             continue
@@ -63,6 +92,10 @@ def parse_markdown(text: str, *, page: int | None = None, ocr: bool = False) -> 
             title = clean_spaces(heading.group(2).replace("**", ""))
             if title:
                 blocks.append(RawBlock("heading", title, page=page, level=len(heading.group(1)), ocr=ocr))
+            continue
+        if (num_level := _numbered_heading_level(lines, idx)) is not None:
+            flush()
+            blocks.append(RawBlock("heading", clean_spaces(line.replace("**", "")), page=page, level=num_level, ocr=ocr))
             continue
         bullet = BULLET_RE.match(line) or NUMBER_RE.match(line)
         if bullet:

@@ -5,12 +5,14 @@ answer cached by chunk text + prompt version. Items whose quote cannot be found 
 import json
 from typing import Literal
 
+import httpx
 from pydantic import BaseModel, Field, field_validator
 
 from hmap.agents.doc_intel.cache import ResultCache, cache_key
 from hmap.agents.doc_intel.chunking import Chunk
 from hmap.agents.doc_intel.extract.quotes import locate
 from hmap.agents.doc_intel.extract.rules import RuleHit
+from hmap.core.errors import HmapError
 from hmap.core.llm.base import LLMClient, Message
 
 PROMPT_VERSION = "3"
@@ -104,10 +106,13 @@ async def extract_chunk(llm: LLMClient, chunk: Chunk, hints: list[RuleHit],
     answered_by = f"{resp.usage.provider or 'unknown'}:{resp.usage.model or 'unknown'}"
     missing = [it for it in result.items if locate(it.quote, chunk.blocks).status == "unverified"]
     if missing:
-        fixed: ChunkExtraction = (await llm.generate("reasoner", _reask_messages(chunk, missing),
-                                                     schema=ChunkExtraction, temperature=TEMPERATURE,
-                                                     max_tokens=MAX_TOKENS, seed=SEED)).parsed
         keep = [it for it in result.items if it not in missing]
+        try:
+            fixed: ChunkExtraction = (await llm.generate("reasoner", _reask_messages(chunk, missing),
+                                                         schema=ChunkExtraction, temperature=TEMPERATURE,
+                                                         max_tokens=MAX_TOKENS, seed=SEED)).parsed
+        except (HmapError, httpx.HTTPError):
+            fixed = ChunkExtraction()
         result = ChunkExtraction(items=keep + fixed.items,
                                  open_questions=result.open_questions + fixed.open_questions)
     if cache is not None:

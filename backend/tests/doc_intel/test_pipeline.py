@@ -136,3 +136,59 @@ async def test_the_documents_modal_word_decides_priority() -> None:
     doc = InputDocument("d1", "lab.md", f"# Lab\n\n{sentence}\n".encode(), "text/markdown")
     result = await run_pipeline("P-1", [doc], llm)
     assert [r.priority for r in result.requirement_set.requirements] == ["should"]
+
+
+async def test_meta_instructions_skipped_and_under_extraction_supplemented() -> None:
+    from hmap.agents.doc_intel.extract.llm import ExtractedItem
+
+    text = (
+        "4. Functional Requirements\n"
+        "FR-01: User Registration\n"
+        "Users must be able to register using name, email, and password.\n"
+        "Required fields must not be left empty.\n"
+        "The system must validate email format.\n"
+        "FR-02: User Login\n"
+        "Registered users must be able to log in using email and password.\n"
+        "The system must reject incorrect credentials.\n"
+        "FR-07: Quiz Scoring\n"
+        "The system must automatically evaluate submitted answers.\n"
+        "9. Instructions for Processing This Document\n"
+        "Analyze the requirements and identify:\n"
+        "Requirement ambiguities, conflicts, and missing information.\n"
+    )
+    meta_only = ChunkExtraction(items=[
+        ExtractedItem(
+            kind="requirement",
+            text="Identify ambiguities, missing requirements, and assumptions.",
+            quote="Requirement ambiguities, conflicts, and missing information.",
+        )
+    ])
+    llm = FakeLLM().on_schema(ChunkExtraction, meta_only)
+    doc = InputDocument("d1", "quiz.txt", text.encode(), "text/plain")
+    result = await run_pipeline("P-1", [doc], llm)
+    texts = [r.text for r in result.requirement_set.requirements]
+    assert not any("ambiguities" in t.lower() for t in texts)
+    assert any("register" in t.lower() for t in texts)
+    assert any("evaluate submitted answers" in t.lower() for t in texts)
+
+
+async def test_structured_output_error_splits_dense_chunk_and_retries() -> None:
+    from hmap.agents.doc_intel.extract.llm import ExtractedItem
+    from hmap.core.llm.errors import StructuredOutputError
+
+    lines = ["4. Functional Requirements"] + [f"The system must support feature {i}." for i in range(1, 9)]
+    doc = InputDocument("d1", "quiz.txt", ("\n".join(lines) + "\n").encode(), "text/plain")
+
+    def reply(call: object) -> ChunkExtraction:
+        content = getattr(call, "messages")[-1].content
+        if "feature 1." in content and "feature 8." in content:
+            raise StructuredOutputError("truncated")
+        items = [
+            ExtractedItem(kind="requirement", text=f"The system must support feature {i}.",
+                          quote=f"The system must support feature {i}.")
+            for i in range(1, 9) if f"feature {i}." in content
+        ]
+        return ChunkExtraction(items=items)
+
+    result = await run_pipeline("P-1", [doc], FakeLLM().on_schema(ChunkExtraction, reply))
+    assert len(result.requirement_set.requirements) == 8

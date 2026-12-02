@@ -138,3 +138,30 @@ async def test_broken_files_become_warnings() -> None:
 async def test_tesseract_reads_the_photo() -> None:
     sd = await load(gold_doc("g05_photo/quiz_handout_photo.png"), OcrEngine(None))
     assert sd.pages[0].ocr_engine == "tesseract" and "largest of three numbers" in sd.text
+
+
+def test_plain_text_numbered_headings_and_fr_labels() -> None:
+    text = (
+        "1. Project Overview\n"
+        "The Online Quiz Application is a web-based platform.\n"
+        "3. User Roles\n"
+        "3.1 Student / Quiz Participant\n"
+        "A registered user who can browse quizzes.\n"
+        "4. Functional Requirements\n"
+        "FR-01: User Registration\n"
+        "Users must be able to register using email and password.\n"
+        "9. Instructions for Processing This Document\n"
+        "Analyze the requirements.\n"
+    )
+    blocks = parse_markdown(text)
+    heads = [(b.level, b.text) for b in blocks if b.type == "heading"]
+    assert heads == [
+        (1, "1. Project Overview"),
+        (1, "3. User Roles"),
+        (2, "3.1 Student / Quiz Participant"),
+        (1, "4. Functional Requirements"),
+        (3, "FR-01: User Registration"),
+        (1, "9. Instructions for Processing This Document"),
+    ]
+    list_blocks = parse_markdown("1. First item\n2. Second item\n")
+    assert [b.type for b in list_blocks] == ["list_item", "list_item"]
