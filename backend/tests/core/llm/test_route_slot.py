@@ -40,7 +40,8 @@ class Recorder:
         if self.fail:
             raise RuntimeError("observer bug")
 
-    def observe_attempt(self, provider: str, model: str, role: str, outcome: str, latency_s: float) -> None:
+    def observe_attempt(self, provider: str, model: str, role: str, outcome: str, latency_s: float, *,
+                        too_large: bool = False) -> None:
         self.attempts.append((provider, model, role, outcome))
 
 
@@ -171,3 +172,18 @@ def test_route_strategy_picks_highest_priority_and_configures(settings: Settings
     assert route_strategy([Plugin(name="c")], settings) is None
     assert route_strategy([Plugin(name="d", provides={"llm_provider": NoRouting})], settings).decide(
         RouteQuery("fast", "x", 1, 1, False, False, None, ())) is None
+
+
+@pytest.mark.parametrize(("status", "body", "expected"), [
+    (413, "", True),
+    (400, "Please reduce the length of the messages or completion.", True),
+    (400, "This model's maximum context length is 8192 tokens.", True),
+    (413, "Request too large for model: Limit 8000, Requested 9000 tokens per minute", True),
+    (400, "Failed to generate JSON. Please adjust your prompt.", False),     # the 2 Dec Groq 400
+    (400, "Unknown name \"seed\": Cannot find field.", False),
+    (404, "model not found", False),
+])
+def test_prompt_too_large_only_for_size_errors(status: int, body: str, expected: bool) -> None:
+    """Only a size rejection may teach the router a prompt limit (2 Dec: a bad-JSON 400 blocked Groq for research)."""
+    from hmap.core.llm.cloud import prompt_too_large
+    assert prompt_too_large(status, body) is expected
