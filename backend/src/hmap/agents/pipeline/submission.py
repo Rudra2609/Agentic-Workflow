@@ -32,6 +32,7 @@ from hmap.api.routers.projects import ManagerDep, owned_project
 from hmap.core.contracts import ArtifactRef, DocBundle, ReviewReport, TestReport
 from hmap.core.errors import HmapError
 from hmap.core.tracing import get_logger
+from hmap.manager.manager import ACTIVE_PROJECT_STATES
 
 router = APIRouter()
 log = get_logger("hmap.pipeline.submission")
@@ -132,15 +133,21 @@ def to_zip(files: dict[str, str], folder: str) -> bytes:
 
 @router.get("/submission/{project_id}")
 async def contents(project_id: str, info: CurrentSession, m: ManagerDep) -> dict[str, Any]:
-    await owned_project(project_id, info, m)
+    project = await owned_project(project_id, info, m)
     files = await collect(m, project_id)
-    return {"ready": bool(files), "files": [{"path": p, "bytes": len(t.encode())} for p, t in sorted(files.items())],
+    working = project.state in ACTIVE_PROJECT_STATES     # the zip is offered only once the whole run has finished
+    return {"ready": bool(files) and not working, "working": working,
+            "files": [{"path": p, "bytes": len(t.encode())} for p, t in sorted(files.items())],
             "plan": await _plan_loadable(m, project_id)}
 
 
 @router.get("/submission/{project_id}/download")
 async def download(project_id: str, info: CurrentSession, m: ManagerDep) -> Response:
     project = await owned_project(project_id, info, m)
+    if project.state in ACTIVE_PROJECT_STATES:
+        raise HTTPException(status.HTTP_409_CONFLICT,
+                            detail="The project is still working. You can download the submission once it has "
+                                   "finished.")
     files = await collect(m, project_id)
     if not files:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Nothing to download yet: no code or documents.")
