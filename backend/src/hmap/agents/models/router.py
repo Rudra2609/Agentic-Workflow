@@ -7,7 +7,8 @@ decides **the order of the routes and the local fallback**, never a provider the
 
 1. **per-task overrides** ``HMAP_ROUTE_OVERRIDES=plugin:role=model`` (``*`` = any plug-in; ``provider:model`` = that
    cloud route only, else a local model with no cloud);
-2. **rules**: a route that rejected a prompt of this size before is skipped (learned, per model); a route that is
+2. **rules**: a route that rejected a prompt of this size as too large (a 413, or a 4xx that says so) in the last
+   ``REJECT_MEMORY_S`` is skipped (learned, per model); a route that is
    *saturated* goes last (its provider has no usable key right now, it answered 429 in the last minute with no
    success since, or it already had its free-tier request budget this minute); ``cloud_ok=false`` → local only;
 3. **benchmark table**: among the unsaturated routes, a route whose measured quality for this role is more than
@@ -44,6 +45,7 @@ TABLE_PATH = Path(__file__).resolve().parents[5] / "samples" / "models" / "bench
 QUALITY_MARGIN = 0.05        # 88-item sets: differences below ~0.01-0.03 are noise (samples/models/README.md)
 SWAP_MARGIN = 0.02           # keep the loaded model if it is this close (a swap costs 4-10 s)
 SATURATION_WINDOW_S = 60.0
+REJECT_MEMORY_S = 15 * 60.0  # a learned "prompt too large" limit is forgotten after this (2 Dec: it was permanent)
 # Free-tier requests per minute per key (the providers' published limits for the default models, checked
 # 2026-10-12; an assumption the 429s correct: a route that answers 429 is treated as saturated anyway)
 RPM_PER_KEY = {"groq": 30, "gemini": 10}
@@ -68,7 +70,8 @@ class RouteStats:
     """What the key pool told us about each ``provider:model`` route recently (in this process)."""
 
     events: dict[str, deque[tuple[float, str]]] = field(default_factory=lambda: defaultdict(deque))
-    rejected_at: dict[str, int] = field(default_factory=dict)      # smallest prompt estimate it rejected
+    rejected_at: dict[str, int] = field(default_factory=dict)      # smallest prompt estimate it rejected as too big
+    rejected_when: dict[str, float] = field(default_factory=dict)  # when that limit was last learned
 
     def add(self, route: str, outcome: str, now: float) -> None:
         q = self.events[route]
@@ -76,9 +79,19 @@ class RouteStats:
         while q and now - q[0][0] > 5 * SATURATION_WINDOW_S:
             q.popleft()
 
-    def reject(self, route: str, est_tokens: int) -> None:
+    def reject(self, route: str, est_tokens: int, now: float) -> None:
         if est_tokens > 0:
+            if self.size_limit(route, now) is None:      # an expired limit is learned afresh, not kept as the minimum
+                self.rejected_at.pop(route, None)
             self.rejected_at[route] = min(est_tokens, self.rejected_at.get(route, est_tokens))
+            self.rejected_when[route] = now
+
+    def size_limit(self, route: str, now: float) -> int | None:
+        """The prompt size this route rejected as too big, for ``REJECT_MEMORY_S`` after the last rejection."""
+        limit = self.rejected_at.get(route)
+        if limit is None or now - self.rejected_when.get(route, now) > REJECT_MEMORY_S:
+            return None
+        return limit
 
     def recent(self, route: str, now: float, window: float = SATURATION_WINDOW_S) -> list[str]:
         return [o for t, o in self.events.get(route, ()) if now - t <= window]
@@ -99,7 +112,7 @@ class RouteStats:
         for route, q in self.events.items():
             recent = [o for t, o in q if now - t <= SATURATION_WINDOW_S]
             out[route] = {"last_minute": len(recent), "ok": recent.count("ok"),
-                          "rate_limited": recent.count("rate_limited"), "rejected_at": self.rejected_at.get(route)}
+                          "rate_limited": recent.count("rate_limited"), "rejected_at": self.size_limit(route, now)}
         return out
 
 
@@ -206,15 +219,17 @@ class ModelRouter:
         self._queue(rec)
         _current.set(None)
 
-    def observe_attempt(self, provider: str, model: str, role: str, outcome: str, latency_s: float) -> None:
+    def observe_attempt(self, provider: str, model: str, role: str, outcome: str, latency_s: float, *,
+                        too_large: bool = False) -> None:
         route = f"{provider}:{model}"
-        self.stats.add(route, outcome, self.clock())
+        now = self.clock()
+        self.stats.add(route, outcome, now)
         rec = _current.get()
         if rec is not None:
             rec.attempts += 1
             rec.rate_limited += outcome == "rate_limited"
-            if outcome == "rejected":
-                self.stats.reject(route, rec.est_tokens)
+            if outcome == "rejected" and too_large:      # any other 4xx (bad JSON, unknown field) is not about size
+                self.stats.reject(route, rec.est_tokens, now)
 
     # ------------------------------------------------------------------ policy
     def saturated(self, provider: str, model: str, pool: dict[str, int], now: float) -> str | None:
@@ -233,7 +248,7 @@ class ModelRouter:
                notes: list[str]) -> tuple[list[tuple[str, str]], str]:
         kept = []
         for p, m in routes:
-            limit = self.stats.rejected_at.get(f"{p}:{m}")
+            limit = self.stats.size_limit(f"{p}:{m}", now)
             if limit is not None and query.est_tokens >= 0.9 * limit:
                 notes.append(f"skipped {p}:{m}: rejected a ~{limit}-token prompt before")
             else:

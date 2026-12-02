@@ -97,11 +97,34 @@ def test_per_minute_budget() -> None:
 def test_a_route_that_rejected_a_prompt_this_size_is_skipped() -> None:
     r = router()
     r.decide(q(est=9000))
-    r.observe_attempt("groq", "gpt-oss-120b", "reasoner", "rejected", 0.1)
+    r.observe_attempt("groq", "gpt-oss-120b", "reasoner", "rejected", 0.1, too_large=True)
     plan = r.decide(q(est=9500))
     assert plan is not None and plan.cloud_routes == [("gemini", "flash")] and "rejected" in plan.reason
     plan = r.decide(q(est=2000))                      # smaller prompts still go there
     assert plan is not None and plan.cloud_routes is None
+
+
+def test_a_rejection_that_is_not_about_size_does_not_skip_the_route() -> None:
+    """2 Dec: one Groq 400 (a bad JSON answer) made the router skip Groq for every research prompt until restart."""
+    r = router()
+    r.decide(q(est=1982))
+    r.observe_attempt("groq", "gpt-oss-120b", "reasoner", "rejected", 0.1)          # too_large defaults to False
+    plan = r.decide(q(est=1982))
+    assert plan is not None and plan.cloud_routes is None and "rejected" not in plan.reason
+
+
+def test_a_learned_size_limit_is_forgotten_after_the_memory_window() -> None:
+    from hmap.agents.models.router import REJECT_MEMORY_S
+    clock = Clock()
+    r = router(clock=clock)
+    r.decide(q(est=9000))
+    r.observe_attempt("groq", "gpt-oss-120b", "reasoner", "rejected", 0.1, too_large=True)
+    clock.now += REJECT_MEMORY_S - 1
+    plan = r.decide(q(est=9000))
+    assert plan is not None and plan.cloud_routes == [("gemini", "flash")]         # still remembered
+    clock.now += 2
+    plan = r.decide(q(est=9000))
+    assert plan is not None and plan.cloud_routes is None                           # forgotten: Groq is tried again
 
 
 def test_benchmark_table_reorders_only_on_a_clear_difference() -> None:
