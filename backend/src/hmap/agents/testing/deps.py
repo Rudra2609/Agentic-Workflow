@@ -12,8 +12,10 @@ audited"; it never fails a run by itself. A vulnerable pin is a SECURITY failure
 fixed version as the hint, and it can go to Member 7 like any other security finding.
 """
 
+import ast
 import json
 import re
+import sys
 import tomllib
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
@@ -175,6 +177,50 @@ def fixed_versions(advisory: dict[str, Any]) -> list[str]:
                 if "fixed" in ev:
                     out.append(str(ev["fixed"]))
     return sorted(set(out))[:5]
+
+
+def _local_roots(files: dict[str, str]) -> set[str]:
+    roots: set[str] = set()
+    for rel in files:
+        if rel.endswith(".py"):
+            parts = rel.split("/")
+            roots.add(parts[0][:-3] if len(parts) == 1 else parts[0])
+    return roots
+
+
+def undeclared_imports(files: dict[str, str]) -> list[str]:
+    """Top-level third-party Python imports in source files not declared in requirements/pyproject."""
+    deps, unpinned = find(files)
+    declared = {d.name.lower().replace("-", "_") for d in deps if d.ecosystem == "PyPI"}
+    for item in unpinned:
+        spec = item.split(": ", 1)[1] if ": " in item else item
+        m = re.match(r"([A-Za-z0-9][A-Za-z0-9._-]*)", spec)
+        if m:
+            declared.add(m.group(1).lower().replace("-", "_"))
+    local = _local_roots(files)
+    stdlib: frozenset[str] = getattr(sys, "stdlib_module_names", frozenset())
+    missing: set[str] = set()
+    for rel, text in sorted(files.items()):
+        name = rel.rsplit("/", 1)[-1]
+        if not rel.endswith(".py") or name.startswith("test_") or name.endswith("_test.py") \
+                or "/tests/" in f"/{rel}" or rel.startswith("tests/"):
+            continue
+        try:
+            tree = ast.parse(text)
+        except SyntaxError:
+            continue
+        for node in ast.walk(tree):
+            mod = None
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    mod = alias.name.split(".", 1)[0]
+                    if mod and mod not in stdlib and mod not in local and mod.lower().replace("-", "_") not in declared:
+                        missing.add(mod)
+            elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                mod = node.module.split(".", 1)[0]
+                if mod and mod not in stdlib and mod not in local and mod.lower().replace("-", "_") not in declared:
+                    missing.add(mod)
+    return sorted(missing)
 
 
 async def audit(files: dict[str, str], mode: str, *, query: Query | None = None,
