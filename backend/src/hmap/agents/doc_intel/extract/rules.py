@@ -25,11 +25,12 @@ CONSTRAINT_RE = re.compile(
     r"react|django|fastapi|tcp|the|a|an)\b|deadline|before \d|by \d|due\b|groups? of|budget|version \d|"
     r"standard library)", re.IGNORECASE)
 TECH_RE = re.compile(
-    r"\b(python|java|javascript|typescript|react(?:\.js)?|django(?:\s+rest\s+framework)?|drf|"
-    r"fastapi|flask|node(?:\.js)?|c\+\+|sql|pandas|matplotlib|plotly|pytest|tcp|http|rest|"
-    r"docker|git|postgres(?:ql)?|mysql|mongodb|sqlite|vue|angular|next\.js|express|"
-    r"spring(?:\s+boot)?|flutter|kotlin|swift)\b",
-    re.IGNORECASE,
+    r"\b(?i:python|java|javascript|typescript|react(?:\.js)?|"
+    r"django(?:\s+rest\s+framework)?|drf|fastapi|flask|c\+\+|sql|"
+    r"pandas|matplotlib|plotly|pytest|tcp|http|docker|git|"
+    r"postgres(?:ql)?|mysql|mongodb|sqlite|vue|angular|next\.js|"
+    r"kotlin)\b|"
+    r"\b(Node(?:\.js)?|Express(?:\.js)?|REST|Spring(?:\s+Boot)?|Swift|Flutter)\b"
 )
 SECTION_KIND = [
     (re.compile(r"constraint|rule|restriction|technical|limitation|assumption|policy", re.I), "C"),

@@ -83,6 +83,13 @@ TECH_CHOICE_RE = re.compile(
     re.IGNORECASE,
 )
 
+CLAUSE_BOUNDARY_RE = re.compile(
+    r"[,;]\s*(?:where|which|that|then|and\s+then|but|while|because|so|"
+    r"compute|calculate|print|return|store|save|display|write)\b",
+    re.IGNORECASE,
+)
+
+
 def _technology_key(value: str) -> str:
     key = normalize(value).lower()
     aliases = {
@@ -106,23 +113,45 @@ def tech_constraints(candidates: list[Candidate]) -> list[Candidate]:
     }
 
     generated: list[Candidate] = []
+
     for requirement in candidates:
-        if requirement.kind != "R" or not TECH_CHOICE_RE.search(requirement.text):
+        if requirement.kind != "R":
             continue
 
-        for match in TECH_RE.finditer(requirement.text):
+        choice = TECH_CHOICE_RE.search(requirement.text)
+        if not choice:
+            continue
+
+        boundary = CLAUSE_BOUNDARY_RE.search(requirement.text, choice.end())
+        clause_end = boundary.start() if boundary else len(requirement.text)
+
+        technologies = list(
+            TECH_RE.finditer(requirement.text, choice.end(), clause_end)
+        )
+
+        for index, match in enumerate(technologies):
             technology = match.group(0)
             key = _technology_key(technology)
+
             if (requirement.doc_index, key) in existing:
                 continue
 
             display = TECH_DISPLAY.get(
-                normalize(technology).lower(),
-                technology,
+                normalize(technology).lower(), technology
             )
-            tail = requirement.text[match.end():]
-            role_match = TECH_ROLE_RE.search(tail[:80])
-            role = f" for the {role_match.group(1).lower()}" if role_match else ""
+
+            next_start = (
+                technologies[index + 1].start()
+                if index + 1 < len(technologies)
+                else clause_end
+            )
+            role_match = TECH_ROLE_RE.search(
+                requirement.text, match.end(), next_start
+            )
+            role = (
+                f" for the {role_match.group(1).lower()}"
+                if role_match else ""
+            )
 
             generated.append(Candidate(
                 kind="C",
