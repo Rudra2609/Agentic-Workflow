@@ -24,8 +24,14 @@ CONSTRAINT_RE = re.compile(
     r"\b(do not use|don't use|not allowed|only|at most|no more than|maximum of|written in|use (?:python|java|c\+\+|"
     r"react|django|fastapi|tcp|the|a|an)\b|deadline|before \d|by \d|due\b|groups? of|budget|version \d|"
     r"standard library)", re.IGNORECASE)
-TECH_RE = re.compile(r"\b(python|java|javascript|typescript|react|django|fastapi|flask|node|c\+\+|sql|pandas|"
-                     r"matplotlib|plotly|pytest|tcp|http|rest|docker|git)\b", re.IGNORECASE)
+TECH_RE = re.compile(
+    r"\b(?i:python|java|javascript|typescript|react(?:\.js)?|"
+    r"django(?:\s+rest\s+framework)?|drf|fastapi|flask|c\+\+|sql|"
+    r"pandas|matplotlib|plotly|pytest|tcp|http|docker|git|"
+    r"postgres(?:ql)?|mysql|mongodb|sqlite|vue|angular|next\.js|"
+    r"kotlin)\b|"
+    r"\b(Node(?:\.js)?|Express(?:\.js)?|REST|Spring(?:\s+Boot)?|Swift|Flutter)\b"
+)
 SECTION_KIND = [
     (re.compile(r"constraint|rule|restriction|technical|limitation|assumption|policy", re.I), "C"),
     (re.compile(r"submi|deliverable|hand[- ]?in|what to (?:submit|hand)|handin|upload", re.I), "D"),
