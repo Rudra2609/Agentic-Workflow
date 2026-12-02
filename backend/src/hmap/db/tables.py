@@ -233,7 +233,9 @@ users = sa.Table(
     sa.Column("password_hash", sa.Text(), nullable=False),
     sa.Column("created_at", TS, nullable=False),
     sa.Column("updated_at", TS, nullable=False),
+    sa.Column("approval_hash", sa.String(64)),          # 012: waiting for the team lead's approval (None = approved)
     sa.Index("ux_users_email", "email", unique=True),
+    sa.Index("ux_users_approval", "approval_hash", unique=True),
 )
 
 sessions = sa.Table(

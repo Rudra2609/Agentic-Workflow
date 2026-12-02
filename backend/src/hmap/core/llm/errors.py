@@ -36,16 +36,26 @@ class VisionUnavailable(LLMError):
     There is no local vision fallback: callers use their own (e.g. Tesseract OCR)."""
 
 
+class CloudBusy(ModelTransientError):
+    """Every cloud route is busy or failing and local models are off (``HMAP_LOCAL_MODELS=false``): retry later."""
+
+
+class LocalModelsDisabled(LLMError):
+    """The call needs a local model (an embedding, or a local-only project) and local models are off."""
+
+
 class CloudRateLimited(ModelTransientError):
     """Cloud provider kept answering 429 after bounded retries (the gateway then falls back to local)."""
 
 
 __all__ = [
+    "CloudBusy",
     "CloudRateLimited",
     "FakeLLMError",
     "LLMConfigError",
     "LLMError",
     "LLMProviderError",
+    "LocalModelsDisabled",
     "ModelTransientError",
     "ReplayMissError",
     "StructuredOutputError",

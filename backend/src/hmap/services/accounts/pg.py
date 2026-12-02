@@ -1,4 +1,5 @@
-"""Account store in PostgreSQL (tables ``users``, ``sessions``, ``password_resets`` — migration ``001b``).
+"""Account store in PostgreSQL (tables ``users``, ``sessions``, ``password_resets`` — migration ``001b``;
+``users.approval_hash`` — migration ``012``).
 
 All statements are parameterised. Emails are stored normalised and are unique (``ux_users_email``).
 """
@@ -11,7 +12,7 @@ from psycopg import errors as pg_errors
 from hmap.db.database import Database
 from hmap.services.accounts.base import EmailTaken, PasswordReset, Session, User
 
-_USER_COLS = "user_id, email, name, password_hash, created_at, updated_at"
+_USER_COLS = "user_id, email, name, password_hash, created_at, updated_at, approval_hash"
 _SESSION_COLS = "session_hash, user_id, created_at, expires_at, last_seen_at, user_agent"
 _RESET_COLS = "token_hash, user_id, created_at, expires_at, used_at"
 
@@ -27,8 +28,9 @@ class PostgresAccountStore:
     async def create_user(self, user: User) -> User:
         try:
             await self.db.fetch(
-                f"INSERT INTO users ({_USER_COLS}) VALUES (%s, %s, %s, %s, %s, %s) RETURNING user_id",
-                (user.user_id, user.email, user.name, user.password_hash, user.created_at, user.updated_at))
+                f"INSERT INTO users ({_USER_COLS}) VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING user_id",
+                (user.user_id, user.email, user.name, user.password_hash, user.created_at, user.updated_at,
+                 user.approval_hash))
         except pg_errors.UniqueViolation as exc:
             raise EmailTaken(user.email) from exc
         return user
@@ -43,9 +45,16 @@ class PostgresAccountStore:
 
     async def update_user(self, user: User) -> User:
         await self.db.fetch(
-            "UPDATE users SET name = %s, password_hash = %s, updated_at = %s WHERE user_id = %s RETURNING user_id",
-            (user.name, user.password_hash, user.updated_at, user.user_id))
+            "UPDATE users SET name = %s, password_hash = %s, updated_at = %s, approval_hash = %s WHERE user_id = %s"
+            " RETURNING user_id", (user.name, user.password_hash, user.updated_at, user.approval_hash, user.user_id))
         return user
+
+    async def get_user_by_approval(self, approval_hash: str) -> User | None:
+        rows = await self.db.fetch(f"SELECT {_USER_COLS} FROM users WHERE approval_hash = %s", (approval_hash,))
+        return _user(rows[0]) if rows else None
+
+    async def delete_user(self, user_id: str) -> None:
+        await self.db.fetch("DELETE FROM users WHERE user_id = %s RETURNING user_id", (user_id,))  # sessions cascade
 
     async def create_session(self, session: Session) -> None:
         await self.db.fetch(

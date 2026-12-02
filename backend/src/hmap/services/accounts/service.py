@@ -10,10 +10,12 @@ Security notes (see HANDOFF.md "Accounts"):
 """
 
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 from hmap.core.ids import new_ulid
+from hmap.core.tracing import get_logger
 from hmap.services.accounts.base import AccountStore, EmailTaken, PasswordReset, Session, User
 from hmap.services.accounts.mailer import Mailer
 from hmap.services.accounts.ratelimit import RateLimiter
@@ -53,14 +55,20 @@ class SessionInfo:
     session: Session
 
 
+log = get_logger("hmap.accounts")
+
+
 class AccountService:
     def __init__(self, store: AccountStore, mailer: Mailer, *, public_url: str = "http://localhost:3000",
-                 session_days: float = 14.0, allow_registration: bool = True) -> None:
+                 session_days: float = 14.0, allow_registration: bool = True,
+                 may_sign_up: Callable[[str], bool] | None = None, approver: str | None = None) -> None:
         self.store = store
         self.mailer = mailer
         self.public_url = public_url.rstrip("/")
         self.session_ttl = timedelta(days=session_days)
         self.allow_registration = allow_registration
+        self.may_sign_up = may_sign_up or (lambda _email: True)    # invite-only sign-up (HMAP_SIGNUP_EMAILS)
+        self.approver = (approver or "").strip().lower() or None    # sign-up approval (HMAP_SIGNUP_APPROVER)
         self.login_limiter = RateLimiter(10, 300)        # per email and per client: 10 tries / 5 minutes
         self.register_limiter = RateLimiter(10, 3600)    # per client
         self.reset_limiter = RateLimiter(5, 3600)        # per email and per client
@@ -78,7 +86,8 @@ class AccountService:
     # ------------------------------------------------------------------ registration and sign-in
 
     async def register(self, *, name: str, email: str, password: str, client: str,
-                       user_agent: str = "") -> tuple[SessionInfo, str]:
+                       user_agent: str = "") -> tuple[SessionInfo, str] | None:
+        """A signed-in session for the new account, or ``None`` when it now waits for the approver."""
         if not self.allow_registration:
             raise AccountError("New accounts are disabled on this server.", status=403)
         self._check(self.register_limiter, f"ip:{client}")
@@ -89,19 +98,63 @@ class AccountService:
             raise AccountError("Use at most 100 characters.", field="name")
         if not valid_email(email):
             raise AccountError("Enter a valid email address.", field="email")
+        if not self.may_sign_up(email):
+            raise AccountError("This server is invite-only. Ask the team lead to add your email.",
+                               field="email", status=403)
         problem = password_problem(password, email=email, name=name)
         if problem:
             raise AccountError(problem, field="password")
         now = self._now()
+        approval = new_token() if self.approver and email != self.approver else None   # the approver needs no OK
         user = User(user_id=f"U-{new_ulid()}", email=email, name=name, password_hash=hash_password(password),
-                    created_at=now, updated_at=now)
+                    created_at=now, updated_at=now, approval_hash=token_hash(approval) if approval else None)
         try:
             await self.store.create_user(user)
         except EmailTaken:
             # Registration has to say this for the form to be usable; rate limiting bounds enumeration.
             raise AccountError("An account with this email already exists. Sign in instead.",
                                field="email", status=409) from None
+        if approval is not None:
+            await self._ask_approver(user, approval)
+            return None
         return await self._open_session(user, user_agent)
+
+    async def _ask_approver(self, user: User, token: str) -> None:
+        link = f"{self.public_url}/api/auth/approvals/{token}"
+        try:
+            await self.mailer.send(str(self.approver), f"HMAP: approve {user.name}'s account?",
+                                   f"{user.name} <{user.email}> asked for an HMAP account.\n\n"
+                                   f"Open this link to approve or refuse it:\n\n{link}\n\n"
+                                   "Until you approve, they cannot sign in. Ignore this email to leave it waiting.\n")
+        except Exception as exc:  # the account is kept; the approver can be re-asked by signing up again later
+            log.error("approval email failed", error=type(exc).__name__)
+
+    async def approval_request(self, token: str) -> User | None:
+        """The account a (still unused) approval link is for, or None."""
+        if not token or len(token) > 200:
+            return None
+        return await self.store.get_user_by_approval(token_hash(token))
+
+    async def decide_approval(self, token: str, *, approve: bool) -> User | None:
+        """Approve (the person may sign in) or refuse (the account is deleted) and tell the person by email. The link
+        works once; returns the account, or None for an unknown or used link."""
+        user = await self.approval_request(token)
+        if user is None:
+            return None
+        if approve:
+            user = await self.store.update_user(user.model_copy(update={"approval_hash": None,
+                                                                        "updated_at": self._now()}))
+            subject, body = "Your HMAP account is approved", (
+                f"Hi {user.name},\n\nThe team lead approved your account. Sign in here:\n\n{self.public_url}/login\n")
+        else:
+            await self.store.delete_user(user.user_id)
+            subject, body = "Your HMAP account request", (
+                f"Hi {user.name},\n\nThe team lead did not approve your HMAP account request.\n")
+        try:
+            await self.mailer.send(user.email, subject, body)
+        except Exception as exc:
+            log.error("approval result email failed", error=type(exc).__name__)
+        return user
 
     async def login(self, *, email: str, password: str, client: str,
                     user_agent: str = "") -> tuple[SessionInfo, str]:
@@ -111,6 +164,9 @@ class AccountService:
         ok = verify_password(password, user.password_hash if user else DUMMY_HASH)
         if user is None or not ok:
             raise AccountError("Email or password is incorrect.", status=401)
+        if user.pending:                                 # only after the password: says nothing to strangers
+            raise AccountError("Your account is waiting for the team lead's approval. You'll get an email when "
+                               "it's approved.", status=403)
         self.login_limiter.reset(f"email:{email}")
         if needs_rehash(user.password_hash):
             user = await self.store.update_user(user.model_copy(update={
@@ -137,7 +193,7 @@ class AccountService:
             await self.store.delete_session(h)
             return None
         user = await self.store.get_user(session.user_id)
-        if user is None:
+        if user is None or user.pending:
             await self.store.delete_session(h)
             return None
         if now - session.last_seen_at > timedelta(minutes=5):      # write at most every 5 minutes

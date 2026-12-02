@@ -241,7 +241,10 @@ export interface Me {
 
 /** `GET /pipeline/submission/{id}`: the files "Download submission" would put in the zip. */
 export interface Submission {
+  /** Files exist and the run has finished: the zip may be downloaded. */
   ready: boolean;
+  /** The project is still working: the zip is held back until the whole run has finished. */
+  working?: boolean;
   files: { path: string; bytes: number }[];
   /** A plan exists that "Read as document" / "Word (.docx)" can show. */
   plan: boolean;

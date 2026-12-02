@@ -8,6 +8,7 @@ from hmap.manager.records import ProjectRecord
 from hmap.services.accounts.pg import PostgresAccountStore
 from tests.services.accounts.test_account_store import (  # noqa: F401  (re-collected against the Postgres store)
     NOW,
+    test_pending_accounts_found_by_approval_hash_then_approved_or_deleted,
     test_reset_tokens_are_single_use_and_expire,
     test_sessions_touch_and_delete,
     test_users_unique_by_email,

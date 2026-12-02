@@ -5,9 +5,11 @@ traces, no hint whether an email exists (except on registration, which must say 
 limited).
 """
 
-from typing import Annotated, Any
+import html
+from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response, status
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from hmap.api.deps import CSRF_COOKIE, SESSION_COOKIE, CurrentSession, check_csrf, client_address, get_accounts
@@ -80,14 +82,64 @@ def _me(info: SessionInfo) -> dict[str, Any]:
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
 async def register(body: RegisterIn, request: Request, response: Response, accounts: AccountsDep) -> dict[str, Any]:
+    """201 + signed in; or 202 ``{"pending": true}`` when the account waits for the team lead (no session)."""
     try:
-        info, token = await accounts.register(name=body.name, email=body.email, password=body.password,
-                                              client=client_address(request),
-                                              user_agent=request.headers.get("user-agent", ""))
+        opened = await accounts.register(name=body.name, email=body.email, password=body.password,
+                                         client=client_address(request),
+                                         user_agent=request.headers.get("user-agent", ""))
     except AccountError as exc:
         raise _fail(exc) from None
+    if opened is None:
+        response.status_code = status.HTTP_202_ACCEPTED
+        return {"pending": True, "message": "Account created. The team lead has been asked to approve it; you'll "
+                                            "get an email when you can sign in."}
+    info, token = opened
     _set_cookies(request, response, token)
     return _me(info)
+
+
+# ------------------------------------------------------------------ sign-up approval (HMAP_SIGNUP_APPROVER)
+# The emailed link opens a page; only its buttons act (POST), so a mail scanner that opens links changes nothing.
+
+_PAGE_HEADERS = {"Cache-Control": "no-store", "Referrer-Policy": "no-referrer",
+                 "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'"}
+
+
+def _page(title: str, body: str, status_code: int = 200) -> HTMLResponse:
+    return HTMLResponse(
+        "<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' "
+        "content='width=device-width,initial-scale=1'><title>HMAP · " + html.escape(title) + "</title><style>"
+        "body{font:16px/1.5 system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem;color:#222}"
+        "button{font:inherit;padding:.6rem 1.2rem;border-radius:.4rem;border:1px solid #888;cursor:pointer;"
+        "margin-right:.5rem}.ok{background:#1f6f43;color:#fff;border-color:#1f6f43}</style></head><body><h1>"
+        + html.escape(title) + "</h1>" + body + "</body></html>", status_code=status_code, headers=_PAGE_HEADERS)
+
+
+_USED = "<p>This approval link is invalid or has already been used.</p>"
+
+
+@router.get("/approvals/{token}", response_class=HTMLResponse, include_in_schema=False)
+async def approval_page(token: str, accounts: AccountsDep) -> HTMLResponse:
+    user = await accounts.approval_request(token)
+    if user is None:
+        return _page("Link not valid", _USED, 404)
+    who = f"<strong>{html.escape(user.name)}</strong> &lt;{html.escape(user.email)}&gt;"
+    return _page("Approve this account?",
+                 f"<p>{who} asked for an HMAP account.</p><form method='post'>"
+                 "<button class='ok' name='decision' value='approve'>Approve</button>"
+                 "<button name='decision' value='reject'>Refuse</button></form>")
+
+
+@router.post("/approvals/{token}", response_class=HTMLResponse, include_in_schema=False)
+async def approval_decide(token: str, decision: Annotated[Literal["approve", "reject"], Form()],
+                          accounts: AccountsDep) -> HTMLResponse:
+    user = await accounts.decide_approval(token, approve=decision == "approve")
+    if user is None:
+        return _page("Link not valid", _USED, 404)
+    name = html.escape(user.name)
+    if decision == "approve":
+        return _page("Approved", f"<p>{name} can sign in now. They have been sent an email.</p>")
+    return _page("Refused", f"<p>{name}'s account request was refused and removed. They have been told by email.</p>")
 
 
 @router.post("/login")

@@ -38,7 +38,7 @@ import { formatBytes, formatDateTime, formatRelative } from "@/lib/format";
 import { ACTIVE_PROJECT_STATES, projectStateText, roleOf } from "@/lib/plain";
 import { usePreferences } from "@/lib/preferences";
 import { useUrlParam } from "@/lib/useUrlParam";
-import type { ArtifactItem, Project, Task } from "@/lib/types";
+import { TERMINAL_TASK_STATES, type ArtifactItem, type Project, type Task } from "@/lib/types";
 import { useApiQuery } from "@/lib/useApiQuery";
 import { useEventStream, useEventTrigger } from "@/lib/useEventStream";
 import { approvalsOfRun, currentRun, documentsSummary, runOf, stagesOf } from "@/lib/workflow";
@@ -577,6 +577,9 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
   const waiting = isLatest && p.state === "AWAITING_APPROVAL";
   const active = ACTIVE_PROJECT_STATES.has(p.state);
   const runApprovals = approvalsOfRun(p.approvals ?? [], p.runs ?? [], run);
+  // "Reviewing" with nothing left to run = the final reviewer escalated and waits for a person's decision
+  const awaitingDecision = isLatest && p.state === "REVIEWING" && runTasks.length > 0 &&
+    runTasks.every((t) => TERMINAL_TASK_STATES.has(t.state));
   const panels: TabItem[] = [
     {
       id: "activity",
@@ -659,7 +662,9 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
           <h1 className="text-xl font-semibold tracking-tight sm:text-[1.375rem]">{p.name}</h1>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
             <Status tone={st.tone} label={st.label} live={active && p.state !== "AWAITING_APPROVAL"} />
-            <span className="text-sm text-fg-2">{p.stopped_reason && p.state === "CANCELLED" ? `Stopped: ${p.stopped_reason}.` : st.explain}</span>
+            <span className="text-sm text-fg-2">
+              {p.stopped_reason && p.state === "CANCELLED" ? `Stopped: ${p.stopped_reason}.` : awaitingDecision ? "Waiting for your decision." : st.explain}
+            </span>
           </div>
           <p className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-2xs text-muted">
             <span>{p.auto_approve ? "Runs automatically (no review step)" : "Pauses for your review of each plan"}</span>
@@ -681,6 +686,11 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
               Download submission
             </a>
           )}
+          {!submission.data?.ready && submission.data?.working && submission.data.files.length > 0 && (
+            <Button variant="secondary" disabled title="Available once the project has finished">
+              Download submission
+            </Button>
+          )}
           {FINISHED.has(p.state) && (
             <Button variant={submission.data?.ready ? "secondary" : "primary"} onClick={() => setRunAgain(true)}>
               Run again
@@ -691,7 +701,27 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
       </header>
       <RunAgainDialog key={latest} project={p} open={runAgain} onClose={() => setRunAgain(false)} onStarted={reloadAll} />
 
-      {p.auto_approve && active && (
+      {awaitingDecision && (
+        <div role="status" className="mb-6 rounded-md border border-warning/40 bg-warning/10 p-4 text-sm">
+          <p className="font-medium text-fg">The final review needs your decision.</p>
+          <p className="mt-1 text-fg-2">
+            The reviewer found problems it could not fix on its own. Open the Review tab to see them, then accept the work (with notes) or
+            run the project again. The submission can be downloaded once the project is finished.
+          </p>
+          <Button
+            variant="primary"
+            className="mt-3"
+            onClick={() => {
+              setPanel("review");
+              document.getElementById("project-history")?.scrollIntoView({ behavior: "smooth" });
+            }}
+          >
+            Open the review
+          </Button>
+        </div>
+      )}
+
+      {p.auto_approve && active && !awaitingDecision && (
         <p className="mb-6 text-sm text-fg-2">
           <span className="font-medium text-fg">Automatic mode:</span> the requirements and plan are shown below and work continues without a
           review step. Press <span className="font-medium text-danger">Stop</span> at any time to halt everything.
@@ -722,7 +752,11 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
       )}
 
       <div className="mb-8">
-        <StageRail stages={stages} selectedTaskId={selected} onSelectTask={setSelected} />
+        {tasks.data === undefined && tasks.loading ? (
+          <LoadingState label="Loading progress…" />   // not "Not started": the steps arrive with the task list
+        ) : (
+          <StageRail stages={stages} selectedTaskId={selected} onSelectTask={setSelected} />
+        )}
       </div>
 
       {waiting && <ReviewPanel project={p} planTasks={planTasks} onDecided={reloadAll} />}
@@ -766,6 +800,8 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
           >
             {tasks.loading ? (
               <LoadingState />
+            ) : tasks.data === undefined && tasks.loading ? (
+              <LoadingState label="Loading the plan…" />
             ) : planTasks.length === 0 ? (
               <p className="text-sm text-muted">The plan appears here once it has been prepared.</p>
             ) : (
@@ -777,7 +813,7 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
               <Results projectId={projectId} items={artifacts.data ?? []} run={run} stubCapabilities={stubCapabilities} />
             )}
           </Section>
-          <section aria-label="Project history">
+          <section id="project-history" aria-label="Project history" className="scroll-mt-6">
             <Tabs tabs={panels} selected={panel} onSelect={setPanel} label="Project history" />
           </section>
         </div>

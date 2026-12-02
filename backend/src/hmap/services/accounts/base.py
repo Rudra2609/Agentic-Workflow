@@ -15,6 +15,13 @@ class User(BaseModel):
     password_hash: str = Field(repr=False)
     created_at: datetime
     updated_at: datetime
+    # sign-up approval (HMAP_SIGNUP_APPROVER): sha256 of the emailed approval token while the account waits for the
+    # team lead; None = approved (every account made without an approver)
+    approval_hash: str | None = Field(default=None, repr=False)
+
+    @property
+    def pending(self) -> bool:
+        return self.approval_hash is not None
 
     def public(self) -> dict[str, object]:
         """What the API may return about the signed-in user (never the hash)."""
@@ -50,6 +57,9 @@ class AccountStore(Protocol):
     async def get_user(self, user_id: str) -> User | None: ...
     async def get_user_by_email(self, email: str) -> User | None: ...
     async def update_user(self, user: User) -> User: ...
+    async def get_user_by_approval(self, approval_hash: str) -> User | None: ...
+    async def delete_user(self, user_id: str) -> None:
+        """Remove the account and its sessions (a refused sign-up)."""
 
     async def create_session(self, session: Session) -> None: ...
     async def get_session(self, session_hash: str) -> Session | None: ...

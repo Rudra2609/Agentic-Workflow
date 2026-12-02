@@ -6,6 +6,9 @@ process.env.NEXT_TELEMETRY_DISABLED ??= "1";
 
 /** The FastAPI backend, reached by this server (not the browser). Server-side only: never NEXT_PUBLIC_. */
 const API_ORIGIN = (process.env.HMAP_API_ORIGIN ?? "http://127.0.0.1:8000").replace(/\/+$/, "");
+/** Deployed: the one public host (e.g. hmap-group23.vercel.app). Other hosts serving this build (Vercel's per-deploy
+ * addresses) redirect to it, so everyone signs in once and the live feed's origin check passes. Unset: no redirect. */
+const CANONICAL_HOST = (process.env.HMAP_CANONICAL_HOST ?? "").trim().toLowerCase();
 
 const SECURITY_HEADERS = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -23,7 +26,12 @@ const nextConfig: NextConfig = {
   },
   // Old page addresses keep working.
   async redirects() {
+    const canonical = CANONICAL_HOST
+      ? [{ source: "/:path*", missing: [{ type: "host" as const, value: CANONICAL_HOST }],
+           destination: `https://${CANONICAL_HOST}/:path*`, permanent: false }]
+      : [];
     return [
+      ...canonical,
       { source: "/projects", destination: "/", permanent: false },
       { source: "/agents", destination: "/team", permanent: false },
       { source: "/events", destination: "/activity", permanent: false },

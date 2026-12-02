@@ -333,7 +333,8 @@ export function createApiClient(options: ApiClientOptions = {}) {
     // ---- accounts
     me: (signal?: AbortSignal) => request<Me>("/auth/me", { signal }),
     register: (name: string, email: string, password: string) =>
-      request<Me>("/auth/register", { method: "POST", json: { name, email, password } }),
+      // 202 {pending: true}: the account waits for the team lead's approval (HMAP_SIGNUP_APPROVER); no session yet
+      request<Me | { pending: true; message: string }>("/auth/register", { method: "POST", json: { name, email, password } }),
     login: (email: string, password: string) =>
       request<Me>("/auth/login", { method: "POST", json: { email, password } }),
     logout: () => request<void>("/auth/logout", { method: "POST" }),

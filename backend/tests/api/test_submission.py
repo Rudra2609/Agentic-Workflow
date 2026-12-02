@@ -57,7 +57,8 @@ def put(client: TestClient, pid: str, data: bytes, artifact_type: str, artifact_
 
 def test_submission_zip_holds_final_code_docs_and_checks(client: TestClient) -> None:
     pid = client.post("/api/projects", json={"name": "Lab 3: TCP chat"}).json()["project_id"]
-    assert client.get(f"/api/pipeline/submission/{pid}").json() == {"ready": False, "files": [], "plan": False}
+    assert client.get(f"/api/pipeline/submission/{pid}").json() == {"ready": False, "working": False, "files": [],
+                                                                       "plan": False}
     assert client.get(f"/api/pipeline/submission/{pid}/download").status_code == 404
 
     # two coding steps: the head's latest version is the whole project; an older version must not win
@@ -184,4 +185,18 @@ def test_unreadable_part_is_skipped_not_a_500(client: TestClient) -> None:
     put(client, pid, b"{not json", "test-report", "tr-T-2")
     listing = client.get(f"/api/pipeline/submission/{pid}")
     assert listing.status_code == 200 and [f["path"] for f in listing.json()["files"]] == ["docs/REPORT.md"]
+    assert client.get(f"/api/pipeline/submission/{pid}/download").status_code == 200
+
+
+def test_no_submission_download_while_the_project_is_still_working(client: TestClient) -> None:
+    """The zip waits for the whole run (2026-12-01): half-finished code must not be handed in."""
+    pid = client.post("/api/projects", json={"name": "busy", "goal": "Build a chat app"}).json()["project_id"]
+    put(client, pid, tar_of({"server.py": "print('half done')\n"}), "workspace-head", f"wsh-{pid}", "application/gzip")
+    busy = client.get(f"/api/pipeline/submission/{pid}").json()
+    assert busy["ready"] is False and busy["working"] is True and busy["files"]       # files exist, not offered yet
+    refused = client.get(f"/api/pipeline/submission/{pid}/download")
+    assert refused.status_code == 409 and "still working" in refused.json()["detail"]
+    assert client.post(f"/api/projects/{pid}/stop", json={}).status_code == 200     # the run ends (stopped)
+    done = client.get(f"/api/pipeline/submission/{pid}").json()
+    assert done["ready"] is True and done["working"] is False
     assert client.get(f"/api/pipeline/submission/{pid}/download").status_code == 200

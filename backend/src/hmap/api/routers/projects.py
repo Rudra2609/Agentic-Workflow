@@ -12,6 +12,7 @@ from urllib.parse import quote
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile, status
 from pydantic import BaseModel, Field
 
+from hmap.api import limits
 from hmap.api.deps import CurrentSession, get_manager
 from hmap.core import policy
 from hmap.core.contracts import ArtifactRef, DomainEvent, EventType, TaskGraph
@@ -139,6 +140,9 @@ async def _project_view(m: Manager, project_id: str) -> dict[str, Any]:
 @router.post("/projects", status_code=status.HTTP_201_CREATED)
 async def create_project(body: ProjectIn, info: CurrentSession, m: ManagerDep, request: Request) -> dict[str, Any]:
     goal = body.goal.strip() if body.goal else None
+    limits.require_cloud_ok(request.app.state.settings, body.cloud_ok)
+    await limits.admit(m, request.app.state.settings, info.user.user_id, new_project=True, starts_work=bool(goal),
+                       starts_run=bool(goal))
     refine = body.refine if body.refine is not None else bool(getattr(request.app.state.settings, "refine_default",
                                                                       False))
     pid = await m.create_project(body.name.strip(), auto_approve=body.auto_approve, owner_id=info.user.user_id,
@@ -190,8 +194,10 @@ async def get_project(project_id: str, info: CurrentSession, m: ManagerDep) -> d
 
 
 @router.patch("/projects/{project_id}")
-async def update_project(project_id: str, body: ProjectPatch, info: CurrentSession, m: ManagerDep) -> dict[str, Any]:
+async def update_project(project_id: str, body: ProjectPatch, info: CurrentSession, m: ManagerDep,
+                         request: Request) -> dict[str, Any]:
     await owned_project(project_id, info, m)
+    limits.require_cloud_ok(request.app.state.settings, body.cloud_ok)
     await m.update_project(project_id, name=body.name.strip() if body.name else None, archived=body.archived,
                            cloud_ok=body.cloud_ok, refine=body.refine)
     return await _project_view(m, project_id)
@@ -206,9 +212,11 @@ async def delete_project(project_id: str, info: CurrentSession, m: ManagerDep) -
 
 
 @router.post("/projects/{project_id}/runs", status_code=status.HTTP_201_CREATED)
-async def start_run(project_id: str, body: RunIn, info: CurrentSession, m: ManagerDep) -> dict[str, Any]:
+async def start_run(project_id: str, body: RunIn, info: CurrentSession, m: ManagerDep,
+                    request: Request) -> dict[str, Any]:
     """Run the project again with a (new) request; earlier runs stay in the history."""
     await owned_project(project_id, info, m)
+    await limits.admit(m, request.app.state.settings, info.user.user_id, project_id=project_id)
     try:
         await _start_text_run(m, project_id, body.goal.strip())
     except InvalidProjectState as exc:
@@ -244,7 +252,7 @@ def _media_type(upload: UploadFile, name: str) -> str | None:
 
 @router.post("/projects/{project_id}/documents", status_code=status.HTTP_201_CREATED)
 async def upload_document(
-    project_id: str, info: CurrentSession, m: ManagerDep,
+    project_id: str, info: CurrentSession, m: ManagerDep, request: Request,
     file: Annotated[UploadFile | None, File(description="one document: PDF, DOCX, text, Markdown or image")] = None,
     files: Annotated[list[UploadFile] | None, File(description=f"up to {MAX_DOCUMENTS} documents for one run")] = None,
     paths: Annotated[list[str] | None, Form(description="relative path of each of `files` in the same order, "
@@ -254,6 +262,7 @@ async def upload_document(
     extraction). Each document keeps its folder, so later steps can treat folders as parts of the work. Everything
     is checked before anything is stored: one unusable file rejects the whole upload and no run starts."""
     await owned_project(project_id, info, m)
+    await limits.admit(m, request.app.state.settings, info.user.user_id, project_id=project_id)
     if paths and len(paths) != len(files or []):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Send one path for each file.")
     named = [(file, file.filename or "document")] if file else []
@@ -332,9 +341,13 @@ async def stop_project(project_id: str, info: CurrentSession, m: ManagerDep,
 
 
 @router.post("/projects/{project_id}/approval")
-async def decide_approval(project_id: str, body: ApprovalIn, info: CurrentSession, m: ManagerDep) -> dict[str, Any]:
+async def decide_approval(project_id: str, body: ApprovalIn, info: CurrentSession, m: ManagerDep,
+                          request: Request) -> dict[str, Any]:
     """Human-in-the-loop gate: approve or reject the submitted plan."""
     await owned_project(project_id, info, m)
+    if body.approved:   # approving starts the work; rejecting never waits for room
+        await limits.admit(m, request.app.state.settings, info.user.user_id, project_id=project_id,
+                           starts_run=False)
     try:
         await m.approve(project_id, body.approved, body.comment, graph_version=body.graph_version)
     except InvalidProjectState as exc:
@@ -343,8 +356,10 @@ async def decide_approval(project_id: str, body: ApprovalIn, info: CurrentSessio
 
 
 @router.post("/projects/{project_id}/tasks", status_code=status.HTTP_201_CREATED)
-async def create_task(project_id: str, body: TaskIn, info: CurrentSession, m: ManagerDep) -> dict[str, Any]:
+async def create_task(project_id: str, body: TaskIn, info: CurrentSession, m: ManagerDep,
+                      request: Request) -> dict[str, Any]:
     await owned_project(project_id, info, m)
+    await limits.admit(m, request.app.state.settings, info.user.user_id, project_id=project_id, starts_run=False)
     try:
         task_id = await m.create_task(project_id, body.capability, body.objective,
                                       acceptance_criteria=body.acceptance_criteria, inputs=body.inputs,
