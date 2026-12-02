@@ -7,6 +7,7 @@ starting/stopping, which carry no project), and dead letters only of their own p
 
 import asyncio
 import contextlib
+import functools
 import time
 from typing import Annotated, Any
 
@@ -53,8 +54,17 @@ class ProjectAccess:
         return ok
 
 
-HEALTH_CACHE_S = 1.0
-_health_cache: dict[int, tuple[float, dict[str, int]]] = {}
+HEALTH_CACHE_S = 5.0            # issue #29: was 1 s, so the dashboard's polls kept asking the broker
+HEALTH_DEPTHS_TIMEOUT_S = 2.0   # a slow broker must not make the whole server look down
+_health_cache: dict[int, tuple[float, dict[str, int], bool]] = {}   # (when, depths, stale)
+_health_refresh: dict[int, asyncio.Future[dict[str, int]]] = {}
+
+
+def _keep_depths(key: int, done: asyncio.Future[dict[str, int]]) -> None:
+    """A finished refresh updates the cache, even when the caller that started it had already given up."""
+    if done.cancelled() or done.exception() is not None:
+        return
+    _health_cache[key] = (time.monotonic(), done.result(), False)
 
 
 @router.get("/health")
@@ -63,13 +73,28 @@ async def health(s: SystemDep) -> dict[str, Any]:
 
     Reading the depths asks the broker about every queue one after another (behind one lock), so the answer is
     reused for ``HEALTH_CACHE_S``: the load test (docs/testing/non-functional-testing.md) showed concurrent callers
-    otherwise queue up behind each other (p50 158 ms vs 3-4 ms for other endpoints at 20 users)."""
+    otherwise queue up behind each other (p50 158 ms vs 3-4 ms for other endpoints at 20 users). One refresh runs at
+    a time; a caller waits at most ``HEALTH_DEPTHS_TIMEOUT_S`` for it, and if the broker is slower or fails it gets
+    the last known depths (``queues_stale``) instead of an error, because the API itself is up (issue #29)."""
+    key = id(s.bus)
     now = time.monotonic()
-    cached = _health_cache.get(id(s.bus))
+    cached = _health_cache.get(key)
     if cached is None or now - cached[0] > HEALTH_CACHE_S:
-        cached = (now, await s.bus.queue_depths())
-        _health_cache[id(s.bus)] = cached
-    return {"status": "ok", "bus": type(s.bus).__name__, "queues": cached[1]}
+        refresh = _health_refresh.get(key)
+        if refresh is None or refresh.done():
+            refresh = asyncio.ensure_future(s.bus.queue_depths())
+            refresh.add_done_callback(functools.partial(_keep_depths, key))
+            _health_refresh[key] = refresh
+        try:
+            depths = await asyncio.wait_for(asyncio.shield(refresh), HEALTH_DEPTHS_TIMEOUT_S)
+            cached = (time.monotonic(), depths, False)
+        except Exception:   # timed out or the broker failed: keep answering with what we last knew
+            cached = (now, cached[1] if cached is not None else {}, True)
+        _health_cache[key] = cached
+    body: dict[str, Any] = {"status": "ok", "bus": type(s.bus).__name__, "queues": cached[1]}
+    if cached[2]:
+        body["queues_stale"] = True
+    return body
 
 
 @router.get("/agents")

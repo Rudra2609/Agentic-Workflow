@@ -99,6 +99,7 @@ class InMemoryRegistry:
         for agent_id, r in list(self._agents.items()):
             if r.state != AgentState.OFFLINE and r.lease_until <= now:
                 off = r.model_copy(update={"state": AgentState.OFFLINE, "available_slots": 0,
+                                           "current_execution_ids": [],   # issue #29, same as the Postgres store
                                            "state_version": r.state_version + 1})
                 self._agents[agent_id] = off
                 expired.append(off.model_copy(deep=True))

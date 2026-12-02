@@ -19,6 +19,7 @@ from tests.services.registry.test_registry import (  # noqa: F401  (re-collected
     hb,
     reg,
     test_deregister_removes,
+    test_expire_leases_clears_execution_ids,
     test_expire_leases_marks_offline,
     test_expire_leases_with_explicit_now,
     test_find_candidates_matching_and_ordering,

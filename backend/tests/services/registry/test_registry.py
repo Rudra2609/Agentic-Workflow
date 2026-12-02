@@ -83,6 +83,19 @@ async def test_expire_leases_marks_offline(registry: InMemoryRegistry, clock: Cl
     assert {r.agent_id for r in await registry.find_candidates("echo")} == {"a1", "a2"}
 
 
+async def test_expire_leases_clears_execution_ids(registry: InMemoryRegistry, clock: Clock) -> None:
+    """Issue #29: /api/agents showed OFFLINE workers still listing executions they no longer run."""
+    await registry.register(reg("a1", "echo"))
+    await registry.heartbeat(hb(clock, "a1", state=AgentState.BUSY, executions=("E-1", "E-2")))
+    clock.advance(35)
+    [expired] = await registry.expire_leases()
+    assert expired.state == AgentState.OFFLINE and expired.current_execution_ids == []
+    [listed] = await registry.list()
+    assert listed.current_execution_ids == []
+    rec = await registry.heartbeat(hb(clock, "a1", state=AgentState.BUSY, executions=("E-3",)))   # comes back
+    assert rec is not None and rec.current_execution_ids == ["E-3"]
+
+
 async def test_expire_leases_with_explicit_now(registry: InMemoryRegistry, clock: Clock) -> None:
     await registry.register(reg("a1", "echo"))
     assert await registry.expire_leases(clock.now + timedelta(seconds=29)) == []
