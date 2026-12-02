@@ -101,7 +101,10 @@ class PostgresRegistry:
     async def expire_leases(self, now: datetime | None = None) -> list[AgentRecord]:
         now = now or self._clock()
         rows = await self.db.fetch(
-            "UPDATE agents SET state = %s, available_slots = 0, state_version = state_version + 1"
+            # an offline agent runs nothing: clear its execution ids (issue #29); orphan recovery reads the
+            # executions themselves, and a returning agent's next heartbeat lists what it really runs
+            "UPDATE agents SET state = %s, available_slots = 0, current_execution_ids = '{}',"
+            " state_version = state_version + 1"
             f" WHERE state <> %s AND lease_until <= %s RETURNING {_COLUMNS}",
             (AgentState.OFFLINE.value, AgentState.OFFLINE.value, now))
         return sorted((_record(r) for r in rows), key=lambda r: r.agent_id)
