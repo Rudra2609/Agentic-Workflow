@@ -52,6 +52,7 @@ def _q(path: Path | str) -> str:
 def profile(workspace: Path) -> str:
     ws = Path(workspace).resolve()
     home = Path.home().resolve()
+    python_runtime = Path(sys.base_prefix).resolve()
     deny_read = sorted({str(REPO_ROOT.resolve()), str(home)})
     return "\n".join([
         "(version 1)",
@@ -61,7 +62,7 @@ def profile(workspace: Path) -> str:
         "(allow network-outbound (remote unix-socket))",
         # contents (and folder listings) only: the interpreter must still stat its own parent folders
         "(deny file-read-data " + " ".join(f"(subpath {_q(p)})" for p in deny_read) + ")",
-        f"(allow file-read-data (subpath {_q(CODING_VENV)}) (subpath {_q(ws)}))",
+        f"(allow file-read-data (subpath {_q(CODING_VENV)}) (subpath {_q(ws)}) (subpath {_q(python_runtime)}))",
         "(deny file-write*)",
         f'(allow file-write* (subpath {_q(ws)}) (literal "/dev/null") (literal "/dev/tty") (regex #"^/dev/fd/"))',
         "",
