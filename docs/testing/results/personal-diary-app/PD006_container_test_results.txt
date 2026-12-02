@@ -1,0 +1,32 @@
+test_normalise (tests.test_core.CoreTest.test_normalise) ... ok
+test_version (tests.test_core.CoreTest.test_version) ... ok
+test_create_and_read_entry (tests.test_diary_entry.DiaryEntryRegressionTests.test_create_and_read_entry) ... /tmp/hmap_pd_fixed/Personal_Diary_App/code/app/entry_service.py:87: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  now = datetime.utcnow()
+ok
+test_edit_and_delete (tests.test_diary_entry.DiaryEntryRegressionTests.test_edit_and_delete) ... /tmp/hmap_pd_fixed/Personal_Diary_App/code/app/entry_service.py:180: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  entry.updated_at = datetime.utcnow()
+ok
+test_empty_body_rejected (tests.test_diary_entry.DiaryEntryRegressionTests.test_empty_body_rejected) ... ok
+test_empty_title_rejected (tests.test_diary_entry.DiaryEntryRegressionTests.test_empty_title_rejected) ... ok
+test_overlong_title_rejected (tests.test_diary_entry.DiaryEntryRegressionTests.test_overlong_title_rejected) ... ok
+test_owner_isolation (tests.test_diary_entry.DiaryEntryRegressionTests.test_owner_isolation) ... ok
+test_database_connection_is_closed_after_context (tests.test_sqlite_auth.SQLiteAuthRegressionTests.test_database_connection_is_closed_after_context) ... ok
+test_duplicate_username_rejected_case_insensitively (tests.test_sqlite_auth.SQLiteAuthRegressionTests.test_duplicate_username_rejected_case_insensitively) ... ok
+test_empty_username_and_short_password_rejected (tests.test_sqlite_auth.SQLiteAuthRegressionTests.test_empty_username_and_short_password_rejected) ... ok
+test_new_instance_restores_identity_for_existing_entries (tests.test_sqlite_auth.SQLiteAuthRegressionTests.test_new_instance_restores_identity_for_existing_entries) ... ok
+test_password_is_salted_hashed_not_plaintext (tests.test_sqlite_auth.SQLiteAuthRegressionTests.test_password_is_salted_hashed_not_plaintext) ... ok
+test_second_user_cannot_access_first_user_entries_after_reopen (tests.test_sqlite_auth.SQLiteAuthRegressionTests.test_second_user_cannot_access_first_user_entries_after_reopen) ... ok
+test_signup_and_login_survive_service_restart (tests.test_sqlite_auth.SQLiteAuthRegressionTests.test_signup_and_login_survive_service_restart) ... ok
+test_sql_injection_like_username_is_treated_as_data (tests.test_sqlite_auth.SQLiteAuthRegressionTests.test_sql_injection_like_username_is_treated_as_data) ... ok
+test_wrong_password_and_unknown_user_are_rejected (tests.test_sqlite_auth.SQLiteAuthRegressionTests.test_wrong_password_and_unknown_user_are_rejected) ... ok
+test_attachment_bytes_survive_reopen (tests.test_sqlite_entry_service.SQLitePersistenceTests.test_attachment_bytes_survive_reopen) ... ok
+test_edit_and_delete_remain_durable (tests.test_sqlite_entry_service.SQLitePersistenceTests.test_edit_and_delete_remain_durable) ... ok
+test_entry_survives_new_service_instance (tests.test_sqlite_entry_service.SQLitePersistenceTests.test_entry_survives_new_service_instance) ... ok
+test_invalid_entry_does_not_write_to_database (tests.test_sqlite_entry_service.SQLitePersistenceTests.test_invalid_entry_does_not_write_to_database) ... ok
+test_search_remains_available_after_reopen (tests.test_sqlite_entry_service.SQLitePersistenceTests.test_search_remains_available_after_reopen) ... ok
+test_user_ownership_isolation_after_reopen (tests.test_sqlite_entry_service.SQLitePersistenceTests.test_user_ownership_isolation_after_reopen) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 1.400s
+
+OK
