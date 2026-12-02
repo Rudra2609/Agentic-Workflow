@@ -89,8 +89,20 @@ class DocIntelAgent(BaseAgent):
                                     cache=_ProjectCache(self.cache, ctx.project_id), progress=ctx.progress,
                                     check_cancelled=ctx.check_cancelled)
         rs, stats = result.requirement_set, result.stats
-        rs_ref = await ctx.put_json(rs, artifact_type="requirement-set")
-        dm_ref = await ctx.put_json(result.document_model, artifact_type="document-model")
+        rs_id = f"di-rs-{task.task_id}"
+        dm_id = f"di-dm-{task.task_id}"
+
+        rs_ref = await ctx.artifacts.latest(rs_id, project_id=ctx.project_id)
+        if rs_ref is None:
+            rs_ref = await ctx.put_json(
+                rs, artifact_type="requirement-set", artifact_id=rs_id
+            )
+
+        dm_ref = await ctx.artifacts.latest(dm_id, project_id=ctx.project_id)
+        if dm_ref is None:
+            dm_ref = await ctx.put_json(
+                result.document_model, artifact_type="document-model", artifact_id=dm_id
+            )
         await ctx.progress(100, "Requirements ready")
         summary = (f"{len(rs.requirements)} requirements, {len(rs.constraints)} constraints, "
                    f"{len(rs.deliverables)} deliverables, {len(rs.evaluation_criteria)} marking criteria"
