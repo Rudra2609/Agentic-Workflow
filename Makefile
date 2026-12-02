@@ -118,6 +118,18 @@ report: ## final-report skeleton from every member's research / design / eval do
 stop: ## stop everything `make demo` started
 	@scripts/stop.sh
 
+host: ## host the backend for the team: cloud keys only, Tailscale Funnel, keeps the Mac awake (settings: .env.host)
+	@scripts/host.sh start
+
+host-restart: ## load new code while hosting: restart the API + agents (the public address keeps working)
+	@scripts/host.sh restart
+
+host-stop: ## stop hosting (API, agents, Funnel, infra, keep-awake)
+	@scripts/host.sh stop
+
+awake: ## keep the Mac awake without hosting: make awake ON=1 / make awake ON=0
+	@scripts/host.sh awake $(if $(filter 0,$(ON)),off,on)
+
 security: ## security checks: secrets, leaks, dependency audit, security tests (scripts/security_check.sh)
 	@scripts/security_check.sh
 
