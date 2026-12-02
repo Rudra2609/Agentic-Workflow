@@ -107,18 +107,28 @@ def test_coding_steps_that_wrote_nothing() -> None:
     assert checks.run(constraint).verdict == "PASS"
 
 
-def test_static_example_and_analysis_phrasing_flagged_as_placeholder() -> None:
-    static_mod = '''def identify_issues():
-    """Static analysis identifying potential issues."""
-    # In a real scenario, inspect AST or run tests instead of this static example.
+def test_real_scenario_and_hardcoded_example_flagged_as_placeholder() -> None:
+    placeholder_mod = '''def identify_issues():
+    """Return sample findings."""
+    # In a real scenario, inspect AST or run tests instead of this hard-coded example.
+    # Fallback returns a hard-coded response until grading runs.
     return ["example issue"]
 '''
-    hits = placeholder_lines("app/requirements.py", static_mod)
+    hits = placeholder_lines("app/requirements.py", placeholder_mod)
     assert len(hits) == 2
-    assert any("Static analysis" in h for h in hits)
     assert any("In a real scenario" in h for h in hits)
+    assert any("hard-coded response" in h for h in hits)
     item = Item(id="R1", text="Implement quiz logic", evidence=Evidence(
         tests=[TestEv(name="tests: Test the work passed", status="passed", covers=["R1"])],
         placeholders=hits))
     c = checks.run(item)
     assert (c.verdict, c.category, c.module) == ("PARTIAL", "INCORRECT", "app/requirements.py")
+
+
+def test_ordinary_static_comments_are_not_flagged_as_placeholders() -> None:
+    normal_mod = '''# run static analysis with ruff before committing
+# static data served by the web app (images, CSS)
+# static list of quiz questions, loaded at start
+ASSETS_DIR = "static"
+'''
+    assert placeholder_lines("app/quiz.py", normal_mod) == []

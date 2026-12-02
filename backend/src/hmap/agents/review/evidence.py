@@ -79,8 +79,7 @@ FILE_NAME = re.compile(r"\b([\w-]+\.(?:py|md|txt|json|ya?ml|toml|sh|js|ts|java|c
 # review passed it on its trivial tests). Only comments / docstrings, only source files, never test files.
 PLACEHOLDER = re.compile(
     r"\b(?:stubs?|stubbed|placeholders?|skeleton|dummy (?:implementation|logic|data|value)|"
-    r"not (?:yet )?implemented|static (?:example|analysis|list|data|response|issues?)|"
-    r"in a real scenario|hard[- ]?coded (?:example|list|response|data))\b|"
+    r"not (?:yet )?implemented|in a real scenario|hard[- ]?coded (?:example|list|response|data))\b|"
     r"\b(?:TODO|FIXME)\b(?!-|\s*(?:lists?|apps?|items?)\b)",
     re.I,
 )
