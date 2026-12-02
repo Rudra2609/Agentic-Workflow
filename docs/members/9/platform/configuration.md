@@ -9,8 +9,14 @@ Generated from the code (`Settings.from_env` in `backend/src/hmap/core/config.py
 | `HMAP_ADMIN_EMAILS` | frozenset | frozenset() | accounts that may change platform-wide settings (the model registry); empty: every account on a laptop (localhost public URL), none when deployed |
 | `HMAP_ALLOW_REGISTRATION` | bool | True |  |
 | `HMAP_COOKIE_SECURE` | bool | False | Secure flag on cookies; true whenever served over HTTPS |
+| `HMAP_MAX_ACTIVE_PROJECTS` | int | 0 | projects working at the same time, server-wide |
+| `HMAP_MAX_ACTIVE_PROJECTS_PER_USER` | int | 0 | projects one account has working at once |
+| `HMAP_MAX_PROJECTS_PER_USER` | int | 0 | projects one account may keep (archived count) |
+| `HMAP_MAX_RUNS_PER_DAY` | int | 0 | runs (uploads or typed requests) one account may start in 24 hours |
 | `HMAP_PUBLIC_URL` | str | http://localhost:3000 | where users open the dashboard (reset links) |
 | `HMAP_SESSION_DAYS` | float | 14.0 |  |
+| `HMAP_SIGNUP_APPROVER` | str / None | (not set) | sign-up approval: each new account waits until this email approves it from a mailed link (needs working mail: HMAP_SMTP_*) |
+| `HMAP_SIGNUP_EMAILS` | frozenset | frozenset() | invite-only sign-up: only these emails (or '@domain' entries) may create an account; empty: anyone may (while HMAP_ALLOW_REGISTRATION is on) |
 | `HMAP_SMTP_FROM` | str | HMAP <no-reply@localhost> |  |
 | `HMAP_SMTP_HOST` | str / None | (not set) |  |
 | `HMAP_SMTP_PASSWORD` | str / None | (not set) |  |
@@ -136,6 +142,7 @@ Generated from the code (`Settings.from_env` in `backend/src/hmap/core/config.py
 | `HMAP_LLM_MAX_CONCURRENCY` | int | 1 |  |
 | `HMAP_LLM_MODE` | Literal | replay | live / record / replay / fake |
 | `HMAP_LLM_RECORD_MISSING` | frozenset | frozenset() |  |
+| `HMAP_LOCAL_MODELS` | bool | True | false: never use a local model (cloud keys only, e.g. a laptop hosting the team); busy cloud -> the step is retried |
 | `HMAP_OLLAMA_NUM_CTX` | int / None | 8192 | context window per local call (Ollama's own default, 4096, cuts long prompts) |
 | `HMAP_ROLE_MAP` | dict | {} |  |
 | `OLLAMA_BASE_URL` | str | http://127.0.0.1:11434 |  |

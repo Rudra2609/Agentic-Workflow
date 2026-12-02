@@ -161,6 +161,8 @@ class Settings(BaseModel):
     llm_cache_dir: Path = Field(default=Path("samples/llm_cache"), validate_default=True)
     role_map: dict[str, str] = Field(default_factory=dict)
     ollama_base_url: str = "http://127.0.0.1:11434"
+    local_models: bool = Field(default=True, description="false: never use a local model (cloud keys only, e.g. a "
+                                                         "laptop hosting the team); busy cloud -> the step is retried")
     # context window sent to Ollama (its server default is 4096: too small for a 3K-token prompt plus the answer)
     ollama_num_ctx: int | None = 8192
     llm_max_concurrency: int = 1
@@ -294,6 +296,18 @@ class Settings(BaseModel):
     admin_emails: frozenset[str] = Field(
         default=frozenset(), description="accounts that may change platform-wide settings (the model registry); "
                                          "empty: every account on a laptop (localhost public URL), none when deployed")
+    signup_emails: frozenset[str] = Field(
+        default=frozenset(), description="invite-only sign-up: only these emails (or '@domain' entries) may create an "
+                                         "account; empty: anyone may (while HMAP_ALLOW_REGISTRATION is on)")
+    signup_approver: str | None = Field(
+        default=None, description="sign-up approval: each new account waits until this email approves it from a "
+                                  "mailed link (needs working mail: HMAP_SMTP_*)")
+    # --- load limits (a laptop serving a team; 0 = no limit) ---
+    max_active_projects: int = Field(default=0, ge=0, description="projects working at the same time, server-wide")
+    max_active_projects_per_user: int = Field(default=0, ge=0, description="projects one account has working at once")
+    max_runs_per_day: int = Field(default=0, ge=0, description="runs (uploads or typed requests) one account may "
+                                                               "start in 24 hours")
+    max_projects_per_user: int = Field(default=0, ge=0, description="projects one account may keep (archived count)")
     smtp_host: str | None = None
     smtp_port: int = 587
     smtp_username: str | None = None
@@ -366,7 +380,10 @@ class Settings(BaseModel):
             "HMAP_DECIDER_STYLE": "decider_style",
             "HMAP_DECIDER_FINAL": "decider_final", "HMAP_DECIDER_URL": "decider_url",
             "HMAP_DECIDER_CONFIDENCE": "decider_confidence", "HMAP_DECIDER_SECOND_PART": "decider_second_part",
-            "HMAP_PUBLIC_URL": "public_url",
+            "HMAP_PUBLIC_URL": "public_url", "HMAP_SIGNUP_APPROVER": "signup_approver",
+            "HMAP_MAX_ACTIVE_PROJECTS": "max_active_projects",
+            "HMAP_MAX_ACTIVE_PROJECTS_PER_USER": "max_active_projects_per_user",
+            "HMAP_MAX_RUNS_PER_DAY": "max_runs_per_day", "HMAP_MAX_PROJECTS_PER_USER": "max_projects_per_user",
             "HMAP_SESSION_DAYS": "session_days", "HMAP_SMTP_HOST": "smtp_host", "HMAP_SMTP_PORT": "smtp_port",
             "HMAP_SMTP_USERNAME": "smtp_username", "HMAP_SMTP_PASSWORD": "smtp_password", "HMAP_SMTP_FROM": "smtp_from",
         }
@@ -392,7 +409,7 @@ class Settings(BaseModel):
                            ("HMAP_DOCGEN_AUTO_UPDATE", "docgen_auto_update"),
                            ("HMAP_REVIEW_AUTO_RECOVER", "review_auto_recover"),
                            ("HMAP_REVIEW_HOLD_ON_ESCALATE", "review_hold_on_escalate"),
-                           ("HMAP_WARMUP", "warmup"),
+                           ("HMAP_WARMUP", "warmup"), ("HMAP_LOCAL_MODELS", "local_models"),
                            ("HMAP_MODELS_ALLOW_PULL", "models_allow_pull")):
             if (value := get(key)) is not None:
                 data[field] = value.strip().lower() in ("1", "true", "yes", "on")
@@ -406,6 +423,8 @@ class Settings(BaseModel):
             data["research_providers"] = tuple(p.strip() for p in value.split(",") if p.strip())
         if (value := get("HMAP_ADMIN_EMAILS")) is not None:
             data["admin_emails"] = frozenset(e.strip().lower() for e in value.split(",") if e.strip())
+        if (value := get("HMAP_SIGNUP_EMAILS")) is not None:
+            data["signup_emails"] = frozenset(e.strip().lower() for e in value.split(",") if e.strip())
         if (value := get("HMAP_LLM_RECORD_MISSING")) is not None:
             data["llm_record_missing"] = frozenset(p.strip() for p in value.split(",") if p.strip())
         # HMAP_MODEL_ROLES (the Sprint 11 spec's name) is an alias; HMAP_ROLE_MAP wins when both are set
@@ -427,6 +446,14 @@ class Settings(BaseModel):
             return email.strip().lower() in self.admin_emails
         host = (urlsplit(self.public_url).hostname or "").lower()
         return host in ("localhost", "127.0.0.1", "::1")
+
+    def may_sign_up(self, email: str) -> bool:
+        """Invite-only sign-up: with a list, only a listed email (or one under a listed '@domain'); no list, anyone."""
+        if not self.signup_emails:
+            return True
+        email = email.strip().lower()
+        domain = email[email.rfind("@"):] if "@" in email else ""
+        return email in self.signup_emails or (bool(domain) and domain in self.signup_emails)
 
     def cloud_keys(self, provider: str) -> list[str]:
         """The raw keys for ``provider`` (``groq`` | ``gemini`` | ``openrouter`` | legacy ``cloud``). Never log the
