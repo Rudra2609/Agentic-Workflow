@@ -42,6 +42,7 @@ async def test_without_embeddings_the_index_falls_back_to_keywords() -> None:
     hits = await index.search("P1", "event loop coroutines sockets", k=2)
     assert index.keyword_only and index.embed_error == "RuntimeError"
     assert hits[0].chunk.url == ASYNCIO_URL and hits[0].dense_rank is None
+    assert hits[0].relevance == 1.0
 
 
 def test_authority_and_recency() -> None:
