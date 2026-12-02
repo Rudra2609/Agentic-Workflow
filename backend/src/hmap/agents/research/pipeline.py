@@ -95,7 +95,7 @@ async def run_research(brief: ResearchBrief, deps: ResearchDeps, *, previous: Re
     state = LoopState()
     exhausted: set[str] = set()
     pages: dict[str, Page] = {}
-    fetched_urls: set[str] = set()
+    attempted_urls: set[str] = set()
     used_vectors: dict[str, list[list[float]]] = {}
     used_text: dict[str, list[str]] = {}
     known = {(e.url, e.char_start) for e in evidence}
@@ -135,14 +135,14 @@ async def run_research(brief: ResearchBrief, deps: ResearchDeps, *, previous: Re
             pending: list[Hit] = []
             for hits in hits_for.values():
                 for h in sorted(hits, key=lambda h: h.rank):
-                    if h.url not in fetched_urls and all(h.url != x.url for x in pending):
+                    if h.url not in attempted_urls and all(h.url != x.url for x in pending):
                         pending.append(h)
             for h in pending:
-                if len(fetched_urls) >= brief.budget.max_sources:
+                if len(pages) >= brief.budget.max_sources:
                     rt.fetch_failures["source_budget"] = rt.fetch_failures.get("source_budget", 0) + 1
                     continue
                 deps.check_cancelled()
-                fetched_urls.add(h.url)
+                attempted_urls.add(h.url)
                 result = await deps.fetcher.fetch(h)
                 if result.page is None:
                     rt.fetch_failures[result.reason] = rt.fetch_failures.get(result.reason, 0) + 1
