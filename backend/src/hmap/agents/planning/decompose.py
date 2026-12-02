@@ -291,7 +291,7 @@ def ensure_part_coverage(plan: WorkingPlan, part: Part, new_ids: list[str], rs: 
     builds = [t for t in tasks if t.phase == "implement"]
     for r in missing:
         best = max(builds, key=lambda t: _overlap(r.text, t.title + " " + t.description), default=None)
-        if best is not None and _overlap(r.text, best.title + " " + best.description) >= 0.25:
+        if best is not None and len(best.acceptance_criteria) < 8 and _overlap(r.text, best.title + " " + best.description) >= 0.25:
             updated = best.model_copy(update={
                 "requirement_ids": [*best.requirement_ids, r.id],
                 "acceptance_criteria": [*best.acceptance_criteria, f"{r.id}: {r.text}"][:8]})
