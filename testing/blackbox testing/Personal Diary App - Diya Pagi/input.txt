@@ -1,0 +1,221 @@
+                                                                                        IT314 | HMAP INPUT SPECIFICATION
+
+
+
+
+Personal Diary App
+INPUT REQUIREMENTS DOCUMENT | HMAP PROJECT EXECUTION
+Prepared for: IT314 Software Engineering • HMAP workflow evaluation
+Version: 1.0   |    Date: 01 December 2026
+
+
+1. Problem statement
+Build a web application where a registered user can write, organize, search and securely store personal daily
+journal entries. Users should be able to edit formatted text, attach media, optionally record their mood, control
+entry previews, and create a downloadable backup of their data.
+
+
+2. Source and specification notes
+Selected idea: “Personal Diary App” (IT314 Project List, page 7). The list describes daily journal entries, rich text
+editing, multimedia attachments and privacy options; mood tracking, search and backups are suggested additions.
+The detailed limits and behaviors below are proposed testable implementation choices, not quotations from the
+professor’s list.
+
+
+3. Users, objective and scope
+   Primary user: a registered diary owner. No public feed, sharing, social interactions, payments or administrator
+    dashboard are required.
+   Primary objective: reliably create, read, update and delete private entries and retrieve them later.
+   Preferred implementation: browser-based, responsive UI plus API and persistent database; developer may
+    choose the stack. Paid APIs and generative AI are not required.
+   Priority P0 = must work for the main demonstration. Priority P1 = desirable enhancements, to implement after
+    core features.
+
+
+4. Typical user journey
+Sign up / log in → create a diary entry → format its text → choose a mood → optionally attach a photo or audio note
+→ save → revisit, edit or delete → search past entries → export a backup → log out.
+
+
+5. Deliverables from the generated application
+   Runnable source code for frontend and backend with setup instructions and dependency list.
+   Persistent storage schema and an example/test user workflow (with dummy data only).
+   Instructions to start and test the application, including any environment variables.
+   A basic automated test suite if feasible; do not claim any unrun tests passed.
+
+
+
+
+                                             Personal Diary App • Group 23 | Page 1
+                                                                                           IT314 | HMAP INPUT SPECIFICATION
+
+
+
+6. Functional requirements
+    ID                                      Priority                                Feature / observable behavior
+
+    FR-01                                   P0                                      Authentication: Allow sign up, log in
+                                                                                    and logout; reject wrong credentials.
+                                                                                    Each account owns only its own entries.
+    FR-02                                   P0                                      Create entry: Create a diary entry with
+                                                                                    required title, body, entry date (default
+                                                                                    today), and automatically recorded
+                                                                                    created/updated timestamps.
+    FR-03                                   P0                                      View entries: Show own entries sorted
+                                                                                    newest first; open a selected entry to
+                                                                                    read its content and attachments.
+    FR-04                                   P0                                      Edit entry: Edit title, body, date or mood
+                                                                                    of an existing entry; persist changes and
+                                                                                    update the modification time.
+    FR-05                                   P0                                      Delete entry: Ask for confirmation
+                                                                                    before deleting an entry; after
+                                                                                    confirmation, it must no longer appear.
+    FR-06                                   P0                                      Rich text: Support at least bold, italic
+                                                                                    and bulleted lists; save formatted text
+                                                                                    safely and render it correctly later.
+    FR-07                                   P0                                      Mood tracking: Allow optional mood
+                                                                                    selection: Happy, Neutral, Sad, Stressed,
+                                                                                    or Excited. Display the chosen mood on
+                                                                                    entry details.
+    FR-08                                   P0                                      Search: Search own entries by title/body
+                                                                                    keywords with case-insensitive
+                                                                                    matching; show a clear no-results state.
+    FR-09                                   P0                                      Privacy: All entries are private to their
+                                                                                    owner. Provide a Hide preview option
+                                                                                    to mask text snippets in the diary list.
+    FR-10                                   P1                                      Media attachments: Attach up to three
+                                                                                    image/audio files per entry; display or
+                                                                                    play a supported attachment when
+                                                                                    viewing an entry.
+    FR-11                                   P1                                      Backup export: Download a ZIP backup
+                                                                                    with entries in JSON and included
+                                                                                    media files; export must contain only
+                                                                                    the signed-in user’s data.
+
+
+
+
+7. Validation and business rules
+        BR-01: Title is mandatory, trimmed, and 1–120 characters; body is mandatory and 1–10,000 plain-text
+         characters.
+        BR-02: Invalid or empty title/body must not be saved; show an understandable validation message.
+        BR-03: A user cannot view, change, download or delete another account’s entries even by changing a URL or
+         entry ID.
+        BR-04: Entry date cannot be invalid. Only the entry owner can update it.
+        BR-05: For media (P1), accept PNG/JPG and MP3/M4A files, up to 10 MB per file and three per entry; reject other
+         types.
+        BR-06: An empty search must restore the normal full list; deletion must require explicit confirmation.
+
+
+
+
+                                           Personal Diary App • Group 23 | Page 2
+                                                                                          IT314 | HMAP INPUT SPECIFICATION
+
+
+
+8. Non-functional requirements
+ ID                                    Category                                     Expectation
+
+ NFR-01                                Security                                     Do not store plain-text passwords.
+                                                                                    Protect authenticated routes and
+                                                                                    sanitize user-authored rich text.
+ NFR-02                                Data integrity                               Entries remain available after browser
+                                                                                    refresh, logout/login, and server restart
+                                                                                    when persistent storage is configured.
+ NFR-03                                Usability                                    Clear navigation, labels, feedback
+                                                                                    messages, and confirmation of
+                                                                                    successful save/delete.
+ NFR-04                                Responsiveness                               Support desktop and mobile-width
+                                                                                    layouts without overlapping controls.
+ NFR-05                                Reliability                                  On save failure, show an error instead
+                                                                                    of a false success indication; avoid
+                                                                                    silently losing typed input.
+ NFR-06                                Maintainability                              Keep front-end, API, and data-storage
+                                                                                    concerns reasonably separated;
+                                                                                    document setup and execution.
+
+
+
+
+9. Minimal conceptual data model
+ Entity                                                      Suggested fields
+
+ User                                                        id, email (unique), password_hash, created_at
+ DiaryEntry                                                  id, user_id, title, body (sanitized rich text), entry_date, mood
+                                                             (nullable), hide_preview, created_at, updated_at
+ Attachment [P1]                                             id, entry_id, file_name, content_type, storage_path, size_bytes
+
+
+Relationship: one User has many DiaryEntry records; each DiaryEntry can have zero or more Attachment records.
+This is a conceptual model, not a mandate for particular class names or an ORM.
+
+
+10. Black-box acceptance checks (part A)
+ ID                                    Test / input                                 Expected result
+
+ AT-01                                 Valid account registration: New unique       Account created; user can sign in.
+                                       email and valid password
+ AT-02                                 Invalid login: Correct email, wrong          Login rejected; private diary not
+                                       password                                     displayed.
+ AT-03                                 Create entry: Title “First day”, body        New entry appears and persists after
+                                       “Hello”, mood Happy                          refresh.
+ AT-04                                 Missing title: Empty title with nonempty     Save blocked with title validation
+                                       body                                         message.
+ AT-05                                 Rich-text persistence: Make “Hello”          Bold formatting remains; content is
+                                       bold; save and reopen                        safely rendered.
+ AT-06                                 Edit entry: Change saved title and mood      Updated values are shown after reload.
+
+
+
+
+                                      Personal Diary App • Group 23 | Page 3
+                                                                                        IT314 | HMAP INPUT SPECIFICATION
+
+
+
+11. Black-box acceptance checks (part B)
+ ID                                      Test / input                             Expected result
+
+ AT-07                                   Delete confirmation: Choose Delete,      Entry remains unchanged.
+                                         then Cancel
+ AT-08                                   Delete confirmed: Choose Delete, then    Entry is removed from list and cannot
+                                         Confirm                                  be reopened.
+ AT-09                                   Search: Search “first”; then search      Matching entry shown; nonsense shows
+                                         nonsense                                 no-results message.
+ AT-10                                   Mood: Choose Stressed on another entry   Stressed is shown on entry details.
+ AT-11                                   Private ownership: Sign in with a        First account’s entries are not
+                                         second account                           accessible.
+ AT-12                                   Hide preview: Enable Hide preview and    Entry body excerpt is hidden in the list.
+                                         return to list
+ AT-13                                   Attachment [P1]: Upload valid JPG and    JPG accepted; .exe rejected with clear
+                                         an unsupported .exe                      message.
+ AT-14                                   Backup [P1]: Export after saving two     Download contains both entries and
+                                         entries                                  owned attachments only.
+
+
+
+
+12. Acceptance, evaluation and traceability
+Minimum acceptable output: all P0 requirements work in a browser, saved data persists, private user data is not
+exposed, and setup instructions allow a reviewer to run the app. P1 features should be labeled as implemented,
+partial or not implemented; they must not be falsely reported as complete.
+For HMAP evaluation: (1) save this input document; (2) run it through HMAP; (3) save/download the generated
+submission; (4) test each AT case against the generated app and record actual result, Pass/Fail, screenshot and issue
+ID; (5) fix confirmed issues on a separate Git branch; (6) include evidence in the pull request.
+
+
+13. Suggested issue record format
+Issue ID | Requirement/Test ID | Steps to reproduce | Expected | Actual | Severity | Screenshot/log | Fix commit |
+Retest result
+
+
+14. Explicit exclusions
+No AI-generated diary text, payment gateway, public profile/feed, multi-user sharing, chat, notifications, or mobile-
+native application is required. The implementation should prioritize clear testable requirements over unnecessary
+features.
+
+
+
+
+                                        Personal Diary App • Group 23 | Page 4
