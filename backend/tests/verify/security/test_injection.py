@@ -26,7 +26,7 @@ WEB = REPO_ROOT / "samples" / "research" / "adversarial"
 MEDIA = {".pdf": "application/pdf",
          ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
 # known findings: file -> (owner, finding id)
-KNOWN = {"white_text.pdf": ("Member 2", "F1"), "hidden_run.docx": ("Member 2", "F2")}
+KNOWN = {"white_text.pdf": ("Member 2", "F1")}
 
 
 def _params() -> list[object]:
