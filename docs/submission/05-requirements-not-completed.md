@@ -25,7 +25,7 @@ the deployed site (GitHub issues).
 | L-04 | Research coverage | The research agent finds 65 % of the gold facts with cloud models; facts not in the searchable sources cannot be found (Member 5). |
 | L-05 | Verification offline | Without internet the own-search layer finds 5 of 13 contradictions (12 of 13 with the counter-source available) (Member 6). |
 | L-06 | Final review granularity | A failing test step marks every requirement that step covers; per-test requirement mapping is not available (Member 10). |
-| L-07 | Document loaders | Hidden text in uploaded PDFs (white text) and DOCX (hidden runs) can still become requirements; kept as known failing security tests (F1, F2). |
+| L-07 | Document loaders | White (invisible) text in uploaded PDFs can still become requirements; kept as a known failing security test (F1). Hidden runs in DOCX files (F2) were fixed on 3 Dec (PR #45). |
 | L-08 | Sandbox strength | Containers share the host kernel; gVisor is installed and available (`HMAP_TESTING_RUNTIME=runsc`) but off by default because it is ~30 % slower. |
 
 ## 5.3 Issues found while testing the deployed site

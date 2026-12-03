@@ -9,7 +9,7 @@ This folder is the testing evidence for the submission. The first full run was o
 | **Unit testing (white box)** | PyTest, Vitest | 1,754 backend (+ 4 full-stack) + 224 frontend tests pass | [unit-testing.md](unit-testing.md) |
 | **Code coverage** | pytest-cov, @vitest/coverage-v8 | Backend **91.1 %** statements / **82.6 %** branches; 13 core modules (and 92 files in all) at **100 %** | [unit-testing.md §4](unit-testing.md), [results/coverage-backend.md](results/coverage-backend.md) |
 | **Mutation testing** | mutmut | 470 mutants, score **82.3 % → 94.5 %** after the added tests; re-run 30 Nov: 471 mutants, **94.5 %** | [mutation-testing.md](mutation-testing.md) |
-| **System testing (black box)** | PyTest over HTTP | 31 / 31 API cases (equivalence partitioning + boundary values) and 24 end-to-end scenarios pass | [system-testing.md](system-testing.md) |
+| **System testing (black box)** | PyTest over HTTP | 35 / 35 API cases (equivalence partitioning + boundary values) and 24 end-to-end scenarios pass | [system-testing.md](system-testing.md) |
 | **Attack testing (security)** | PyTest over HTTP + white box | All 95 API routes attacked by a stranger and by a visitor; jail, zip, injection filter and HTML attacked directly: **4 holes found and fixed**, 117 / 117 pass | [system-testing.md §5](system-testing.md) |
 | **Acceptance testing** | GUI + E2E | 9 user stories, 31 / 31 acceptance criteria met | [acceptance-testing.md](acceptance-testing.md) |
 | **GUI testing** | Chrome (manual) + Playwright (automated) | 13 / 13 manual cases with screenshots; 10 / 10 automated tests on desktop and phone (re-run 30 Nov: 10 / 10) | [gui-testing.md](gui-testing.md) |
@@ -36,7 +36,7 @@ docs/testing/
 ├── README.md                     this page
 ├── unit-testing.md               white-box unit tests and coverage
 ├── mutation-testing.md           mutmut results, before/after, surviving mutants
-├── system-testing.md             black-box test cases (ST-01…31), end-to-end scenarios, defects, attack tests
+├── system-testing.md             black-box test cases (ST-01…35), end-to-end scenarios, defects, attack tests
 ├── acceptance-testing.md         user stories with acceptance criteria and results
 ├── gui-testing.md                manual + automated GUI test cases
 ├── non-functional-testing.md     load, speed, memory, reliability, security, usability

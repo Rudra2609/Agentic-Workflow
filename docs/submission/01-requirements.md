@@ -25,7 +25,7 @@ specifications (`docs/sprints/`) and the acceptance tests (`docs/testing/accepta
 | ID | Requirement | Sprint / owner |
 |---|---|---|
 | **Accounts** | | |
-| FR-01 | A user can sign up with name, email and a password of at least 10 characters; weak passwords are refused with a reason. | 1 |
+| FR-01 | A user can sign up with name, email and a password of at least 10 characters with a number, an uppercase letter, a lowercase letter and a special character; a live checklist shows the rules while typing, and weak passwords are refused with a reason. | 1 |
 | FR-02 | A user can sign in, sign out and reset a forgotten password. | 1 |
 | FR-03 | A user sees and opens only their own projects. | 1 |
 | FR-04 | On the deployed version, sign-up is limited to allowed email domains (`@dau.ac.in`); model settings are admin-only. | 1 |
@@ -62,6 +62,7 @@ specifications (`docs/sprints/`) and the acceptance tests (`docs/testing/accepta
 | FR-27 | The dashboard shows each step's state in plain language, a live activity feed, and the test, research and review results. | 1, all |
 | FR-28 | The system routes each model call by role (reasoner, coder, judge, fast, embed) to a cloud or local model, with fallback. | 1, 11 |
 | FR-29 | An administrator can view the model registry, routing decisions and benchmark results, and enable or disable models. | 11 |
+| FR-30 | A public Help page explains getting started, account and password rules, common problems, and what each project and step state means. | 1 |
 
 ## 1.3 Non-functional requirements
 
@@ -72,7 +73,7 @@ specifications (`docs/sprints/`) and the acceptance tests (`docs/testing/accepta
 | NFR-03 | Reliability | No task is lost if an agent crashes, a message is duplicated, or the Manager/API restarts. | Chaos and restart tests (E2E-06…12) |
 | NFR-04 | Reliability | The platform keeps working with no cloud keys at all (local model fallback). | `tests/core/llm/test_key_pool.py` |
 | NFR-05 | Security | Users cannot read or change other users' projects, tasks or files through any API route. | 117 attack tests, `docs/testing/system-testing.md` §5 |
-| NFR-06 | Security | Passwords hashed; sessions with CSRF protection; login attempts rate-limited (10 per 5 minutes). | ST-12…17 |
+| NFR-06 | Security | Passwords hashed (scrypt) and must meet length and character rules; sessions with CSRF protection; login attempts rate-limited (10 per 5 minutes). | ST-01…06, ST-12…17, ST-32…35 |
 | NFR-07 | Security | Generated code runs without network access, as a non-root user, with memory, CPU and process limits. | Sandbox tests, `docs/members/8/threat-model.md` |
 | NFR-08 | Security | API keys never appear in logs, traces, artifacts, responses or the repository (only fingerprints). | Secret-leak tests, `make security` |
 | NFR-09 | Usability | A non-programmer can do everything through the dashboard; states and events are shown in plain sentences. | GUI tests GUI-01…13 |
