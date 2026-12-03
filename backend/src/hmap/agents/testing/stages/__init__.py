@@ -28,6 +28,7 @@ class View:
     backend: str = "local"
     stage_timeout: float = 60.0
     entrypoint: list[str] = field(default_factory=list)     # ["main.py", "--flag"] (plan D5 execution)
+    app_smoke: str | None = None                             # "app:create_app()" or "app.main:app" auto-detected
     sample_input: str | None = None
     long_running: bool = False                               # execution: still running at the limit = fine
     deselect: list[str] = field(default_factory=list)         # generated tests dropped by the sanity gate

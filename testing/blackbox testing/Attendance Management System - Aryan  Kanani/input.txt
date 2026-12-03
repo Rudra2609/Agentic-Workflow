@@ -1,0 +1,28 @@
+# Attendance Management System
+
+Project input requirements
+
+## 1. Objective
+
+Develop a simple browser-based application that allows a teacher to manage daily student attendance for a single class.
+
+## 2. Functional requirements
+
+- **FR-01:** Add a student with a non-empty name and a unique roll number. Reject duplicate roll numbers and missing fields.
+- **FR-02:** Display all registered students with their names and roll numbers.
+- **FR-03:** Select a date and mark a registered student as Present or Absent. Reject invalid dates and statuses.
+- **FR-04:** View attendance records by date and by student.
+- **FR-05:** Edit an existing attendance record. Maintain only one record per student per date.
+- **FR-06:** Display each student's total recorded days, present days, absent days and attendance percentage. Calculate percentage as present days divided by recorded days multiplied by 100. Show N/A if no attendance is recorded.
+- **FR-07:** Save students and attendance records so they remain available after the application restarts.
+
+## 3. Technical constraints
+
+Use Python 3, Flask, SQLite and basic HTML/CSS. Run locally with a simple browser interface. No login, multiple classes, facial recognition, QR codes, external APIs or cloud deployment are required. Use fictional student data only.
+
+## 4. Expected deliverables
+
+- **D-01:** Complete runnable source code and database initialization.
+- **D-02:** README with installation, startup and usage instructions.
+- **D-03:** Automated tests for student registration, duplicate prevention, attendance marking and editing, percentage calculation and data persistence.
+- **D-04:** Brief project report describing the implementation and actual test results.
