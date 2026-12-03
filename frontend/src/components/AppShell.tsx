@@ -80,6 +80,7 @@ function useNav(): { workspace: NavItem[]; tools: NavItem[] } {
       { href: "/team", label: "AI team" },
       { href: "/activity", label: "Activity" },
       { href: "/issues", label: "Issues", count: openIssues, countLabel: `${openIssues} open issues` },
+      { href: "/help", label: "Help" },
     ],
     tools: FEATURE_PAGES.map((f) => ({ href: `/features/${f.route}`, label: f.title })),
   };

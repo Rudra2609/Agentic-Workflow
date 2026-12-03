@@ -45,7 +45,7 @@ def test_register_signs_in_with_secure_cookie_flags(client: TestClient) -> None:
     ({"name": "A", "email": "not-an-email", "password": PASSWORD}, "email", 400),
     ({"name": "A", "email": "a@example.test", "password": "short"}, "password", 400),
     ({"name": "A", "email": "a@example.test", "password": "aaaaaaaaaaaa"}, "password", 400),
-    ({"name": "Alexandra", "email": "a@example.test", "password": "alexandra-2026"}, "password", 400),
+    ({"name": "Alexandra", "email": "a@example.test", "password": "Alexandra-2026!"}, "password", 400),
 ])
 def test_registration_validation(client: TestClient, body, field, status) -> None:
     r = client.post("/api/auth/register", json=body)
@@ -108,15 +108,15 @@ def test_profile_update_and_password_change_end_other_sessions(app_parts) -> Non
     other = second_client(client)
     assert other.post("/api/auth/login", json={"email": "ada@example.test", "password": PASSWORD}).status_code == 200
     assert client.patch("/api/auth/me", json={"name": "Ada L."}).json()["user"]["name"] == "Ada L."
-    bad = client.post("/api/auth/password", json={"current_password": "nope", "new_password": "new password 2026"})
+    bad = client.post("/api/auth/password", json={"current_password": "nope", "new_password": "New password 2026!"})
     assert bad.status_code == 400 and bad.json()["detail"]["field"] == "current_password"
-    r = client.post("/api/auth/password", json={"current_password": PASSWORD, "new_password": "new password 2026"})
+    r = client.post("/api/auth/password", json={"current_password": PASSWORD, "new_password": "New password 2026!"})
     assert r.json() == {"other_sessions_ended": 1}
     assert client.get("/api/auth/me").status_code == 200                     # this session stays
     assert other.get("/api/auth/me").status_code == 401                      # the other one ended
     client.cookies.clear()
     assert client.post("/api/auth/login", json={"email": "ada@example.test",
-                                                "password": "new password 2026"}).status_code == 200
+                                                "password": "New password 2026!"}).status_code == 200
 
 
 def test_logout_everywhere(client: TestClient) -> None:
@@ -139,12 +139,12 @@ def test_password_reset_flow_is_single_use_and_does_not_enumerate(app_parts) -> 
 
     weak = client.post("/api/auth/reset", json={"token": token, "password": "short"})
     assert weak.status_code == 400                                           # rejected before the token is spent
-    assert client.post("/api/auth/reset", json={"token": token, "password": "brand new secret 1"}).status_code == 204
-    assert client.post("/api/auth/reset", json={"token": token, "password": "another secret 22"}).status_code == 400
+    assert client.post("/api/auth/reset", json={"token": token, "password": "Brand new secret 1!"}).status_code == 204
+    assert client.post("/api/auth/reset", json={"token": token, "password": "Another secret 22!"}).status_code == 400
     assert client.get("/api/auth/me").status_code == 401                     # every session ended
     assert client.post("/api/auth/login", json={"email": "ada@example.test",
-                                                "password": "brand new secret 1"}).status_code == 200
-    assert client.post("/api/auth/reset", json={"token": "made-up", "password": "brand new secret 1"}).status_code \
+                                                "password": "Brand new secret 1!"}).status_code == 200
+    assert client.post("/api/auth/reset", json={"token": "made-up", "password": "Brand new secret 1!"}).status_code \
         == 400
 
 
@@ -156,7 +156,7 @@ def test_expired_reset_token_is_refused(app_parts) -> None:
     h = token_hash(token)
     r = system.accounts._resets[h]
     system.accounts._resets[h] = r.model_copy(update={"expires_at": datetime.now(UTC) - timedelta(seconds=1)})
-    assert client.post("/api/auth/reset", json={"token": token, "password": "brand new secret 1"}).status_code == 400
+    assert client.post("/api/auth/reset", json={"token": token, "password": "Brand new secret 1!"}).status_code == 400
 
 
 def test_login_is_rate_limited(client: TestClient) -> None:

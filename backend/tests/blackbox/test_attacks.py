@@ -107,9 +107,14 @@ def test_at01_every_route_refuses_a_visitor_who_is_not_signed_in(world: dict[str
     assert open_routes == []
 
 
+def _edited(cookie: str) -> str:
+    """The real cookie with its last two characters changed (never equal to the original, even if it ends in AA)."""
+    return cookie[:-2] + ("BB" if cookie.endswith("AA") else "AA")
+
+
 def test_at02_a_forged_or_edited_session_cookie_is_refused(world: dict[str, Any]) -> None:
     c = browser(world["a"])
-    for value in ("x" * 43, world["a"].cookies.get("hmap_session", "")[:-2] + "AA", "' OR '1'='1", "../../etc/passwd"):
+    for value in ("x" * 43, _edited(world["a"].cookies.get("hmap_session", "")), "' OR '1'='1", "../../etc/passwd"):
         c.cookies.set("hmap_session", value)
         assert c.get("/api/projects").status_code == 401, value
 

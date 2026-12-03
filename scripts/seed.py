@@ -6,7 +6,7 @@ dashboard and the audience watches the tasks run.
 Usage: scripts/seed.sh [API base URL, default http://127.0.0.1:8000] [document, default samples/demo/...] [--if-empty]
 ``--if-empty`` (used by ``make demo``, Sprint 9 item 9.17): do nothing when the account already has a project, so
 every start after ``make reset-demo`` gets the same demo state and later starts keep what the presenter did.
-Account: HMAP_SEED_EMAIL / HMAP_SEED_PASSWORD (default demo@example.test / "hmap local walkthrough"; local demo only —
+Account: HMAP_SEED_EMAIL / HMAP_SEED_PASSWORD (default demo@example.test / "Hmap local walkthrough 2026!"; local demo only —
 sign in to the dashboard with the same account to see the project).
 """
 
@@ -30,7 +30,7 @@ def main() -> None:
     except OSError:
         raise SystemExit(f"FAIL: API not reachable at {demo.API} (start it with `make api`)") from None
     email = os.environ.get("HMAP_SEED_EMAIL", "demo@example.test")
-    password = os.environ.get("HMAP_SEED_PASSWORD", "hmap local walkthrough")
+    password = os.environ.get("HMAP_SEED_PASSWORD", "Hmap local walkthrough 2026!")
     try:
         demo.call("POST", "/auth/login", {"email": email, "password": password})
     except urllib.error.HTTPError:

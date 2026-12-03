@@ -17,7 +17,7 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 MODE="${DEMO_MODE:-live}"
 state="$root/data/demo"; logs="$root/logs/demo"; mkdir -p "$state" "$logs"
 EMAIL="${HMAP_DEMO_EMAIL:-mid-eval@example.test}"       # local test account (samples/demo/README.md)
-PASSWORD="${HMAP_DEMO_PASSWORD:-hmap-demo-2026}"
+PASSWORD="${HMAP_DEMO_PASSWORD:-Hmap-demo-2026}"
 API=http://127.0.0.1:8000; WEB=http://127.0.0.1:3000
 if docker compose version >/dev/null 2>&1; then COMPOSE="docker compose"; else COMPOSE=docker-compose; fi
 

@@ -8,11 +8,13 @@ import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 
 import { DeveloperSwitch, ThemeChoice } from "@/components/AppShell";
+import { PasswordChecklist } from "@/components/PasswordChecklist";
 import { useToast } from "@/components/Toast";
 import { Button, Field, InlineError, PageHeader, inputClass } from "@/components/ui";
 import { api, isApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
+import { firstPasswordProblem } from "@/lib/password";
 
 function Sheet({
   title,
@@ -108,11 +110,12 @@ function Password() {
   const [next, setNext] = useState("");
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<{ current?: string; next?: string; form?: string }>({});
-  const ids = { current: useId(), next: useId() };
+  const ids = { current: useId(), next: useId(), rules: useId() };
   async function save(e: FormEvent) {
     e.preventDefault();
-    if (next.length < 10) {
-      setErrors({ next: "Use at least 10 characters." });
+    const weak = firstPasswordProblem(next);
+    if (weak) {
+      setErrors({ next: weak });
       return;
     }
     setBusy(true);
@@ -147,11 +150,12 @@ function Password() {
           <input id={ids.current} type="password" className={inputClass} value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" aria-describedby={describedBy} aria-invalid={invalid} maxLength={256} />
         )}
       </Field>
-      <Field label="New password" htmlFor={ids.next} error={errors.next} hint="At least 10 characters. Other sessions are signed out.">
+      <Field label="New password" htmlFor={ids.next} error={errors.next} hint="Other sessions are signed out.">
         {({ describedBy, invalid }) => (
-          <input id={ids.next} type="password" className={inputClass} value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" aria-describedby={describedBy} aria-invalid={invalid} maxLength={256} />
+          <input id={ids.next} type="password" className={inputClass} value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" aria-describedby={[describedBy, ids.rules].filter(Boolean).join(" ")} aria-invalid={invalid} maxLength={256} />
         )}
       </Field>
+      {next && <PasswordChecklist password={next} id={ids.rules} />}
       <InlineError error={errors.form} />
     </Sheet>
   );

@@ -28,15 +28,16 @@ test.describe("accounts", () => {
     await page.getByLabel("Confirm password").fill("different");
     await page.getByRole("button", { name: "Create account" }).click();
     await expect(page.getByText("Use at least 10 characters.")).toBeVisible();
+    await expect(page.getByText("Password requirements")).toBeVisible();   // live checklist under the field
     await expect(page.getByText("The passwords don't match.")).toBeVisible();
 
-    await page.getByLabel("Password", { exact: true }).fill(`pw-${id}-lantern`);
-    await page.getByLabel("Confirm password").fill(`pw-${id}-lantern`);
+    await page.getByLabel("Password", { exact: true }).fill(`Pw-${id}-lantern-1`);
+    await page.getByLabel("Confirm password").fill(`Pw-${id}-lantern-1`);
     await page.getByRole("button", { name: "Create account" }).click();
     await expect(page.getByText("Don't include your name or email address in the password.")).toBeVisible();
 
-    await page.getByLabel("Password", { exact: true }).fill("quiet-harbor-lantern-58");
-    await page.getByLabel("Confirm password").fill("quiet-harbor-lantern-58");
+    await page.getByLabel("Password", { exact: true }).fill("Quiet-harbor-lantern-58");
+    await page.getByLabel("Confirm password").fill("Quiet-harbor-lantern-58");
     await page.getByRole("button", { name: "Create account" }).click();
     await expect(page.getByRole("heading", { name: /Good (morning|afternoon|evening), Playwright/ })).toBeVisible();
     await expect(page.getByText("Your workspace is ready.")).toBeVisible();   // another user's projects are not shown

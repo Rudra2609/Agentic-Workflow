@@ -2,7 +2,7 @@
 import { expect, type Page } from "@playwright/test";
 
 export const DEMO_EMAIL = process.env.HMAP_DEMO_EMAIL ?? "mid-eval@example.test";
-export const DEMO_PASSWORD = process.env.HMAP_DEMO_PASSWORD ?? "hmap-demo-2026";
+export const DEMO_PASSWORD = process.env.HMAP_DEMO_PASSWORD ?? "Hmap-demo-2026";
 
 export async function signIn(page: Page, email = DEMO_EMAIL, password = DEMO_PASSWORD): Promise<void> {
   await page.goto("/login");

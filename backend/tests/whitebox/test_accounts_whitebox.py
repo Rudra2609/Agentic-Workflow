@@ -35,13 +35,25 @@ def test_needs_rehash() -> None:
 def test_password_policy_every_branch() -> None:
     assert sec.password_problem("short") == "Use at least 10 characters."
     assert sec.password_problem("a" * 257 + "bcd") == "Use at most 256 characters."
-    assert sec.password_problem("abababababab") == "Use a less repetitive password."
-    assert "name or email" in sec.password_problem("tirth-was-here-1", email="tirth@example.test")
-    assert "name or email" in sec.password_problem("x-rudra-x-2026", name="Rudra")
-    assert sec.password_problem("password123") == "This password is too common."
-    assert sec.password_problem("blue-otter-lantern-4821", email="me@example.test", name="Sam") is None
+    assert sec.password_problem("Abcdefghij!") == "Include at least one number."
+    assert sec.password_problem("abcdefgh1!") == "Include at least one uppercase letter."
+    assert sec.password_problem("ABCDEFGH1!") == "Include at least one lowercase letter."
+    assert sec.password_problem("Abcdefgh12").startswith("Include at least one special character")
+    assert sec.password_problem("Aa1!Aa1!Aa1!") == "Use a less repetitive password."
+    assert "name or email" in sec.password_problem("Tirth-was-here-1", email="tirth@example.test")
+    assert "name or email" in sec.password_problem("X-rudra-x-2026", name="Rudra")
+    assert sec.password_problem("Password123!") == "This password is too common."
+    assert sec.password_problem("Blue-otter-lantern-4821", email="me@example.test", name="Sam") is None
     # short email local part / short name are not checked (len < 4)
-    assert sec.password_problem("abc-lantern-99", email="abc@example.test", name="abc") is None
+    assert sec.password_problem("Abc-lantern-99", email="abc@example.test", name="abc") is None
+
+
+def test_password_rules_list_matches_the_checks() -> None:
+    """The sign-up checklist (frontend) shows PASSWORD_RULES; each rule has its own refusal."""
+    assert [rule for rule, _ in sec.PASSWORD_RULES] == ["length", "max_length", "number", "upper", "lower", "special"]
+    assert sec._is_special("!") and sec._is_special("-") and not sec._is_special("a") and not sec._is_special(" ")
+    assert sec.password_problem("Blue otter lantern 4821") is not None        # spaces are not special characters
+    assert sec.password_problem("Éclair-du-matin-7") is None                    # non-ASCII letters count as letters
 
 
 def test_normalize_email_and_tokens() -> None:

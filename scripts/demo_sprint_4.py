@@ -87,7 +87,7 @@ def main() -> None:
             break
         except OSError:
             time.sleep(0.5)
-    demo.sign_up("Sprint 4 demo", f"sprint4-demo-{secrets.token_hex(4)}@example.test", secrets.token_urlsafe(16))
+    demo.sign_up("Sprint 4 demo", f"sprint4-demo-{secrets.token_hex(4)}@example.test", secrets.token_urlsafe(16) + "-Aa1")
     caps = {c["capability"]: c["status"] for c in demo.call("GET", "/agents/capabilities")}  # type: ignore[union-attr]
     check(caps.get("refine.run") == "real", "refine.run is served by the refine agent")
     policy = demo.call("GET", "/refine/policy")["default"]  # type: ignore[index]

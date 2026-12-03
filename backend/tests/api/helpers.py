@@ -6,7 +6,7 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
-PASSWORD = "correct horse battery staple"
+PASSWORD = "Correct horse battery staple 9!"   # meets every sign-up rule (3 Dec: number, upper, lower, special)
 _n = itertools.count(1)
 
 

@@ -14,4 +14,4 @@ sha256 (first 12): `6f9a80cd5ae2` tcp_chat_assignment.pdf · `a20bd54075a6` lab_
 requirements.docx — `scripts/demo_sprint_6.py` checks them.
 
 `make demo` signs in a local demo account (test values for this laptop only, set in `scripts/demo.sh`:
-`HMAP_DEMO_EMAIL` / `HMAP_DEMO_PASSWORD`, default `mid-eval@example.test` / `hmap-demo-2026`).
+`HMAP_DEMO_EMAIL` / `HMAP_DEMO_PASSWORD`, default `mid-eval@example.test` / `Hmap-demo-2026`).

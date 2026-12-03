@@ -78,7 +78,7 @@ def main() -> None:
             break
         except OSError:
             time.sleep(0.5)
-    demo.sign_up("Sprint 3 demo", f"sprint3-demo-{secrets.token_hex(4)}@example.test", secrets.token_urlsafe(16))
+    demo.sign_up("Sprint 3 demo", f"sprint3-demo-{secrets.token_hex(4)}@example.test", secrets.token_urlsafe(16) + "-Aa1")
     caps = {c["capability"]: c["status"] for c in demo.call("GET", "/agents/capabilities")}  # type: ignore[union-attr]
     check(caps.get("plan.generate") == "real", "plan.generate is served by the real planning agent")
 

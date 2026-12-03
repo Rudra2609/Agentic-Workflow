@@ -182,7 +182,7 @@ def main() -> None:
             break
         except OSError:
             time.sleep(0.5)
-    demo.sign_up("Final demo", f"final-demo-{secrets.token_hex(4)}@example.test", secrets.token_urlsafe(16))
+    demo.sign_up("Final demo", f"final-demo-{secrets.token_hex(4)}@example.test", secrets.token_urlsafe(16) + "-Aa1")
     no_stubs()
     results: dict[str, Any] = {}
     runs = {"tcp": scenario_tcp, "essay": scenario_essay, "change": scenario_change}
