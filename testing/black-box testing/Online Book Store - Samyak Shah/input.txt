@@ -1,0 +1,59 @@
+PROJECT INPUT DOCUMENT: ONLINE BOOK STORE (WITH GENAI FEATURES)
+
+Course: IT314 - Software Engineering (Autumn 2026-27)
+Selected Topic: Online Book Store
+Document Version: 1.1
+Submission Deadline: 3 December 2026
+
+1. Project Overview & Objectives
+Problem Statement (from IT314 Problem List):
+Build a full-stack e-commerce platform for browsing, purchasing, selling, and reviewing books, enhanced with Generative AI (GenAI) features including smart book recommendations, review summarization, and auto-generated book descriptions.
+
+Primary Objectives:
+- Enable buyers to discover, search, filter, review, and purchase books seamlessly.
+- Enable sellers/admins to list books, manage inventory, update order statuses, and auto-generate book descriptions using GenAI.
+- Provide AI-powered personalization (recommendations) and summarization of customer reviews to improve purchasing decisions.
+- Ensure secure authentication, a persistent shopping cart, order tracking, and a clean RESTful API with a relational database design.
+
+2. User Roles
+- Admin: removes any book or user, updates order statuses.
+- Seller: lists and edits own books, manages own inventory, updates status of orders for own books.
+- Customer: searches, buys, cancels orders, reviews purchased books.
+
+3. Functional Requirements (with exact, testable rules)
+- Registration/Login: username 3-20 alphanumeric characters; unique email; password 8-64 characters with at least 1 digit. Cart persists across sessions.
+- Book listing (Seller): title 1-100 characters; valid ISBN-13 (check digit); price ₹1-₹10,000; stock 0-1000; category one of Fiction, Non-fiction, Academic, Comics.
+- Search and filter: by title, author or ISBN; case-insensitive; query minimum 2 characters; filter by category; 10 results per page; empty result shows "No books found".
+- Cart: quantity per book 1-10 and not above stock; max 20 distinct books; adding an existing book increases its quantity.
+- Pricing:
+  - 10% discount if subtotal >= ₹1000.
+  - Coupon BOOK50: ₹50 off, once per user, minimum subtotal ₹300 (applied after the 10% discount).
+  - Delivery ₹40; free if subtotal after 10% discount and coupon >= ₹500.
+- Checkout: pincode 6 digits; payment by UPI, card or COD (COD not allowed above ₹5000); stock reduced after the order is placed; an out-of-stock book blocks checkout.
+- Order tracking and cancellation: statuses Placed, Paid, Shipped, Delivered, Cancelled. Cancellation allowed only before Shipped; stock is restored.
+- Reviews: only customers who bought the book; rating 1-5; comment up to 500 characters; one review per book per user.
+- GenAI - auto-generated description (Seller): a Generate button produces a description of 50-300 words from the title, author and category. The seller can edit it before saving. If the AI service fails, show "Generation failed, please write manually" and keep the form data.
+- GenAI - review summary: shown only when the book has 3 or more reviews; at most 100 words; updated when a review is added.
+- GenAI - recommendations: at most 5 books; exclude books the user already bought and out-of-stock books; a new user with no history sees the top-rated books.
+- Access control: customers see only their own orders; sellers edit only their own books; admin can remove any book or user.
+
+4. Non-Functional Requirements
+- Pages load in under 3 s (AI features excluded).
+- Passwords are hashed.
+- UI works on mobile.
+- REST API with a relational database.
+
+5. Deliverables
+- Frontend, backend, database schema, automated tests, and README.
+
+6. Technical Constraints
+- Payment must use a simulated/test checkout flow (no live paid payment gateway required).
+- If the GenAI API fails, core e-commerce flows (browse, cart, checkout, manual description) must continue working.
+- Include seed data (sample books across all 4 categories and sample reviews) for demo/testing.
+- No hardcoded localhost URLs or exposed API secrets in code.
+
+7. Evaluation Criteria
+- Core E-Commerce & Exact Business Rules (Pricing, Stock, ISBN-13, Orders): 40%
+- GenAI Features (Description Generation + Fallback, Review Summary, Recommendations): 30%
+- Security & Role-Based Access Control: 15%
+- Automated Tests & Technical Documentation (README + DB Schema): 15%
