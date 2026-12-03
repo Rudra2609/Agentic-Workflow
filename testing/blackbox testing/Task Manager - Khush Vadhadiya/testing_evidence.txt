@@ -1,0 +1,20 @@
+# Testing Evidence — Simple Task Manager
+
+## Automated Testing
+Command:
+python -m unittest discover -s tests -v
+
+Result:
+7 tests passed successfully.
+
+## Manual Testing
+- Application started successfully using Flask.
+- Home page loaded successfully.
+- Task creation, editing, deletion, and status updates were checked.
+- SQLite persistence was checked by restarting the Flask server.
+- Previously created task remained visible after restart.
+
+## HMAP Workflow
+- Project requirements submitted successfully.
+- HMAP generated a 14-step execution plan.
+- HMAP displayed 14/14 tasks completed.
