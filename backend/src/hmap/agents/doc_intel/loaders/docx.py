@@ -1,3 +1,4 @@
+
 """DOCX (python-docx): body paragraphs and tables in document order.
 
 Styles give the structure: Title / Heading N -> headings,
@@ -25,6 +26,18 @@ from hmap.agents.doc_intel.loaders.base import (
 HEADING_STYLE_RE = re.compile(r"^heading\s*(\d)$", re.IGNORECASE)
 
 
+def _is_on(element: Any | None) -> bool:
+    """Return True if a WordprocessingML on/off element is enabled."""
+    if element is None:
+        return False
+
+    value = element.get(qn("w:val"))
+
+    # An omitted value means enabled.
+    # Explicit false values mean disabled.
+    return value is None or value.lower() not in {"0", "false", "off", "no"}
+
+
 def _is_hidden(run: Any) -> bool:
     """Return True when a DOCX run is marked hidden."""
     properties = run._r.rPr
@@ -32,9 +45,8 @@ def _is_hidden(run: Any) -> bool:
     if properties is None:
         return False
 
-    return (
-        properties.find(qn("w:vanish")) is not None
-        or properties.find(qn("w:webHidden")) is not None
+    return _is_on(properties.find(qn("w:vanish"))) or _is_on(
+        properties.find(qn("w:webHidden"))
     )
 
 
