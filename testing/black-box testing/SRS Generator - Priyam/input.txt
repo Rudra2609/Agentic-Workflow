@@ -1,0 +1,9 @@
+INPUT PROMPT — ACTION REQUIRED
+
+The exact original prompt submitted to HMAP for generating the SRS Generator project
+was not available in the files/context used to prepare this submission package.
+
+IMPORTANT: Replace this file's contents with the exact original prompt copied verbatim
+from the HMAP conversation before submitting. Do not submit this notice as the prompt.
+
+No reconstructed or paraphrased prompt has been presented as the original.
