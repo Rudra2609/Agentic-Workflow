@@ -14,6 +14,7 @@ This folder is the testing evidence for the submission. The first full run was o
 | **Acceptance testing** | GUI + E2E | 9 user stories, 31 / 31 acceptance criteria met | [acceptance-testing.md](acceptance-testing.md) |
 | **GUI testing** | Chrome (manual) + Playwright (automated) | 13 / 13 manual cases with screenshots; 10 / 10 automated tests on desktop and phone (re-run 30 Nov: 10 / 10) | [gui-testing.md](gui-testing.md) |
 | **Non-functional testing** | `scripts/load_test.py`, `make security`, `npm audit`, `pip-audit` | 20 users: 0 errors, p95 116 ms; 50 users: 0 errors; memory ≈ 830 MB; security checks pass, 0 known vulnerable dependencies after the upgrades | [non-functional-testing.md](non-functional-testing.md) |
+| **Black-box testing of generated projects** | The deployed platform, by each team member | 7 projects built from real briefs, each with its input, the generated plan and code, and a test report; 1 non-functional study of the live site | [§6](#6-black-box-testing-of-generated-projects) |
 
 ## 2. Commands
 
@@ -42,7 +43,9 @@ docs/testing/
 ├── non-functional-testing.md     load, speed, memory, reliability, security, usability
 ├── gui-screenshots/manual/       Chrome screenshots of the manual GUI run
 ├── gui-screenshots/automated/    screenshots taken by the Playwright tests
-└── results/                      coverage report, load-test results (JSON), surviving mutants
+├── results/                      coverage report, load-test results (JSON), surviving mutants
+├── blackbox testing/             one folder per generated project (see §6)
+└── nonfunctional testing/        non-functional study of the deployed site (see §6)
 ```
 
 ## 4. Defects found by testing
@@ -68,4 +71,24 @@ These were found during testing and are **not** fixed in this change. They are l
 3. **Throughput at 50 users.** p95 rises to 652 ms because the API runs one worker process. Running more workers is a deployment setting.
 4. **One test-order issue.** `tests/e2e/test_full_stack.py::test_workspace_survives_a_server_restart` passes on its own and in its own run (6 s). It can hang when run in the same process right after the whole suite, so the coverage run executes that file separately. On 30 Nov `tests/doc_intel/test_integration.py` stopped once in the same way, while the test app shut down after the test had passed; two later full runs passed.
 5. **Replay mode without a recording.** A brand-new goal in replay mode has no recorded model answer, so its coding step writes nothing. The final review correctly reports this as PARTIAL. With cloud keys or a local model, the step writes code.
-6. **Hidden text in uploaded documents (F1, F2; Member 2's loaders).** White text in a PDF and Word's hidden runs in a DOCX can still become requirements. Member 6's security suite keeps both as `xfail(strict)`, so the tests start failing as a reminder when they are fixed. The attack tests (system-testing.md §5) found no other open hole.
+6. **Hidden text in uploaded PDFs (F1; Member 2's loaders).** White text in a PDF can still become requirements. Member 6's security suite keeps it as `xfail(strict)`, so the test starts failing as a reminder when it is fixed. Word's hidden runs in a DOCX (F2) were fixed on 3 Dec (#45), and that test now passes. The attack tests (system-testing.md §5) found no other open hole.
+
+## 6. Black-box testing of generated projects
+
+Each team member gave the deployed platform a real project brief and tested what it produced, from the outside. Every
+folder holds the brief (`input.txt`), the plan the platform made, the generated code (`source_code.zip`) and a test
+report (`report.pdf`). Issues found this way were filed on GitHub and fixed (#26, #29, #30, #34, #36, #45) or listed in
+[docs/submission/05-requirements-not-completed.md](../submission/05-requirements-not-completed.md).
+
+| Project | Member | Extra material |
+|---|---|---|
+| [Task Manager - Khush Vadhadiya](<blackbox testing/Task Manager - Khush Vadhadiya/>) | 2 | README, testing evidence |
+| [Personal Diary App - Diya Pagi](<blackbox testing/Personal Diary App - Diya Pagi/>) | 3 | |
+| [Expense Tracker - Yash Agarwal](<blackbox testing/Expense Tracker - Yash Agarwal/>) | 4 | 8 issue write-ups with fixes (`issues/`) |
+| [Online Book Store - Samyak Shah](<blackbox testing/Online Book Store - Samyak Shah/>) | 5 | |
+| [Online Exam Portal - Om Sutariya](<blackbox testing/Online Exam Portal - Om Sutariya/>) | 6 | |
+| [Attendance Management System - Aryan Kanani](<blackbox testing/Attendance Management System - Aryan Kanani/>) | 8 | Markdown plan |
+| [SRS Generator - Priyam](<blackbox testing/SRS Generator - Priyam/>) | 9 | |
+
+**Non-functional testing of the deployed site:** [Personal Diary App - Diya Pagi](<nonfunctional testing/Personal Diary App - Diya Pagi/>) (Member 3): test plan,
+performance, reliability, security, usability and compatibility notes, and a PDF report.
