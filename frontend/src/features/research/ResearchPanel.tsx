@@ -264,6 +264,7 @@ function EvidenceViewer({ projectId, taskId, quotes, number, onClose }: { projec
         );
       })}
       {page.loading && <LoadingState label="Loading the saved page…" />}
+      {page.error ? <InlineError error={page.error} /> : null}
       <p className="mt-2 text-xs text-muted">
         Checked word for word against the saved page{page.data ? <> (sha256 <Mono>{page.data.content_sha256.slice(0, 12)}</Mono>)</> : null}.
         {page.data?.license ? ` Licence: ${page.data.license}.` : ""}{" "}

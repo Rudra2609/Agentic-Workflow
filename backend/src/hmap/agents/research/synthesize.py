@@ -131,6 +131,10 @@ async def synthesize(subs: Sequence[SubQuestion], evidence: Sequence[EvidenceDra
         claims.append(claim)
         sub_of[claim.id] = sub
         per_sub[sub] = per_sub.get(sub, 0) + 1
+    if not claims and evidence:
+        log.info("research synthesis yielded no valid claims; falling back to rules")
+        rule_made, rule_sub = rule_claims(evidence, subs)
+        return rule_made, rule_sub, dropped, "rules"
     return claims, sub_of, dropped, "model"
 
 
