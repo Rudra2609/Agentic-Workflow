@@ -1,0 +1,19 @@
+Develop a complete, modern, and responsive **Online Examination System** using React.js for the frontend, Python Django REST Framework for the backend, and PostgreSQL for the database. The application should have three role-based dashboards: **Student, Teacher, and Admin**, each with appropriate permissions and functionalities.
+
+1. **Authentication:** Implement secure registration, login, logout, password reset, JWT authentication, and role-based access control.
+2. **Student Dashboard:** Display available, upcoming, ongoing, and completed examinations, along with exam history and performance statistics.
+3. **Examination Module:** Allow students to take timed examinations with MCQs, multiple-select, true/false, short-answer, and numerical questions.
+4. **Exam Interface:** Include a countdown timer, question navigation palette, previous/next buttons, mark-for-review, clear response, and automatic answer saving.
+5. **Auto Submission:** Automatically submit examinations when the timer expires and restore saved answers if the browser refreshes.
+6. **Automatic Evaluation:** Evaluate objective questions, calculate marks, support negative marking and partial marking, and generate percentages and pass/fail results.
+7. **Admin Dashboard:** Display total students, teachers, examinations, questions, active tests, examination statistics, and performance analytics.
+8. **Question Management:** Allow admins and teachers to create, edit, delete, search, filter, categorize, and import questions through CSV files.
+9. **Exam Management:** Create examinations, assign subjects, select questions, configure duration, marks, passing criteria, negative marking, scheduling, and attempt limits.
+10. **User Management:** Allow admins to manage students, teachers, accounts, roles, subjects, courses, and permissions.
+11. **Result Management:** Display student-wise and exam-wise results, detailed performance reports, question-wise analysis, and CSV exports.
+12. **Security:** Prevent unauthorized access, validate submissions on the server, protect correct answers, enforce examination deadlines, and prevent duplicate submissions.
+13. **UI/UX:** Create a professional, clean, modern interface with responsive layouts, sidebar navigation, dashboards, charts, tables, notifications, loading states, and proper error handling.
+14. **Architecture:** Maintain a modular project structure, reusable React components, organized Django apps, REST APIs, normalized database relationships, and proper validation.
+15. **Development Approach:** First design the complete database schema and project architecture, then implement the backend APIs, frontend interfaces, and integrate everything. Use realistic sample data, test all major functionalities, and ensure the application works end-to-end.
+
+The final result should be a fully functional examination platform, not just a UI prototype. Prioritize functionality, security, maintainability, and a polished user experience.
