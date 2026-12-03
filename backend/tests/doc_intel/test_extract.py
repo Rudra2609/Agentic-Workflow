@@ -161,3 +161,33 @@ def test_list_under_a_lead_in_becomes_requirements() -> None:
         ("R", "b3", "At minimum, your code needs to support: Booking confirmation.")]
     assert not any(h.text.endswith(":") for h in hits)
     assert [h.block_id for h in hits if h.block_id == "b1"] == ["b1"]  # "Implement the classes." still counts
+
+
+def test_cannot_rule_hit_and_meta_section_skip() -> None:
+    cannot_blk = block("b1", "Questions cannot be edited after quiz publication.", ["Functional Requirements"],
+                       kind="paragraph")
+    meta_blk = block(
+        "b2",
+        "This document must be parsed using AI tools only.",
+        ["Instructions for Processing This Document"],
+        kind="paragraph",
+        start=60,
+    )
+    assert classify_sentence(cannot_blk.text, cannot_blk) == "R"
+    assert classify_sentence(meta_blk.text, meta_blk) is None
+
+
+async def test_reask_failure_preserves_verified_items() -> None:
+    from hmap.core.errors import HmapError
+
+    first = ChunkExtraction(items=[item("requirement", REQ.text),
+                                   item("constraint", "Python only", quote="Only Python 3 may be used.")])
+
+    def fail_reask(_: FakeCall) -> ChunkExtraction:
+        raise HmapError("timeout")
+
+    fake = FakeLLM().on_schema(ChunkExtraction, first, fail_reask)
+    out, who = await extract_chunk(fake, _chunk(), [])
+    assert who == "fake:fake"
+    assert [i.quote for i in out.items] == [REQ.text]
+

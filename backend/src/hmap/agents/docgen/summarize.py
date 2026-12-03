@@ -165,7 +165,10 @@ async def summarize(facts: Facts, files: dict[str, str], llm: LLMClient | None, 
             out.files[path] = (f"Defines {', '.join(f'`{path}::{n}`' for n in names)}." if names
                                else f"{facts.modules[path].lines} lines, no public functions or classes.")
             out.file_by[path] = "facts"
-    out.repo, out.repo_by = await _ask_repo(llm, facts, out, arch)
+    if previous is not None and previous.shas == out.shas and previous.repo_by == "model":
+        out.repo, out.repo_by = previous.repo, previous.repo_by
+    else:
+        out.repo, out.repo_by = await _ask_repo(llm, facts, out, arch)
     _check_citations(facts, out)
     if llm is None:
         out.note = "no model: summaries are docstrings and signatures only"
@@ -259,7 +262,7 @@ async def _ask_repo(llm: LLMClient | None, facts: Facts, out: Summaries,
     return (" ".join(parsed.summary.split()), "model") if parsed and parsed.summary.strip() else (base, "facts")
 
 
-BAD_CITE = re.compile(r"`([\w./-]+\.py)::([^`\s]*(?:/|\.py)[^`\s]*)`|`path::([\w.]+)`")
+BAD_CITE = re.compile(r"`([\w./-]+\.py)::([^`\s]*(?:/|\.py)[^`\s]*|\s*)`|`path::([\w.]+)`")
 
 
 def _check_citations(facts: Facts, out: Summaries) -> None:

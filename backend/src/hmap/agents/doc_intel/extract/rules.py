@@ -10,9 +10,9 @@ from hmap.agents.doc_intel.model import Block, SourceDocument
 SENTENCE_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z(\"'])")
 MODAL_RE = re.compile(
     r"\b(must|shall|should|will need to|needs? to|has to|have to|(?:is|are) required to|required|is expected to|"
-    r"are expected to|may|could|can optionally|optionally)\b", re.IGNORECASE)
+    r"are expected to|cannot|can't|may|could|can optionally|optionally)\b", re.IGNORECASE)
 MUST = {"must", "shall", "will need to", "need to", "needs to", "has to", "have to", "is required to",
-        "are required to", "required", "is expected to", "are expected to"}
+        "are required to", "required", "is expected to", "are expected to", "cannot", "can't"}
 SHOULD = {"should"}
 IMPERATIVE_RE = re.compile(
     r"^(write|implement|add|build|create|draw|design|develop|protect|measure|make|provide|include|support|allow|"
@@ -37,7 +37,10 @@ SECTION_KIND = [
     (re.compile(r"submi|deliverable|hand[- ]?in|what to (?:submit|hand)|handin|upload", re.I), "D"),
     (re.compile(r"requirement|task|scope|feature|function|what .* (?:do|has to)|specification", re.I), "R"),
 ]
-SKIP_SECTION_RE = re.compile(r"background|introduction|overview|objective|about|setup|context", re.IGNORECASE)
+SKIP_SECTION_RE = re.compile(
+    r"background|introduction|overview|objective|about|setup|context|instructions?\s+for\s+processing", re.IGNORECASE)
+META_SECTION_RE = re.compile(
+    r"instructions?\s+for\s+(?:processing|evaluating|using)\s+this\s+document", re.IGNORECASE)
 
 
 @dataclass
@@ -89,6 +92,8 @@ def _section_kind(path: list[str]) -> str | None:
 
 
 def classify_sentence(sentence: str, block: Block) -> str | None:
+    if any(META_SECTION_RE.search(s) for s in block.section_path):
+        return None
     section = _section_kind(block.section_path)
     has_modal = bool(MODAL_RE.search(sentence))
     imperative = bool(IMPERATIVE_RE.match(sentence))

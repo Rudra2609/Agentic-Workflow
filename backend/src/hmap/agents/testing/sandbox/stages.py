@@ -101,7 +101,8 @@ def command(step: dict[str, Any]) -> list[str]:
         base = ["-m", "pytest", "-q", "-p", "no:cacheprovider", "--tb=short", "-rfE", f"--junitxml={OUT}/{name}.xml",
                 *args]
         if step.get("coverage"):
-            return ["coverage", "run", f"--data-file={OUT}/.coverage", "--omit=*/test*,*/conftest.py", *base]
+            return ["coverage", "run", f"--data-file={OUT}/.coverage", "--source=.",
+                    "--omit=*/test*,*/conftest.py,.tmp/*", *base]
         return [py, *base]
     if kind == "bandit":
         return ["bandit", "-q", "-r", ".", "-f", "json", "-o", f"{OUT}/{name}.json", "-x",

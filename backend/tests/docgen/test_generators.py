@@ -164,3 +164,25 @@ async def test_document_mode_removes_uncited_model_sentences() -> None:
     assert "1999" not in out.markdown and "UDP wins" not in out.markdown
     bad = [c for c in out.claims if c.verdict == "ungrounded"]
     assert len(bad) == 2
+
+
+def test_dangling_empty_citation_normalized_and_readme_links_uppercase() -> None:
+    f = repo_facts("todo_api")
+    out = S.Summaries(
+        repo="Overview referencing `app.py::`.",
+        files={"storage.py": "Uses `storage.py:: ` helper."},
+        symbols=[S.SymbolSummary(path="app.py", name="create", kind="function", summary="Builds `app.py::` app.")],
+    )
+    S._check_citations(f, out)
+    assert out.repo == "Overview referencing `app.py`."
+    assert out.files["storage.py"] == "Uses `storage.py` helper."
+    assert out.symbols[0].summary == "Builds `app.py` app."
+    md = S.render(out, f)
+    assert [c for c in rule_claims(md, f, "summaries") if c.verdict == "ungrounded"] == []
+
+    arch = architecture.extract(f)
+    many_routes = f.model_copy(update={"routes": [f.routes[0]] * (readme.MAX_ROUTE_ROWS + 1)})
+    rd = readme.render(many_routes, arch, out, "A todo app.")
+    assert "[the API reference](API.md)" in rd
+    assert "[architecture](ARCHITECTURE.md)" in rd
+    assert "(api.md)" not in rd and "(architecture.md)" not in rd

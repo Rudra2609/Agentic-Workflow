@@ -206,7 +206,10 @@ class CodingLoop:
         files = [v for p in focus if (v := self.file_view(p, self._failure_lines(p))) is not None]
         notes = [f"files that look relevant: {', '.join(focus)}"] if focus else []
         if self.t.template:
-            notes.append(f"the workspace was just created from the {self.t.template} template; adapt it to the task")
+            notes.append(
+                f"the workspace was just created from the {self.t.template} template; replace starter placeholder code "
+                "and add or update unit tests for every new or changed module"
+            )
         msgs, cut = prompts.plan_messages(self.job.task, self._map(focus), files, baseline, notes, self.budget)
         resp = await self.call("plan", msgs, schema=prompts.CodePlan, max_tokens=PLAN_TOKENS,
                                summary="plan" + (f" (cut: {', '.join(cut)})" if cut else ""))

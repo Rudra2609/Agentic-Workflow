@@ -20,6 +20,8 @@ import re
 import time
 from typing import Any, ClassVar
 
+from pydantic import ValidationError
+
 from hmap.agents.coding.agent import failure_injection
 from hmap.agents.coding.workspace import files_from_tar
 from hmap.agents.testing import analyze, deps, fuzz, mutation, quarantine, testgen
@@ -40,12 +42,13 @@ from hmap.agents.testing.model import (
 )
 from hmap.agents.testing.pipeline import PipelineResult, run_pipeline
 from hmap.agents.testing.sandbox import Backend, Step, choose
-from hmap.agents.testing.stages import View, node
+from hmap.agents.testing.stages import View, is_test_file, node
 from hmap.agents.testing.stages.execution import detect_entrypoint, parse_entrypoint
 from hmap.core.config import Settings
 from hmap.core.contracts import ArtifactRef, TaskAssign, TaskResult, TestReport
 from hmap.core.contracts.capabilities import TEST_RUN
-from hmap.core.contracts.domain import StageResult, TestFailure
+from hmap.core.contracts.domain import CodeChangeSet, StageResult, TestFailure
+from hmap.core.errors import HmapError
 from hmap.core.runtime.base import AgentContext, BaseAgent
 from hmap.core.tracing import get_logger
 
@@ -56,6 +59,22 @@ ACCEPTANCE_PATH = re.compile(r"tests/acceptance/[A-Za-z0-9_./-]+\.py")
 def _newest(refs: list[ArtifactRef], artifact_type: str) -> ArtifactRef | None:
     found = [r for r in refs if r.artifact_type == artifact_type]
     return max(found, key=lambda r: (r.created_at, r.version)) if found else None
+
+
+def _needs_tests_for_changes(view: View, changed: list[str]) -> bool:
+    """Return True when existing tests do not reference newly changed or added Python modules."""
+    tests = view.unit_tests + view.integration_tests
+    if not tests or any(is_test_file(f) for f in changed):
+        return False
+    targets = [f for f in changed if f.endswith(".py") and not is_test_file(f)]
+    if not targets:
+        return False
+    test_blob = "\n".join(view.files.get(t, "") for t in tests)
+    for rel in targets:
+        stem = rel.rsplit("/", 1)[-1].removesuffix(".py")
+        if stem and stem != "__init__" and not re.search(rf"\b{re.escape(stem)}\b", test_blob):
+            return True
+    return False
 
 
 async def find_workspace(task: TaskAssign, ctx: AgentContext) -> tuple[ArtifactRef | None, str]:
@@ -115,8 +134,16 @@ class TestingAgent(BaseAgent):
                              loop=LoopState.model_validate(task.inputs.get("loop") or {}))
         ccs = _newest(task.artifact_refs, "code-change-set")
         trace.changeset_ref = ccs
-        if ccs is not None and ccs.artifact_id.startswith("ccs-"):
-            trace.coding_task_id = ccs.artifact_id[4:]
+        changed_files: list[str] = []
+        if ccs is not None:
+            if ccs.artifact_id.startswith("ccs-"):
+                trace.coding_task_id = ccs.artifact_id[4:]
+            try:
+                changed_files = CodeChangeSet.model_validate_json(
+                    await ctx.artifacts.get(ccs, project_id=ctx.project_id)
+                ).files_changed
+            except (HmapError, ValidationError, UnicodeDecodeError):
+                changed_files = []
         ws_ref, how = await find_workspace(task, ctx)
         trace.workspace_ref, trace.workspace_from = ws_ref, how
         files: dict[str, str] = {}
@@ -153,12 +180,14 @@ class TestingAgent(BaseAgent):
         gen = testgen.Generated()
         gen_int = testgen.Generated()
         asked = bool(task.inputs.get("generate_tests"))
-        # Skip automatic testgen when the caller explicitly supplied acceptance tests (unless generate_tests=True).
-        allow_gen = settings.testing_generate and (asked or not supplied)
-        want_unit = view.language == "python" and testgen.wanted(view, list(task.acceptance_criteria), asked=asked,
-                                                                enabled=allow_gen)
+        needs_tests = _needs_tests_for_changes(view, changed_files)
+        allow_unit = settings.testing_generate and (asked or needs_tests or not supplied)
+        # Skip automatic integration testgen when acceptance tests are supplied (unless generate_tests=True).
+        allow_int = settings.testing_generate and (asked or not supplied)
+        want_unit = view.language == "python" and testgen.wanted(view, list(task.acceptance_criteria),
+                                                                asked=asked or needs_tests, enabled=allow_unit)
         want_int = view.language == "python" and testgen.integration_wanted(view, list(task.acceptance_criteria),
-                                                                            asked=asked, enabled=allow_gen)
+                                                                            asked=asked, enabled=allow_int)
         if want_unit or want_int:
             llm_brief = await ctx.llm_with_brief()
             if want_unit:

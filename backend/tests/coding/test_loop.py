@@ -184,3 +184,20 @@ async def test_no_changes_answer_is_a_success_when_checks_pass(tmp_path: Path, s
     fake = FakeLLM().on_schema(CodePlan, plan_b3()).on_role("coder", "NO CHANGES")
     trace = await CodingLoop(job(ws, settings, fake)).run()
     assert trace.outcome == "success" and any("already does" in n for n in trace.notes)
+
+
+async def test_template_scaffold_plan_instructs_replacing_placeholders_and_adding_tests(
+    tmp_path: Path, settings: Settings
+) -> None:
+    empty = tmp_path / "empty_ws"
+    empty.mkdir()
+    ws = Workspace(empty)
+    fake = FakeLLM().on_schema(CodePlan, CodePlan(summary="build app", files_to_modify=["app/core.py"]))
+    loop = CodingLoop(job(ws, settings, fake, objective="Build quiz app", criteria=["score quiz"]))
+    await loop.scaffold()
+    await loop.plan([], "")
+    assert loop.t.template != ""
+    plan_call = next(c for c in fake.calls if c.schema is CodePlan)
+    prompt_text = "\n".join(m.content for m in plan_call.messages)
+    assert "replace starter placeholder code" in prompt_text
+    assert "add or update unit tests" in prompt_text

@@ -145,3 +145,146 @@ async def test_generation_without_a_model_or_with_broken_code() -> None:
     broken = await testgen.generate(FakeLLM(default=None).on_role("coder", "```python\ndef test_x(:\n```"), view,
                                     ["f returns 1"], "x")
     assert not broken.text and "does not parse" in broken.dropped["file"]
+
+
+def test_coverage_command_measures_all_repo_sources() -> None:
+    from hmap.agents.testing.sandbox.stages import OUT, command
+
+    argv = command({"kind": "pytest", "name": "unit", "coverage": True})
+    assert argv[:4] == ["coverage", "run", f"--data-file={OUT}/.coverage", "--source=."]
+    assert "--omit=*/test*,*/conftest.py,.tmp/*" in argv
+
+
+class _GatePassBackend:
+    """Fake backend where testgen.gate fails against stubbed code (keeping tests) and pipeline stages pass."""
+
+    name = "local"
+    isolation = "fake"
+
+    async def run(self, files: dict[str, str], steps: list[Any], **_kw: object) -> Any:
+        from hmap.agents.testing.sandbox import RunResult, StepResult
+
+        out: list[StepResult] = []
+        for s in steps:
+            if s.stage == "gate" or s.name == "gate":
+                junit = (
+                    "<testsuites><testsuite>"
+                    "<testcase classname='tests.generated.test_generated' name='test_score'>"
+                    "<failure message='NotImplementedError'/></testcase>"
+                    "</testsuite></testsuites>"
+                )
+                out.append(StepResult(name=s.name, stage=s.stage, exit_code=1, files={".xml": junit}))
+            else:
+                junit = (
+                    "<testsuites><testsuite>"
+                    "<testcase classname='test_core' name='test_normalise'/>"
+                    "</testsuite></testsuites>"
+                )
+                extra = {".xml": junit} if s.kind == "pytest" else {}
+                out.append(StepResult(name=s.name, stage=s.stage, exit_code=0, files=extra))
+        return RunResult(backend="local", steps=out)
+
+
+async def _run_testing_with_changed_quiz(
+    tmp_path: Any, quiz_source: str, *, task_id: str, inputs: dict[str, Any] | None = None
+) -> tuple[Any, Any, FakeLLM]:
+    import logging
+    from pathlib import Path
+
+    from hmap.agents.coding.workspace import Workspace, pack
+    from hmap.agents.testing.agent import TestingAgent
+    from hmap.agents.testing.model import TestingTrace
+    from hmap.core.contracts import TaskAssign
+    from hmap.core.contracts.capabilities import TEST_RUN
+    from hmap.core.contracts.domain import CodeChangeSet
+    from hmap.core.runtime.base import AgentContext
+    from hmap.services.artifact.memory import InMemoryArtifactStore
+    from hmap.services.context.memory import InMemoryContextStore
+
+    files = {
+        "app/__init__.py": "",
+        "app/core.py": "def normalise(x: str) -> str:\n    return x.strip()\n",
+        "app/quiz.py": quiz_source,
+        "tests/test_core.py": (
+            "from app.core import normalise\n\n"
+            "def test_normalise():\n    assert normalise(' a ') == 'a'\n"
+        ),
+    }
+    ws_dir = Path(tmp_path) / f"ws_{task_id}"
+    for rel, text in files.items():
+        (ws_dir / rel).parent.mkdir(parents=True, exist_ok=True)
+        (ws_dir / rel).write_text(text, encoding="utf-8")
+
+    store = InMemoryArtifactStore()
+    ws_ref = await store.put(pack(Workspace(ws_dir)), project_id="P", artifact_type="workspace",
+                             media_type="application/gzip", created_by="coding")
+    ccs = CodeChangeSet(task_id="C1", workspace_ref=ws_ref, files_changed=["app/quiz.py"])
+    ccs_ref = await store.put(ccs.model_dump_json().encode(), project_id="P", artifact_type="code-change-set",
+                              media_type="application/json", created_by="coding", artifact_id="ccs-C1")
+
+    gen_tests = "```python\nfrom app.quiz import score\n\ndef test_score():\n    assert score(3, 4) == 0.75\n```"
+    llm = FakeLLM(default=None).on_role("coder", gen_tests)
+    task = TaskAssign(
+        task_id=task_id,
+        execution_id=f"E_{task_id}",
+        capability=TEST_RUN,
+        objective="Quiz app",
+        acceptance_criteria=["score calculates ratio"],
+        context_refs=[],
+        project_id="P",
+        artifact_refs=[ws_ref, ccs_ref],
+        inputs=inputs or {},
+    )
+    settings = Settings.from_env({"HMAP_CODING_WORK_DIR": str(tmp_path / f"work_{task_id}"),
+                                  "HMAP_TESTING_SANDBOX": "local"})
+    ctx = AgentContext(task=task, agent_id="testing-1", llm=llm, artifacts=store,
+                       context=InMemoryContextStore(), logger=logging.getLogger("t"))
+    res = await TestingAgent(settings, backend=_GatePassBackend()).handle(task, ctx)
+    trace = TestingTrace.model_validate_json(await store.get(res.artifact_refs[-1], project_id="P"))
+    return res, trace, llm
+
+
+async def test_testing_agent_triggers_testgen_when_new_module_lacks_tests(tmp_path: Any) -> None:
+    from hmap.agents.testing.agent import _needs_tests_for_changes
+
+    quiz_src = "def score(correct: int, total: int) -> float:\n    return correct / total if total else 0.0\n"
+    files = {
+        "app/__init__.py": "",
+        "app/core.py": "def normalise(x: str) -> str:\n    return x.strip()\n",
+        "app/quiz.py": quiz_src,
+        "tests/test_core.py": (
+            "from app.core import normalise\n\n"
+            "def test_normalise():\n    assert normalise(' a ') == 'a'\n"
+        ),
+    }
+    assert _needs_tests_for_changes(view_of(files), ["app/quiz.py"])
+    assert not _needs_tests_for_changes(view_of(files), ["app/core.py"])
+    assert not _needs_tests_for_changes(view_of(files), ["app/quiz.py", "tests/test_quiz.py"])
+    assert not _needs_tests_for_changes(view_of(files), [])
+
+    res, _, _ = await _run_testing_with_changed_quiz(tmp_path, quiz_src, task_id="T1")
+    assert res.outcome == "success"
+    assert any(ref.artifact_type == "generated-tests" for ref in res.artifact_refs)
+
+
+async def test_supplied_acceptance_tests_allow_unit_testgen_not_integration(tmp_path: Any) -> None:
+    quiz_src = (
+        "from fastapi import FastAPI\n"
+        "app = FastAPI()\n"
+        "def score(correct: int, total: int) -> float:\n    return correct / total if total else 0.0\n"
+    )
+    res, trace, llm = await _run_testing_with_changed_quiz(
+        tmp_path,
+        quiz_src,
+        task_id="T2",
+        inputs={
+            "generate_tests": False,
+            "tests": {"tests/acceptance/test_smoke.py": "def test_smoke():\n    assert True\n"},
+        },
+    )
+    assert res.outcome == "success"
+    assert any(ref.artifact_type == "generated-tests" for ref in res.artifact_refs)
+    assert trace.generated.get("kept") == [f"{testgen.GENERATED_FILE}::test_score"]
+    assert "integration" not in trace.generated
+    assert len(llm.calls) == 1
+

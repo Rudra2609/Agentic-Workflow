@@ -10,10 +10,10 @@ from dataclasses import dataclass, field
 import httpx
 
 from hmap.agents.doc_intel.cache import ResultCache
-from hmap.agents.doc_intel.chunking import DEFAULT_BUDGET_TOKENS, make_chunks
+from hmap.agents.doc_intel.chunking import DEFAULT_BUDGET_TOKENS, Chunk, make_chunks
 from hmap.agents.doc_intel.extract.llm import PROMPT_VERSION, ChunkExtraction, extract_chunk
 from hmap.agents.doc_intel.extract.quotes import locate
-from hmap.agents.doc_intel.extract.rules import MODAL_RE, RuleHit, rule_pass
+from hmap.agents.doc_intel.extract.rules import META_SECTION_RE, MODAL_RE, RuleHit, rule_pass
 from hmap.agents.doc_intel.loaders import InputDocument, load_document
 from hmap.agents.doc_intel.merge import (
     CONF_APPROXIMATE,
@@ -35,6 +35,7 @@ from hmap.core.contracts import ArtifactRef
 from hmap.core.contracts.domain import RequirementSet
 from hmap.core.errors import Cancelled, HmapError
 from hmap.core.llm.base import LLMClient
+from hmap.core.llm.errors import StructuredOutputError
 from hmap.core.tracing import get_logger
 
 log = get_logger("hmap.doc_intel")
@@ -134,9 +135,14 @@ async def run_pipeline(project_id: str, inputs: list[InputDocument], llm: LLMCli
     chunks = make_chunks(docs, budget)
     stats.chunks = len(chunks)
     questions: list[str] = []
-    for n, chunk in enumerate(chunks, start=1):
-        await report(45 + int(45 * (n - 1) / max(1, len(chunks))),
-                     f"Extracting requirements: part {n} of {len(chunks)}")
+    pending: list[tuple[Chunk, bool]] = [(c, False) for c in chunks]
+    split_seen: set[tuple[int, int, int]] = set()
+    idx = 0
+    while idx < len(pending):
+        chunk, is_sub = pending[idx]
+        idx += 1
+        await report(45 + int(45 * (min(idx, len(pending)) - 1) / max(1, len(pending))),
+                     f"Extracting requirements: part {min(idx, len(pending))} of {len(pending)}")
         block_ids = {b.id for b in chunk.blocks}
         chunk_hits = [h for h in hits if h.doc_index == chunk.doc_index and h.block_id in block_ids]
         extraction: ChunkExtraction | None = None
@@ -146,23 +152,41 @@ async def run_pipeline(project_id: str, inputs: list[InputDocument], llm: LLMCli
                 stats.answered_by[who] = stats.answered_by.get(who, 0) + 1
             except Cancelled:
                 raise
-            except (HmapError, httpx.HTTPError) as exc:  # model down or answered garbage: keep going on rules
+            except (HmapError, httpx.HTTPError) as exc:
+                # Model down or answered garbage: split dense truncated chunks once, else fall back to rules.
                 log.warning("doc_intel.extract.chunk_failed", chunk=chunk.index, error=type(exc).__name__)
+                content_blocks = [b for b in chunk.blocks if b.type != "heading"]
+                sig = (chunk.doc_index, len(chunk.blocks), chunk.blocks[0].char_start if chunk.blocks else -1)
+                if isinstance(exc, StructuredOutputError) and len(content_blocks) >= 6 and sig not in split_seen:
+                    split_seen.add(sig)
+                    mid = len(chunk.blocks) // 2
+                    left = Chunk(chunk.index, chunk.doc_index, chunk.document, chunk.blocks[:mid])
+                    right = Chunk(chunk.index, chunk.doc_index, chunk.document, chunk.blocks[mid:])
+                    if any(b.type != "heading" for b in left.blocks) and any(
+                        b.type != "heading" for b in right.blocks
+                    ):
+                        pending[idx:idx] = [(left, True), (right, True)]
+                        continue
         if extraction is not None and not extraction.items and chunk_hits:
             # an empty answer where the keyword rules found candidates is a miss, not "nothing to extract"
             log.warning("doc_intel.extract.empty_answer", chunk=chunk.index, rule_hits=len(chunk_hits))
             questions += extraction.open_questions
             extraction = None
         if extraction is None:
-            stats.rules_only_chunks += 1
+            if not is_sub:
+                stats.rules_only_chunks += 1
             candidates += _rule_candidates(chunk_hits, docs)
             continue
-        stats.llm_chunks += 1
+        if not is_sub:
+            stats.llm_chunks += 1
         questions += extraction.open_questions
+        chunk_candidates: list[Candidate] = []
         for item in extraction.items:
             if item.text.strip().endswith(":"):  # a lead-in that introduces a list is never an item itself
                 continue
             match = locate(item.quote, chunk.blocks, item.text)
+            if match.block is not None and any(META_SECTION_RE.search(s) for s in match.block.section_path):
+                continue
             stats.quotes[match.status] += 1
             conf = {"exact": CONF_EXACT, "approximate": CONF_APPROXIMATE}.get(match.status, CONF_UNVERIFIED)
             kind = KIND[item.kind]
@@ -181,10 +205,20 @@ async def run_pipeline(project_id: str, inputs: list[InputDocument], llm: LLMCli
                              char_span=match.char_span, confidence=conf, priority=priority,
                              rtype=item.req_type, ckind=item.constraint_kind,
                              name=item.deliverable_name or item.text, fmt=item.deliverable_format)
-            candidates.append(cand)
+            chunk_candidates.append(cand)
             if match.status == "unverified" and kind == "R":
                 questions.append(f"Please check the requirement \"{cand.text}\": its source was not found in "
                                  f"{chunk.document.name}.")
+        if len(chunk_hits) >= 6 and len(chunk_candidates) * 4 < len(chunk_hits):
+            covered_blocks = {c.block.id for c in chunk_candidates if c.block is not None}
+            missed_hits = [h for h in chunk_hits if h.block_id not in covered_blocks]
+            if missed_hits:
+                log.warning("doc_intel.extract.under_extracted", chunk=chunk.index, items=len(chunk_candidates),
+                            rule_hits=len(chunk_hits))
+                chunk_candidates += _rule_candidates(missed_hits, docs)
+                questions.append("The language model extracted only part of the requirements in one section; "
+                                 "missing items were filled in using keyword rules. Please review them.")
+        candidates += chunk_candidates
 
     await report(92, "Merging and checking the requirements")
     candidates += tech_constraints(candidates)
