@@ -128,7 +128,9 @@ async def get_page(project_id: str, artifact_id: str, info: CurrentSession, m: M
     if task_id:
         rep = (await _reports(m, project_id, refs)).get(task_id)
         for e in (rep[1].get("evidence") or []) if rep else []:
-            if e.get("url") == page.get("url") and (span := quotes.locate(str(e.get("quote", "")), page["text"])):
+            if e.get("url") == page.get("url") and (
+                span := quotes.locate(str(e.get("quote", "")), page.get("text", ""))
+            ):
                 spans.append({"evidence_id": e.get("id"), "start": span[0], "end": span[1]})
     return {"url": page.get("url"), "title": page.get("title"), "kind": page.get("kind"),
             "provider": page.get("provider"), "retrieved_at": page.get("retrieved_at"),

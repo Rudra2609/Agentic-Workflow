@@ -44,6 +44,13 @@ def required_changes(failures: list[FailureRecord]) -> list[str]:
         test = f" in test {f.test}" if f.test else ""
         hint = f" Hint: {f.hint}" if f.hint else ""
         out.append(f"fix the {f.category} failure{test} at {where}: {detail[:300]}.{hint}"[:500])
+    if out and len(out) < MAX_CHANGES:
+        for f in [x for x in failures if x.category == "LINT" and not x.flaky]:
+            if len(out) >= MAX_CHANGES:
+                break
+            where = f"{f.file}:{f.line}" if f.file and f.line else (f.file or f.stage)
+            hint = f" Hint: {f.hint}" if f.hint else ""
+            out.append(f"also fix the LINT finding at {where}: {f.message[:220]}.{hint}"[:500])
     return out
 
 

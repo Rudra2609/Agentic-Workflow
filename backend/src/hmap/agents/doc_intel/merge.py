@@ -2,9 +2,11 @@
 deliverables) and from the rule pass (only when no model answered). Ids R1.. C1.. D1.. E1.. follow document order,
 so the same document always gets the same ids."""
 
+import re
 from dataclasses import dataclass, field
 
 from hmap.agents.doc_intel.extract.quotes import jaccard, normalize
+from hmap.agents.doc_intel.extract.rules import TECH_RE
 from hmap.agents.doc_intel.model import Block, SourceDocument
 from hmap.core.contracts.domain import (
     Constraint,
@@ -55,9 +57,125 @@ class Candidate:
                          quote=self.quote, folder=self.document.folder)
 
 
+TECH_DISPLAY = {
+    "react": "React.js",
+    "react.js": "React.js",
+    "django": "Django",
+    "django rest framework": "Django REST Framework",
+    "drf": "Django REST Framework",
+    "postgres": "PostgreSQL",
+    "postgresql": "PostgreSQL",
+    "node": "Node.js",
+    "node.js": "Node.js",
+    "next.js": "Next.js",
+    "spring": "Spring",
+    "spring boot": "Spring Boot",
+}
+
+TECH_ROLE_RE = re.compile(
+    r"\bfor\s+(?:the\s+)?(frontend|backend|database)\b",
+    re.IGNORECASE,
+)
+TECH_CHOICE_RE = re.compile(
+    r"\b(using|built\s+with|written\s+in|developed\s+(?:in|with)|"
+    r"implemented\s+(?:in|with)|for\s+(?:the\s+)?(?:frontend|backend|database)|"
+    r"with\s+(?:a\s+)?[\w .-]*database)\b",
+    re.IGNORECASE,
+)
+
+CLAUSE_BOUNDARY_RE = re.compile(
+    r"[,;]\s*(?:where|which|that|then|and\s+then|but|while|because|so|"
+    r"compute|calculate|print|return|store|save|display|write)\b",
+    re.IGNORECASE,
+)
+
+
+def _technology_key(value: str) -> str:
+    key = normalize(value).lower()
+    aliases = {
+        "react.js": "react",
+        "django rest framework": "django",
+        "drf": "django",
+        "postgres": "postgresql",
+        "node.js": "node",
+        "spring boot": "spring boot",
+    }
+    return aliases.get(key, key)
+
+
+def tech_constraints(candidates: list[Candidate]) -> list[Candidate]:
+    """Create traceable technology constraints from technology choices in requirements."""
+    existing = {
+        (candidate.doc_index, _technology_key(match.group(0)))
+        for candidate in candidates
+        if candidate.kind == "C" and candidate.ckind == "technology"
+        for match in TECH_RE.finditer(candidate.text)
+    }
+
+    generated: list[Candidate] = []
+
+    for requirement in candidates:
+        if requirement.kind != "R":
+            continue
+
+        choice = TECH_CHOICE_RE.search(requirement.text)
+        if not choice:
+            continue
+
+        boundary = CLAUSE_BOUNDARY_RE.search(requirement.text, choice.end())
+        clause_end = boundary.start() if boundary else len(requirement.text)
+
+        technologies = list(
+            TECH_RE.finditer(requirement.text, choice.end(), clause_end)
+        )
+
+        for index, match in enumerate(technologies):
+            technology = match.group(0)
+            key = _technology_key(technology)
+
+            if (requirement.doc_index, key) in existing:
+                continue
+
+            display = TECH_DISPLAY.get(
+                normalize(technology).lower(), technology
+            )
+
+            next_start = (
+                technologies[index + 1].start()
+                if index + 1 < len(technologies)
+                else clause_end
+            )
+            role_match = TECH_ROLE_RE.search(
+                requirement.text, match.end(), next_start
+            )
+            role = (
+                f" for the {role_match.group(1).lower()}"
+                if role_match else ""
+            )
+
+            generated.append(Candidate(
+                kind="C",
+                text=f"Use {display}{role}.",
+                doc_index=requirement.doc_index,
+                document=requirement.document,
+                block=requirement.block,
+                quote=requirement.quote,
+                char_span=requirement.char_span,
+                confidence=CONF_RULES_ONLY,
+                origin="rules",
+                priority=requirement.priority,
+                ckind="technology",
+            ))
+            existing.add((requirement.doc_index, key))
+
+    return generated
+
+
 def _same(a: Candidate, b: Candidate) -> bool:
     if a.doc_index != b.doc_index:
         return False
+    if a.kind == b.kind == "C" and a.ckind == b.ckind == "technology":
+        return normalize(a.text) == normalize(b.text)
     if a.quote and b.quote and normalize(a.quote) == normalize(b.quote):
         return True
     return jaccard(a.text, b.text) >= DUPLICATE_JACCARD
@@ -68,8 +186,18 @@ def dedup(candidates: list[Candidate]) -> list[Candidate]:
     kinds -> keep the first (document order) so an item is never both a requirement and a constraint."""
     kept: list[Candidate] = []
     for cand in sorted(candidates, key=lambda c: (c.order, -c.confidence)):
-        twin = next((k for k in kept if (k.kind == cand.kind or (k.quote and cand.quote and k.kind != "E"
-                                                                  and cand.kind != "E")) and _same(k, cand)), None)
+        twin = next((
+            k for k in kept
+            if not (
+                (k.kind == "R" and cand.kind == "C" and cand.ckind == "technology")
+                or (cand.kind == "R" and k.kind == "C" and k.ckind == "technology")
+            )
+            and (
+                k.kind == cand.kind
+                or (k.quote and cand.quote and k.kind != "E" and cand.kind != "E")
+            )
+            and _same(k, cand)
+        ), None)
         if twin is None:
             kept.append(cand)
         elif cand.confidence > twin.confidence and twin.kind == cand.kind:

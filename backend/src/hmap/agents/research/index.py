@@ -305,7 +305,8 @@ class HybridIndex:
             found = await self.backend.vectors(project_id, missing)
             for cid in missing:
                 fused[cid].vector = found.get(cid)
-        best = 2 / (RRF_K + 1)
+        single_ranker = self.keyword_only or self.ranking in ("keyword", "dense")
+        best = (1 if single_ranker else 2) / (RRF_K + 1)
         out = sorted(fused.values(), key=lambda r: (-r.relevance, r.chunk.id))[:k]
         for r in out:
             r.relevance = round(r.relevance / best, 4)

@@ -162,6 +162,7 @@ async def extract(cands: Sequence[Candidate], llm: LLMClient | None, *, first_id
         user = "Sub-questions:\n" + "\n".join(f"{k}: {v}" for k, v in subs.items()) + "\n\nPassages:\n\n" + \
             "\n\n".join(f"[{c.cid}] (for {c.sub.id})\n"
                         f"{sanitize.wrap(c.scored.chunk.text, source=c.page.host or 'local')}" for c in batch)
+        fell_back = False
         try:
             resp = await llm.generate("reasoner", [{"role": "system", "content": EXTRACT_SYSTEM},
                                                    {"role": "user", "content": user}], schema=ExtractAnswer,
@@ -173,6 +174,8 @@ async def extract(cands: Sequence[Candidate], llm: LLMClient | None, *, first_id
             log.info("research extraction fell back to rules for a batch", error=type(exc).__name__)
             items = [ExtractedQuote(passage=c.cid, sub_question=c.sub.id, quote=q, why="rule")
                      for c in batch if (q := rule_quote(c.sub, c.scored.chunk.text))]
+            fell_back = True
+        accepted = 0
         for item in items:
             found = by_id.get(item.passage.strip().upper())
             if found is None:
@@ -186,4 +189,12 @@ async def extract(cands: Sequence[Candidate], llm: LLMClient | None, *, first_id
                     c = other
             if _accept(c, item.quote, item.why, out, next_id, known):
                 next_id += 1
+                accepted += 1
+        if not fell_back and accepted == 0:
+            log.info("research extraction returned no usable quotes; falling back to rules for batch")
+            for c in batch:
+                if (q := rule_quote(c.sub, c.scored.chunk.text)) is not None:
+                    out.proposed += 1
+                    if _accept(c, q, "rule", out, next_id, known):
+                        next_id += 1
     return out

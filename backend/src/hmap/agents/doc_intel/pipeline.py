@@ -24,6 +24,7 @@ from hmap.agents.doc_intel.merge import (
     CONF_UNVERIFIED,
     Candidate,
     assemble,
+    tech_constraints,
 )
 from hmap.agents.doc_intel.model import DocumentModel, ExtractionInfo, SourceDocument
 from hmap.agents.doc_intel.ocr import OcrEngine
@@ -220,6 +221,7 @@ async def run_pipeline(project_id: str, inputs: list[InputDocument], llm: LLMCli
         candidates += chunk_candidates
 
     await report(92, "Merging and checking the requirements")
+    candidates += tech_constraints(candidates)
     assembled = assemble(candidates)
     totals = [t for t in (_doc_total(d) for d in docs) if t is not None]
     criteria_sum = sum(e.max_marks for e in assembled.evaluation_criteria)

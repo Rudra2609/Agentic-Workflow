@@ -18,8 +18,8 @@ from typing import Literal, Protocol
 
 from hmap.core.config import Settings
 
-StepKind = Literal["ruff", "mypy", "compile", "imports", "pytest", "bandit", "script", "eslint", "node_check", "tsc",
-                   "node_test"]
+StepKind = Literal["ruff", "mypy", "compile", "imports", "pytest", "bandit", "script", "app_smoke", "eslint",
+                   "node_check", "tsc", "node_test"]
 
 
 @dataclass

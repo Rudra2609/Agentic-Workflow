@@ -76,6 +76,16 @@ async def test_nothing_found_is_reported_honestly(tmp_path: Path, store: PageSto
     assert "No sourced answer found" in (out.report.summary_markdown or "")
 
 
+async def test_failed_fetches_do_not_consume_source_budget(tmp_path: Path, store: PageStore) -> None:
+    from hmap.core.contracts.domain import ResearchBudget
+
+    hits = {"threads": ["https://missing.example/1", "https://missing.example/2", ASYNCIO_URL],
+            "python": [THREAD_URL]}
+    brief = ResearchBrief(task_id="T", questions=[QUESTION], budget=ResearchBudget(max_sources=2))
+    out = await pipeline.run_research(brief, deps(store, tmp_path, FakeProvider(hits=hits)))
+    assert ASYNCIO_URL in out.pages and out.report.claims
+
+
 async def test_follow_up_keeps_earlier_evidence(tmp_path: Path, store: PageStore) -> None:
     provider = FakeProvider(hits={"threads": [ASYNCIO_URL, THREAD_URL], "python": [THREAD_URL],
                                   "select": [ASYNCIO_URL]})

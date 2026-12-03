@@ -1,0 +1,145 @@
+PROJECT: SIMPLE TASK MANAGER PROJECT TYPE: Single-user local web
+application
+
+Use this document as the complete project specification. Build the
+application from scratch. Keep the implementation beginner-friendly and
+limited to the requirements below.
+
+1.  TECHNOLOGY
+
+-   Backend: Python Flask.
+-   Database: SQLite using Python’s built-in sqlite3 module.
+-   Frontend: Flask-rendered HTML templates and plain CSS.
+-   Tests: Python unittest. Flask’s test client may be used for route
+    tests.
+-   Do not use FastAPI, Pydantic, React, JavaScript frameworks, an ORM,
+    microservices, external APIs, cloud services, or third-party
+    authentication.
+
+2.  USER AND OPERATION
+
+-   There is only one local user.
+-   No login, registration, accounts, roles, or task assignment.
+-   Run locally and access through a web browser.
+-   Create the SQLite database and required table automatically on first
+    startup.
+
+3.  FUNCTIONAL REQUIREMENTS FR-01 — Add task:
+
+-   Create a task with a required title.
+-   Description and due date are optional.
+-   Default priority is Medium.
+-   Default status is Pending.
+
+FR-02 — View tasks: - Display all saved tasks on the main page. - Show
+title, priority, status, and due date when provided.
+
+FR-03 — Edit task: - Update a task’s title, description, due date, and
+priority.
+
+FR-04 — Change status: - Set status to Pending, In Progress, or
+Completed.
+
+FR-05 — Delete task: - Delete a task after showing a confirmation
+prompt.
+
+FR-06 — Filter tasks: - Show all tasks or filter by Pending, In
+Progress, or Completed.
+
+FR-07 — Validate input: - Title is required and must not be empty or
+whitespace-only. - Show a clear error and do not save invalid tasks. -
+Trim leading and trailing whitespace from titles.
+
+4.  TASK DATA Each task contains:
+
+-   id: SQLite-generated integer primary key.
+-   title: required non-empty text.
+-   description: optional text.
+-   priority: Low, Medium, or High; default Medium.
+-   status: Pending, In Progress, or Completed; default Pending.
+-   due_date: optional date stored as YYYY-MM-DD.
+
+5.  USER INTERFACE
+
+-   Main page with task list and clear Add Task action.
+-   Simple add/edit form.
+-   HTML dropdowns for priority and status.
+-   Status filter on the main page.
+-   Plain-language success and validation messages.
+-   Clean, readable, responsive layout using plain HTML and CSS only.
+
+6.  NON-FUNCTIONAL REQUIREMENTS
+
+-   Keep code small, clear, and beginner-friendly.
+-   Separate route handling, database operations, templates, and CSS
+    sensibly.
+-   Use parameterized SQL queries; never concatenate user input into
+    SQL.
+-   Tasks must remain available after application restart.
+-   For a small local task list, pages and actions should normally
+    respond within 2 seconds.
+
+7.  OUT OF SCOPE — DO NOT IMPLEMENT
+
+-   Accounts, registration, login, passwords, or roles.
+-   Multiple users, collaboration, sharing, or task assignment.
+-   Email, SMS, push notifications, or reminders.
+-   Attachments, comments, subtasks, recurring tasks, or calendar
+    integration.
+-   Advanced search, sorting, analytics, or dashboards.
+-   Public cloud deployment or external integrations.
+-   Any feature not explicitly required here.
+
+8.  ACCEPTANCE TESTS AT-01: Start the application using the documented
+    command and open it in a browser. AT-02: Create a task with only a
+    title; it is saved with Medium priority and Pending status. AT-03:
+    Create a task with description, due date, and High priority; all
+    values display correctly. AT-04: Edit a saved task and verify
+    updated values appear. AT-05: Change a task’s status and verify the
+    new status is saved. AT-06: Filter by Pending, In Progress, and
+    Completed; only matching tasks appear. AT-07: Delete a task after
+    confirmation and verify it disappears. AT-08: Submit an empty or
+    whitespace-only title; show an error and do not create a task.
+    AT-09: Restart the application and verify saved tasks remain in
+    SQLite.
+
+9.  REQUIRED DELIVERABLES
+
+-   Working Flask application source code.
+-   SQLite schema and automatic database initialization.
+-   HTML templates and CSS.
+-   Automated unit and integration tests for functional requirements and
+    invalid-input cases.
+-   README with prerequisites, installation, startup command, database
+    location, and test command.
+
+10. EXECUTION INSTRUCTIONS FOR THE AI TEAM
+
+-   Extract requirements and create ONE short implementation plan.
+-   The plan must contain exactly these 7 tasks, with no duplicates:
+    1.  Create Flask project structure.
+    2.  Add required dependencies and configure SQLite initialization.
+    3.  Implement task model and complete Flask backend: CRUD, status,
+        priority, filtering, and validation.
+    4.  Build HTML/CSS frontend.
+    5.  Write and run unit, integration, and acceptance tests.
+    6.  Prepare README with installation, running, database, and testing
+        instructions.
+    7.  Perform final review against all requirements and acceptance
+        tests.
+-   Dependencies: 1 -> 2 -> 3; 3 -> 4; 3 -> 5; 4 and 5 -> 6; 6 -> 7.
+-   Testing must depend on the backend, not frontend development.
+-   Do not create separate duplicate tasks for setup, model, CRUD,
+    frontend, testing, README, or review.
+-   Do not append another set of tasks to an existing plan. If a fresh
+    plan cannot be created, stop and request a new project instead of
+    adding duplicates.
+-   Use Flask and sqlite3. Do not use FastAPI or Pydantic.
+-   Implement real working code, not placeholder or skeleton code.
+-   Run tests, fix failures, and verify AT-01 through AT-09 before
+    declaring completion.
+
+DEFINITION OF DONE The app starts locally; all seven functional
+requirements work; tasks persist in SQLite after restart; all acceptance
+tests pass; no out-of-scope features are added; and the README explains
+installation, running, and testing.

@@ -130,3 +130,18 @@ async def test_synthesis_keeps_only_properly_cited_claims() -> None:
     assert "[1]" in md and ASYNCIO_URL in md and "Stopped: all covered" in md
     issues = synthesize.check_claims([Claim(id="C9", text="x", evidence_ids=["E5"])], evid, {})
     assert issues[0].severity == "critical" and issues[0].location == "/claims/0"
+
+
+async def test_empty_model_extraction_and_synthesis_fall_back_to_rules() -> None:
+    empty_ext = FakeLLM(default=None).on_schema(ev.TriageAnswer, {"relevant": ["C1"]}).on_schema(
+        ev.ExtractAnswer, {"evidence": [
+            {"passage": "C1", "sub_question": "S1.1",
+             "quote": "This quote is paraphrased and does not appear verbatim.", "why": ""}]})
+    out = await ev.extract([_cand("C1", SUB, ASYNCIO_URL)], empty_ext, first_id=1, known=set())
+    assert len(out.evidence) >= 1 and out.dropped == 1
+    assert out.evidence[0].quote in TEXTS[ASYNCIO_URL][2]
+
+    empty_syn = FakeLLM(default=None).on_schema(synthesize.SynthesisAnswer, {"claims": [
+        {"sub_question": "S1.1", "text": "Unrelated claim", "evidence_ids": ["E99"]}]})
+    claims, _, dropped, how = await synthesize.synthesize([SUB], out.evidence, empty_syn)
+    assert how == "rules" and len(claims) >= 1 and len(dropped) == 1

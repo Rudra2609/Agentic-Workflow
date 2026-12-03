@@ -19,6 +19,7 @@ import uuid
 from hmap.agents.coding.tools.runner import Runner
 from hmap.agents.coding.workspace import Workspace, work_root
 from hmap.agents.testing.sandbox import RunResult, Step, StepResult
+from hmap.agents.testing.sandbox.stages import APP_SMOKE
 from hmap.core.config import Settings
 
 NODE = "JS/TS projects run only in the Docker sandbox (the Node image)"
@@ -55,6 +56,8 @@ class LocalBackend:
             return ["python", "-m", "py_compile", *step.args]
         if step.kind == "imports":
             return ["python", ws.write_tool_file("hmap_import_check.py", IMPORT_CHECK), *step.args]
+        if step.kind == "app_smoke":
+            return ["python", ws.write_tool_file("hmap_app_smoke.py", APP_SMOKE), *step.args]
         if step.kind == "pytest":
             return ["python", "-m", "pytest", "-q", "--tb=short", "-rfE", f"--junitxml=.tmp/{step.name}.xml",
                     *step.args]

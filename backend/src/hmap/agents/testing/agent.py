@@ -43,7 +43,7 @@ from hmap.agents.testing.model import (
 from hmap.agents.testing.pipeline import PipelineResult, run_pipeline
 from hmap.agents.testing.sandbox import Backend, Step, choose
 from hmap.agents.testing.stages import View, is_test_file, node
-from hmap.agents.testing.stages.execution import parse_entrypoint
+from hmap.agents.testing.stages.execution import detect_entrypoint, parse_entrypoint
 from hmap.core.config import Settings
 from hmap.core.contracts import ArtifactRef, TaskAssign, TaskResult, TestReport
 from hmap.core.contracts.capabilities import TEST_RUN
@@ -160,32 +160,67 @@ class TestingAgent(BaseAgent):
         if supplied:
             trace.notes.append(f"{len(supplied)} acceptance test file(s) supplied with the step: "
                                f"{', '.join(sorted(supplied))}")
+        entrypoint = parse_entrypoint(task.inputs.get("entrypoint"))
+        long_running = bool(task.inputs.get("long_running"))
+        app_smoke: str | None = None
+        if not entrypoint and not node.is_js_project(files):
+            entrypoint, auto_long, app_smoke = detect_entrypoint(files)
+            long_running = long_running or auto_long
+            if entrypoint:
+                trace.notes.append(f"auto-detected entrypoint: {' '.join(entrypoint)}")
+            elif app_smoke:
+                trace.notes.append(f"auto-detected web app smoke target: {app_smoke}")
         view = View(files={**files, **supplied}, backend=backend.name, stage_timeout=settings.testing_stage_timeout_s,
-                    entrypoint=parse_entrypoint(task.inputs.get("entrypoint")),
+                    entrypoint=entrypoint, app_smoke=app_smoke,
                     sample_input=str(task.inputs["sample_input"])[:20_000] if task.inputs.get("sample_input") else None,
-                    long_running=bool(task.inputs.get("long_running")))
+                    long_running=long_running)
         if node.is_js_project(view.files):
             view.language, view.image = "js", settings.testing_image_node
         trace.language = view.language
         gen = testgen.Generated()
+        gen_int = testgen.Generated()
+        asked = bool(task.inputs.get("generate_tests"))
         needs_tests = _needs_tests_for_changes(view, changed_files)
-        if view.language == "python" and testgen.wanted(view, list(task.acceptance_criteria),
-                                                        asked=bool(task.inputs.get("generate_tests")) or needs_tests,
-                                                        enabled=settings.testing_generate):
-            await self._progress(ctx, trace, 15, "writing tests from the acceptance criteria")
-            # the pinned brief (29 Nov): tests follow the document's requirements, not only planning's criteria
-            gen = await testgen.generate(await ctx.llm_with_brief(), view, list(task.acceptance_criteria),
-                                         task.objective)
-            ctx.check_cancelled()
-            await testgen.gate(gen, view, backend, ctx.cancelled)
-            if gen.text:
-                view.files[testgen.GENERATED_FILE] = gen.text
-                view.deselect = gen.deselect
-            trace.model_calls += gen.model_calls
-            trace.tokens += gen.tokens
-            trace.generated = gen.summary()
-            if gen.note:
-                trace.notes.append(gen.note)
+        allow_unit = settings.testing_generate and (asked or needs_tests or not supplied)
+        # Skip automatic integration testgen when acceptance tests are supplied (unless generate_tests=True).
+        allow_int = settings.testing_generate and (asked or not supplied)
+        want_unit = view.language == "python" and testgen.wanted(view, list(task.acceptance_criteria),
+                                                                asked=asked or needs_tests, enabled=allow_unit)
+        want_int = view.language == "python" and testgen.integration_wanted(view, list(task.acceptance_criteria),
+                                                                            asked=asked, enabled=allow_int)
+        if want_unit or want_int:
+            llm_brief = await ctx.llm_with_brief()
+            if want_unit:
+                await self._progress(ctx, trace, 15, "writing tests from the acceptance criteria")
+                # the pinned brief (29 Nov): tests follow the document's requirements, not only planning's criteria
+                gen = await testgen.generate(llm_brief, view, list(task.acceptance_criteria), task.objective)
+                ctx.check_cancelled()
+                await testgen.gate(gen, view, backend, ctx.cancelled)
+                if gen.text:
+                    view.files[testgen.GENERATED_FILE] = gen.text
+                    view.deselect.extend(gen.deselect)
+                trace.model_calls += gen.model_calls
+                trace.tokens += gen.tokens
+                trace.generated = gen.summary()
+                if gen.note:
+                    trace.notes.append(gen.note)
+            if want_int:
+                await self._progress(ctx, trace, 22, "writing integration tests from the acceptance criteria")
+                gen_int = await testgen.generate_integration(llm_brief, view, list(task.acceptance_criteria),
+                                                             task.objective)
+                ctx.check_cancelled()
+                await testgen.gate(gen_int, view, backend, ctx.cancelled, filename=testgen.INTEGRATION_FILE)
+                if gen_int.text:
+                    view.files[testgen.INTEGRATION_FILE] = gen_int.text
+                    view.deselect.extend(gen_int.deselect)
+                trace.model_calls += gen_int.model_calls
+                trace.tokens += gen_int.tokens
+                if gen_int.kept or gen_int.dropped or gen_int.note:
+                    trace.generated = {**trace.generated, "integration": {
+                        "file": testgen.INTEGRATION_FILE if gen_int.kept else None,
+                        "kept": gen_int.kept, "dropped": gen_int.dropped, "note": gen_int.note}}
+                if gen_int.note and gen_int.note not in trace.notes:
+                    trace.notes.append(gen_int.note)
         ctx.check_cancelled()
         await self._progress(ctx, trace, 30, f"running the stages in the {backend.name} sandbox")
         result = await run_pipeline(view, backend, cancelled=ctx.cancelled)
@@ -208,10 +243,11 @@ class TestingAgent(BaseAgent):
         outcome = "partial" if result.error else "success"
         if result.error:
             trace.notes.append(f"the sandbox failed: {result.error}")
-        return await self._finish(task, ctx, trace, result, gen, started, outcome=outcome)
+        return await self._finish(task, ctx, trace, result, gen, started, outcome=outcome, gen_int=gen_int)
 
     async def _finish(self, task: TaskAssign, ctx: AgentContext, trace: TestingTrace, result: PipelineResult | None,
-                      gen: testgen.Generated | None, started: float, *, outcome: str) -> TaskResult:
+                      gen: testgen.Generated | None, started: float, *, outcome: str,
+                      gen_int: testgen.Generated | None = None) -> TaskResult:
         pid = ctx.project_id
         refs: list[ArtifactRef] = []
         log_ref = None
@@ -236,16 +272,22 @@ class TestingAgent(BaseAgent):
         refs.append(rep_ref)
         if log_ref is not None:
             refs.append(log_ref)
-        if gen is not None and gen.text:
-            refs.append(await ctx.artifacts.put(gen.text.encode(), project_id=pid, artifact_type=GENERATED_TYPE,
-                                                media_type="text/x-python", created_by=ctx.agent_id,
-                                                artifact_id=generated_id(task.task_id)))
+        gen_parts = [g.text for g in (gen, gen_int) if g is not None and g.text]
+        if gen_parts:
+            refs.append(await ctx.artifacts.put("\n\n".join(gen_parts).encode(), project_id=pid,
+                                                artifact_type=GENERATED_TYPE, media_type="text/x-python",
+                                                created_by=ctx.agent_id, artifact_id=generated_id(task.task_id)))
         trace.status = "done"
         trace.seconds = round(time.monotonic() - started, 3)
         refs.append(await ctx.put_json(trace, artifact_type=TRACE_TYPE, artifact_id=trace_id(task.task_id)))
         counted = [f for f in trace.failures if f.category != "LINT" and not f.flaky]
+        lint_n = sum(1 for f in trace.failures if f.category == "LINT")
+        skipped = [s.name for s in trace.stages if s.status == "skipped"]
+        extra = [*([f"{lint_n} lint"] if lint_n else []),
+                 *(["skipped: " + ", ".join(skipped)] if skipped else [])]
         summary = (f"{'passed' if trace.passed else 'failed'}: {len(counted)} failures, "
-                   f"{sum(s.tests for s in trace.stages)} tests ({trace.backend})")
+                   f"{sum(s.tests for s in trace.stages)} tests ({trace.backend})"
+                   + (f" [{'; '.join(extra)}]" if extra else ""))
         log.info("testing done", task_id=task.task_id, passed=trace.passed, failures=len(counted),
                  backend=trace.backend, seconds=trace.seconds)
         return ctx.result(refs, summary=summary, outcome=outcome,
@@ -261,7 +303,14 @@ class TestingAgent(BaseAgent):
         if mode == "auto" and settings.llm_mode != "live":
             mode = "offline"
         audit, found = await deps.audit(view.files, mode)
-        trace.dependencies = audit.as_dict()
+        dep_info = audit.as_dict()
+        if view.language == "python":
+            undeclared = deps.undeclared_imports(view.files)
+            if undeclared:
+                dep_info["undeclared"] = undeclared
+                trace.notes.append("undeclared third-party imports (missing from requirements/pyproject): "
+                                   + ", ".join(undeclared[:10]))
+        trace.dependencies = dep_info
         if found:
             result.failures.extend(found)
             sec = result.stages["security"]

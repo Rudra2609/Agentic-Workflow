@@ -53,14 +53,23 @@ async def build_brief(task: TaskAssign, ctx: AgentContext) -> ResearchBrief:
     raw = task.inputs.get("research_questions") or []
     questions = [str(q).strip() for q in raw if str(q).strip()][:MAX_QUESTIONS] or [task.objective.strip()]
     scope = task.objective.strip()
-    rs_ref = await _latest(ctx, "requirement-set")
-    if rs_ref is not None:
-        try:
-            rs = json.loads(await ctx.artifacts.get(rs_ref, project_id=ctx.project_id))
-            reqs = [str(r.get("text", "")) for r in rs.get("requirements", [])[:6]]
+    brief = await ctx.brief()
+    if brief is not None:
+        wanted = {str(x) for x in (task.inputs.get("requirement_ids") or [])}
+        mine = [r for r in brief.requirements if not wanted or r.id in wanted] or list(brief.requirements)
+        reqs = [r.text for r in (mine if wanted else mine[:6])]
+        if reqs:
             scope = (scope + " | Project requirements: " + "; ".join(reqs))[:900]
-        except Exception:  # scope is context only
-            pass
+    else:
+        rs_ref = await _latest(ctx, "requirement-set")
+        if rs_ref is not None:
+            try:
+                rs = json.loads(await ctx.artifacts.get(rs_ref, project_id=ctx.project_id))
+                reqs = [str(r.get("text", "")) for r in rs.get("requirements", [])[:6]]
+                if reqs:
+                    scope = (scope + " | Project requirements: " + "; ".join(reqs))[:900]
+            except Exception:  # scope is context only
+                pass
     budget = ResearchBudget.model_validate(task.inputs.get("budget") or {})
     follow = task.inputs.get("follow_up_of")
     return ResearchBrief(task_id=task.task_id, questions=questions, scope=scope,
@@ -154,7 +163,8 @@ class ResearchAgent(BaseAgent):
 
         trace = ResearchTrace(task_id=task.task_id, project_id=ctx.project_id, mode=mode,
                               providers=[p.name for p in providers])
-        deps = pipeline.ResearchDeps(llm=ctx.llm, providers=providers, fetcher=fetcher, index=index,
+        llm = await ctx.llm_with_brief(max_chars=800)
+        deps = pipeline.ResearchDeps(llm=llm, providers=providers, fetcher=fetcher, index=index,
                                      project_id=ctx.project_id, mode=mode, progress=progress,
                                      check_cancelled=ctx.check_cancelled)
         try:

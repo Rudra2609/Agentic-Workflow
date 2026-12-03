@@ -86,3 +86,42 @@ async def test_failure_injection_is_honoured(agent: ResearchAgent) -> None:
     report = json.loads(await store.get(next(r for r in await store.list("P-R") if r.artifact_type ==
                                              "research-report"), project_id="P-R"))
     assert report["task_id"] == task.task_id
+
+
+async def test_build_brief_uses_pinned_project_brief_and_selected_requirements() -> None:
+    from hmap.agents.research.agent import build_brief
+    from hmap.core.brief import brief_content, brief_context_id
+    from hmap.core.brief import build_brief as build_project_brief
+    from hmap.core.contracts.domain import Constraint, Requirement, SourceRef
+    from hmap.core.contracts.examples import REQUIREMENT_SET
+
+    reqs = [
+        Requirement(id=f"R{i}", text=f"Requirement number {i}",
+                    source_ref=SourceRef(doc_id="DOC-1", page=1))
+        for i in range(1, 12)
+    ]
+    rs = REQUIREMENT_SET.model_copy(update={
+        "project_id": "P-R",
+        "requirements": reqs,
+        "constraints": [Constraint(id="C1", text="Use PostgreSQL", kind="technology")],
+    })
+    project_brief = build_project_brief(rs)
+    ctx_store = InMemoryContextStore()
+    ref = await ctx_store.create("P-R", brief_content(project_brief), author="manager",
+                                 context_id=brief_context_id("P-R"))
+    task = _task(requirement_ids=["R10", "R11"]).model_copy(update={"context_refs": [ref]})
+    ctx = AgentContext(task=task, agent_id="research-1", llm=FakeLLM(default=None),
+                       artifacts=InMemoryArtifactStore(), context=ctx_store, logger=None)
+    rb = await build_brief(task, ctx)
+    assert "Requirement number 10" in rb.scope
+    assert "Requirement number 11" in rb.scope
+    assert "Requirement number 1;" not in rb.scope
+
+    unfiltered = _task().model_copy(update={"context_refs": [ref]})
+    unfiltered_ctx = AgentContext(task=unfiltered, agent_id="research-1", llm=FakeLLM(default=None),
+                                  artifacts=InMemoryArtifactStore(), context=ctx_store, logger=None)
+    rb_all = await build_brief(unfiltered, unfiltered_ctx)
+    assert rb_all.scope == (
+        "research | Project requirements: "
+        + "; ".join(f"Requirement number {i}" for i in range(1, 7))
+    )[:900]

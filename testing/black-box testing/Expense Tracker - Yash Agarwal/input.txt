@@ -1,0 +1,70 @@
+Personal Expense Tracker
+
+Build a working web app for a student who wants to see where their money
+goes and stay within a monthly budget. For example, after buying lunch on
+campus and paying for a bus ride, I want to record both expenses quickly
+and see how much I have left for food and transport this month.
+
+1. Record and manage expenses
+
+- Provide a form with an expense date, amount in Indian rupees (INR),
+  category, and an optional note. Start the date field at today's local
+  date. Allow past dates so users can enter receipts later.
+- Offer these categories: Food, Transport, Shopping, Bills, and Other.
+- Require a valid date, a category, and an amount greater than zero with
+  at most two decimal places. Reject future dates. Show a clear message
+  near the invalid field and keep the other entries so the user can
+  correct them.
+- Show saved expenses with their date, amount, category, and note. Let
+  users edit expenses and ask for confirmation before deleting them.
+  Cancelling deletion should leave the expense in the list.
+- Save expenses across page refreshes. A single-user app with local
+  storage is sufficient.
+
+2. Set monthly budgets
+
+- Let users set and update a spending limit for each category in each
+  calendar month. A budget must be a positive amount in INR with at most
+  two decimal places. Save budgets across page refreshes.
+- Show the limit, amount spent, and amount remaining for each budget.
+  Count only expenses in that category and month. Show when the budget
+  is exactly reached and how much the user is over when they exceed it.
+  Leave categories without a budget marked as "No budget set."
+- Recalculate the budget display immediately after an expense is added,
+  edited, or deleted, or when a budget is changed.
+
+3. See spending and get simple insights
+
+- Open the dashboard on the current month and let the user switch to
+  another month. Use the selected month for the dashboard, expense list,
+  and budget view.
+- Show total spending for that month, a chart of spending by category,
+  and a second chart showing spending by date. Include readable labels
+  and numeric values so users can understand the charts without relying
+  on colour alone.
+- Show the highest-spending category or all tied categories. For each
+  budget that has been exceeded, show a short, factual suggestion, such
+  as "Food is Rs. 80.00 over budget this month. Review your Food expenses."
+  Base insights on saved data and update them when that data changes.
+- When a month has no expenses, show a total of Rs. 0.00 and a message
+  explaining that there are no expenses to chart for that month.
+
+4. Example for checking the app
+
+- Start with an empty app. Select a past month and set its Food budget
+  to Rs. 500.00. Enter Food expenses of Rs. 120.50 and Rs. 79.50 on the
+  5th, and a Transport expense of Rs. 60.00 on the 12th of that month.
+- The dashboard should show Rs. 260.00 total, with Rs. 200.00 for Food
+  and Rs. 60.00 for Transport. The spending-by-date chart should show
+  Rs. 200.00 on the 5th and Rs. 60.00 on the 12th. Food should have
+  Rs. 300.00 remaining and be the highest-spending category.
+- Change the Food expense of Rs. 120.50 to Rs. 420.50. The Food total
+  should now be exactly Rs. 500.00. Change it to Rs. 500.50 and Food
+  should show Rs. 80.00 over budget.
+- Enter a Food expense in a different month. It should appear in that
+  month and leave the first month's figures unchanged.
+
+Deliver the complete runnable source code and a short README with the
+local setup and start commands. The app should work in a desktop browser
+without bank connections, paid APIs, or API keys. Start with an empty
+expense list so a user can enter their own data.

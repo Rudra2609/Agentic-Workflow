@@ -92,23 +92,41 @@ async def test_agent_keeps_folders_and_names_typed_requests() -> None:
     assert document_name("a", "application/pdf", {"name": "x.pdf"}, only_one=False, index=2) == "x.pdf"
 
 
+
 async def test_redelivered_task_does_no_model_work_twice() -> None:
-    """Item 2.8 "idempotent on redelivery": the runtime's inbox drops exact duplicates; if the same task still runs
-    again (e.g. after a crash before the ack), the agent answers from its cache: same set, no new model calls."""
-    sentence = f"The kiosk must print a receipt for order {new_task_id()}."  # unique: nothing cached yet
+    """Redelivery must reuse existing artifacts without repeating model work."""
+    sentence = f"The kiosk must print a receipt for order {new_task_id()}."
     fake = FakeLLM().on_schema(ChunkExtraction, ChunkExtraction(items=[
         ExtractedItem(kind="requirement", text=sentence, quote=sentence)]))
-    first, ctx, _ = await _run_agent([("brief.md", f"# Kiosk\n\n- {sentence}\n".encode(), "text/markdown", None)],
-                                     llm=fake)
+
+    first, ctx, _ = await _run_agent(
+        [("brief.md", f"# Kiosk\n\n- {sentence}\n".encode(), "text/markdown", None)],
+        llm=fake
+    )
+
     calls = len(fake.calls)
-    again, ctx2, _ = await _run_agent([], llm=fake, task=ctx.task, store=ctx.artifacts)
+    refs_before = await ctx.artifacts.list(PROJECT)
+
+    again, ctx2, _ = await _run_agent(
+        [], llm=fake, task=ctx.task, store=ctx.artifacts
+    )
+
+    refs_after = await ctx.artifacts.list(PROJECT)
+
+    # Redelivery must reuse the original artifact references.
+    assert again.artifact_refs == first.artifact_refs
+    assert len(refs_after) == len(refs_before)
     assert len(fake.calls) == calls == 1
+
     rs1 = await ctx.get_json(first.artifact_refs[0], RequirementSet)
     rs2 = await ctx2.get_json(again.artifact_refs[0], RequirementSet)
-    assert rs1 == rs2 and rs1.requirements[0].text == sentence
+    assert rs1 == rs2
+    assert rs1.requirements[0].text == sentence
+
     model1 = await ctx.get_json(first.artifact_refs[1], DocumentModel)
     model2 = await ctx2.get_json(again.artifact_refs[1], DocumentModel)
-    assert model1.extraction.answered_by == {"fake:fake": 1} and model2.extraction.answered_by == {"memory": 1}
+    assert model1 == model2
+    assert model1.extraction.answered_by == {"fake:fake": 1}
 
 
 async def test_replayed_answers_name_the_recorded_model() -> None:

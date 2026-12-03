@@ -44,6 +44,35 @@ for name in sys.argv[1:]:
 sys.exit(1 if bad else 0)
 '''
 
+APP_SMOKE = '''import importlib, sys, traceback
+sys.path.insert(0, ".")
+target = sys.argv[1]
+mod_name, _, attr = target.partition(":")
+try:
+    mod = importlib.import_module(mod_name)
+    obj = getattr(mod, attr[:-2])() if attr.endswith("()") else getattr(mod, attr)
+    if hasattr(obj, "test_client"):
+        with obj.test_client() as client:
+            resp = client.get("/")
+            print(f"GET / -> {resp.status_code}")
+            if resp.status_code >= 500:
+                sys.exit(1)
+    else:
+        try:
+            from starlette.testclient import TestClient
+        except ImportError:
+            TestClient = None
+        if TestClient is not None and callable(obj):
+            with TestClient(obj) as client:
+                resp = client.get("/")
+                print(f"GET / -> {resp.status_code}")
+                if resp.status_code >= 500:
+                    sys.exit(1)
+except BaseException:
+    traceback.print_exc(limit=-8)
+    sys.exit(1)
+'''
+
 
 def cap(text: str, limit: int = STEP_OUTPUT_CAP) -> str:
     return text if len(text) <= limit else text[: limit // 2] + "\n...[output cut]...\n" + text[-limit // 2:]
@@ -64,6 +93,10 @@ def command(step: dict[str, Any]) -> list[str]:
         with open(f"{OUT}/import_check.py", "w", encoding="utf-8") as fh:
             fh.write(IMPORT_CHECK)
         return [py, f"{OUT}/import_check.py", *args]
+    if kind == "app_smoke":
+        with open(f"{OUT}/app_smoke.py", "w", encoding="utf-8") as fh:
+            fh.write(APP_SMOKE)
+        return [py, f"{OUT}/app_smoke.py", *args]
     if kind == "pytest":
         base = ["-m", "pytest", "-q", "-p", "no:cacheprovider", "--tb=short", "-rfE", f"--junitxml={OUT}/{name}.xml",
                 *args]
