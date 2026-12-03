@@ -29,26 +29,27 @@ NAME_MSG = "Don't include your name or email address in the password."
 
 
 def test_password_length_boundaries() -> None:
-    assert sec.password_problem("abcdefghi") is not None            # 9 characters: too short
-    assert sec.password_problem("abcdefghij") is None               # exactly 10: allowed
-    assert sec.password_problem("abcd" * 64) is None                # exactly 256: allowed
-    assert sec.password_problem("abcd" * 64 + "e") == "Use at most 256 characters."
+    assert sec.password_problem("Abcdefg9!") is not None             # 9 characters: too short
+    assert sec.password_problem("Abcdefg10!") is None                # exactly 10: allowed
+    assert sec.password_problem("Ab1!" * 64) is None                 # exactly 256: allowed
+    assert sec.password_problem("Ab1!" * 64 + "e") == "Use at most 256 characters."
 
 
 def test_password_distinct_character_boundary() -> None:
-    assert sec.password_problem("abcabcabca") == "Use a less repetitive password."   # 3 distinct
-    assert sec.password_problem("abcdabcdab") is None                                 # exactly 4 distinct
+    assert sec.password_problem("Aa1!Aa1!Aa") == "Use a less repetitive password."   # 3 distinct (case-folded)
+    assert sec.password_problem("Ab1!Ab1!Ab") is None                                 # exactly 4 distinct
 
 
 def test_password_name_and_email_boundaries() -> None:
-    assert sec.password_problem("x-tirt-lantern", email="tirt@example.test") == NAME_MSG    # 4-letter local part
-    assert sec.password_problem("x-sam-lantern-1", email="sam@example.test") is None         # 3 letters: ignored
-    assert sec.password_problem("x-ravi-lantern", name="Ravi") == NAME_MSG                   # 4-letter name
-    assert sec.password_problem("x-xxxx-lantern-7") is None        # no email / name given: nothing to compare
+    assert sec.password_problem("X-tirt-lantern1", email="tirt@example.test") == NAME_MSG   # 4-letter local part
+    assert sec.password_problem("X-sam-lantern-1", email="sam@example.test") is None         # 3 letters: ignored
+    assert sec.password_problem("X-ravi-lantern1", name="Ravi") == NAME_MSG                  # 4-letter name
+    assert sec.password_problem("X-xxxx-lantern-7") is None        # no email / name given: nothing to compare
 
 
-@pytest.mark.parametrize("common", ["password123", "1234567890", "qwertyuiop", "letmein123", "iloveyou12",
-                                    "QWERTYUIOP", "LetMeIn123"])
+@pytest.mark.parametrize("common", ["Password123!", "Password@123", "P@ssw0rd123",
+                                    "Welcome123!", "Qwerty123!", "Admin@12345", "LetMeIn123!", "ILoveYou12!",
+                                    "Abc@123456", "Test@12345"])
 def test_every_common_password_is_refused_in_any_case(common: str) -> None:
     assert sec.password_problem(common) == "This password is too common."
 
@@ -169,3 +170,13 @@ def test_confidence_is_not_clamped_for_booleans_and_extra_keys_are_ignored() -> 
     assert parsed.model_dump(by_alias=True)["ok"]["confidence"] == 1.0
     with pytest.raises(cls.LLMConfigError, match=r"^classify needs at least one question$"):
         cls.build_schema([])
+
+
+@pytest.mark.parametrize(("password", "missing"), [
+    ("Abcdefghij!", "number"), ("abcdefgh1!", "uppercase letter"), ("ABCDEFGH1!", "lowercase letter"),
+    ("Abcdefgh12", "special character"),
+])
+def test_each_character_rule_is_enforced_on_its_own(password: str, missing: str) -> None:
+    """Each password has everything except one kind of character (3 Dec rules)."""
+    problem = sec.password_problem(password)
+    assert problem is not None and missing in problem

@@ -24,7 +24,7 @@ How each criterion was verified:
 
 | # | Acceptance criterion | Verified by | Result |
 |---|---|---|---|
-| 1 | I can sign up with my name, email and a password of 10 or more characters | GUI-02, ST-02 | Pass |
+| 1 | I can sign up with my name, email and a password of 10 or more characters with a number, an uppercase letter, a lowercase letter and a special character; a live checklist shows which rules are met | GUI-02, ST-02, ST-32…35 | Pass |
 | 2 | A weak password (too short, contains my name, too common) is refused with a clear reason | GUI-03, ST-01/05/06 | Pass |
 | 3 | I can sign in and sign out | GUI-01, GUI-12, ST-16 | Pass |
 | 4 | Nobody else can open my projects | ST-15 | Pass |

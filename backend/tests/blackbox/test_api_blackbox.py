@@ -46,12 +46,16 @@ def new_project(c: TestClient, name: str = "Black-box project") -> str:
 
 
 @pytest.mark.parametrize(("case", "password", "expected"), [
-    ("ST-01 9 characters (below minimum)", "abcdefgh9", 400),
-    ("ST-02 10 characters (on minimum)", "abcdefgh10", 201),
-    ("ST-03 256 characters (on maximum)", "abcd" * 64, 201),
-    ("ST-04 257 characters (above maximum)", "abcd" * 64 + "e", 422),
-    ("ST-05 contains the email name", "newbie-lantern-1", 400),
-    ("ST-06 a common password", "password123", 400),
+    ("ST-01 9 characters (below minimum)", "Abcdefg9!", 400),
+    ("ST-02 10 characters (on minimum)", "Abcdefg10!", 201),
+    ("ST-03 256 characters (on maximum)", "Ab1!" * 64, 201),
+    ("ST-04 257 characters (above maximum)", "Ab1!" * 64 + "e", 422),
+    ("ST-05 contains the email name", "Newbie-lantern-1", 400),
+    ("ST-06 a common password", "Password123!", 400),
+    ("ST-32 no number", "Abcdefghij!", 400),
+    ("ST-33 no uppercase letter", "abcdefgh1!", 400),
+    ("ST-34 no lowercase letter", "ABCDEFGH1!", 400),
+    ("ST-35 no special character", "Abcdefgh12", 400),
 ])
 def test_register_password_rules(app_client: TestClient, case: str, password: str, expected: int) -> None:
     assert register(app_client, "newbie@example.test", password) == expected, case

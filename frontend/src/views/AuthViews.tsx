@@ -5,11 +5,12 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 
+import { PasswordChecklist } from "@/components/PasswordChecklist";
 import { Button, Field, InlineError, cx, inputClass } from "@/components/ui";
 import { api, isApiError } from "@/lib/api";
 import { safeNext } from "@/lib/auth";
+import { firstPasswordProblem } from "@/lib/password";
 
-const MIN_PASSWORD = 10;
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
 
 type Errors = Partial<Record<"name" | "email" | "password" | "confirm" | "form", string>>;
@@ -169,6 +170,11 @@ export function LoginView() {
           Create an account
         </Link>
       </p>
+      <p className="mt-2 text-sm text-fg-2">
+        <Link href="/help" className="text-accent-ink hover:underline">
+          Help and password rules
+        </Link>
+      </p>
     </>
   );
 }
@@ -186,14 +192,15 @@ export function RegisterView() {
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
-  const ids = { name: useId(), email: useId(), password: useId(), confirm: useId() };
+  const ids = { name: useId(), email: useId(), password: useId(), confirm: useId(), rules: useId() };
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     const v: Errors = {};
     if (!name.trim()) v.name = "Enter your name.";
     if (!EMAIL.test(email.trim())) v.email = "Enter a valid email address.";
-    if (password.length < MIN_PASSWORD) v.password = `Use at least ${MIN_PASSWORD} characters.`;
+    const weak = firstPasswordProblem(password);
+    if (weak) v.password = weak;
     if (confirm !== password) v.confirm = "The passwords don't match.";
     setErrors(v);
     if (Object.keys(v).length) return;
@@ -238,11 +245,12 @@ export function RegisterView() {
             <input id={ids.email} type="email" className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" aria-describedby={describedBy} aria-invalid={invalid} maxLength={254} required />
           )}
         </Field>
-        <Field label="Password" htmlFor={ids.password} error={errors.password} hint={`At least ${MIN_PASSWORD} characters. A short phrase works well.`}>
+        <Field label="Password" htmlFor={ids.password} error={errors.password}>
           {({ describedBy, invalid }) => (
-            <PasswordInput id={ids.password} value={password} onChange={setPassword} autoComplete="new-password" describedBy={describedBy} invalid={invalid} />
+            <PasswordInput id={ids.password} value={password} onChange={setPassword} autoComplete="new-password" describedBy={cx(describedBy, ids.rules)} invalid={invalid} />
           )}
         </Field>
+        <PasswordChecklist password={password} id={ids.rules} />
         <Field label="Confirm password" htmlFor={ids.confirm} error={errors.confirm}>
           {({ describedBy, invalid }) => (
             <PasswordInput id={ids.confirm} value={confirm} onChange={setConfirm} autoComplete="new-password" describedBy={describedBy} invalid={invalid} />
@@ -257,6 +265,11 @@ export function RegisterView() {
         Already have an account?{" "}
         <Link href="/login" className="font-medium text-accent-ink hover:underline">
           Sign in
+        </Link>
+      </p>
+      <p className="mt-2 text-sm text-fg-2">
+        <Link href="/help" className="text-accent-ink hover:underline">
+          Help and password rules
         </Link>
       </p>
     </>
@@ -335,7 +348,7 @@ export function ResetPasswordView() {
   const [confirm, setConfirm] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
-  const ids = { password: useId(), confirm: useId() };
+  const ids = { password: useId(), confirm: useId(), rules: useId() };
 
   useEffect(() => {
     // The token is in the URL fragment (#token=…), which browsers never send to a server. Remove it from the address bar.
@@ -348,7 +361,8 @@ export function ResetPasswordView() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     const v: Errors = {};
-    if (password.length < MIN_PASSWORD) v.password = `Use at least ${MIN_PASSWORD} characters.`;
+    const weak = firstPasswordProblem(password);
+    if (weak) v.password = weak;
     if (confirm !== password) v.confirm = "The passwords don't match.";
     setErrors(v);
     if (Object.keys(v).length || !token) return;
@@ -376,11 +390,12 @@ export function ResetPasswordView() {
     <>
       <Header title="Choose a new password" subtitle="You'll be signed out everywhere and can sign in with the new password." />
       <form onSubmit={submit} noValidate className="space-y-4">
-        <Field label="New password" htmlFor={ids.password} error={errors.password} hint={`At least ${MIN_PASSWORD} characters.`}>
+        <Field label="New password" htmlFor={ids.password} error={errors.password}>
           {({ describedBy, invalid }) => (
-            <PasswordInput id={ids.password} value={password} onChange={setPassword} autoComplete="new-password" describedBy={describedBy} invalid={invalid} />
+            <PasswordInput id={ids.password} value={password} onChange={setPassword} autoComplete="new-password" describedBy={cx(describedBy, ids.rules)} invalid={invalid} />
           )}
         </Field>
+        <PasswordChecklist password={password} id={ids.rules} />
         <Field label="Confirm new password" htmlFor={ids.confirm} error={errors.confirm}>
           {({ describedBy, invalid }) => (
             <PasswordInput id={ids.confirm} value={confirm} onChange={setConfirm} autoComplete="new-password" describedBy={describedBy} invalid={invalid} />

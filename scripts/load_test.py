@@ -28,7 +28,7 @@ from typing import Any
 import httpx
 
 EMAIL = "loadtest@example.test"
-PASSWORD = "quiet-harbor-lantern-7731"
+PASSWORD = "Quiet-harbor-lantern-7731"
 
 
 def pct(values: list[float], p: float) -> float:

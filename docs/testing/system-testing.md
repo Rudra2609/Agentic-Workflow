@@ -31,12 +31,12 @@ Expected codes: `201` created · `204` no content · `400` rejected by a rule ·
 
 | ID | Technique | Input | Expected | Actual | Result |
 |---|---|---|---|---|---|
-| ST-01 | BVA | Sign up with a 9-character password | 400 "at least 10 characters" | 400 | Pass |
-| ST-02 | BVA | Sign up with a 10-character password | 201 account created | 201 | Pass |
+| ST-01 | BVA | Sign up with a 9-character password (`Abcdefg9!`) | 400 "at least 10 characters" | 400 | Pass |
+| ST-02 | BVA | Sign up with a 10-character password that meets the character rules (`Abcdefg10!`) | 201 account created | 201 | Pass |
 | ST-03 | BVA | 256-character password | 201 | 201 | Pass |
 | ST-04 | BVA | 257-character password | 422 | 422 | Pass |
-| ST-05 | EP | Password contains the email name (`newbie@…` / `newbie-lantern-1`) | 400 | 400 | Pass |
-| ST-06 | EP | Common password `password123` | 400 | 400 | Pass |
+| ST-05 | EP | Password contains the email name (`newbie@…` / `Newbie-lantern-1`) | 400 | 400 | Pass |
+| ST-06 | EP | Common password `Password123!` (meets the character rules) | 400 | 400 | Pass |
 | ST-07 | EP | Valid email | 201 | 201 | Pass |
 | ST-08 | EP | Email without `@` | 400 | 400 | Pass |
 | ST-09 | EP | Email without a domain dot (`user@localhost`) | 400 | 400 | Pass |
@@ -73,7 +73,16 @@ Expected codes: `201` created · `204` no content · `400` rejected by a rule ·
 | ST-30 | BVA | 20 files / 21 files in one upload | 201 / 400 | 201 / 400 | Pass |
 | ST-31 | Error guessing | Folder path `../../etc/passwd.txt` | Stored without `..` (no path escape) | No `..` in the stored path | Pass |
 
-**Result: 31 / 31 pass.**
+**Character rules (added 3 Dec 2026, team decision: at least one number, uppercase letter, lowercase letter and special character):**
+
+| ID | Technique | Input | Expected | Actual | Result |
+|---|---|---|---|---|---|
+| ST-32 | EP | No number (`Abcdefghij!`) | 400 "Include at least one number." | 400 | Pass |
+| ST-33 | EP | No uppercase letter (`abcdefgh1!`) | 400 | 400 | Pass |
+| ST-34 | EP | No lowercase letter (`ABCDEFGH1!`) | 400 | 400 | Pass |
+| ST-35 | EP | No special character (`Abcdefgh12`) | 400 | 400 | Pass |
+
+**Result: 35 / 35 pass.**
 
 ## 3. End-to-end scenarios (whole platform)
 

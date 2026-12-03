@@ -57,7 +57,7 @@ def test_write_requests_are_rate_limited(client: TestClient) -> None:
     assert client.get("/api/projects").status_code == 200                      # reads are not limited
     other = second_client(client)
     signed_up = other.post("/api/auth/register", json={"name": "B", "email": "b-rl@example.test",
-                                                       "password": "correct horse battery staple"})
+                                                       "password": "Correct horse battery staple 9!"})
     assert signed_up.status_code == 201                                        # another client has its own bucket
 
 

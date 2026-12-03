@@ -61,7 +61,7 @@ def main() -> None:
         demo.call("POST", "/auth/login", {"email": os.environ["HMAP_DEMO_EMAIL"],
                                           "password": os.environ["HMAP_DEMO_PASSWORD"]})
     else:
-        demo.sign_up("Sprint 6 demo", f"sprint6-demo-{secrets.token_hex(4)}@example.test", secrets.token_urlsafe(16))
+        demo.sign_up("Sprint 6 demo", f"sprint6-demo-{secrets.token_hex(4)}@example.test", secrets.token_urlsafe(16) + "-Aa1")
     caps = {c["capability"]: c["status"] for c in demo.call("GET", "/agents/capabilities")}  # type: ignore[union-attr]
     for cap in ("document.extract", "plan.generate", "research.run", "verify.claims"):
         check(caps.get(cap) == "real", f"{cap} is served by a real agent")

@@ -55,7 +55,7 @@ def main() -> None:
             time.sleep(0.3)
     else:
         raise SystemExit(f"FAIL: API not reachable at {API}")
-    sign_up("Demo user", f"demo-{secrets.token_hex(4)}@example.test", secrets.token_urlsafe(16))
+    sign_up("Demo user", f"demo-{secrets.token_hex(4)}@example.test", secrets.token_urlsafe(16) + "-Aa1")
     agents = wait("/agents", lambda a: len(a) >= 9, "9 stub agents to register")
     print(f"1. {len(agents)} agents registered: " + ", ".join(sorted({c for a in agents for c in a['capabilities']})))
     pid = call("POST", "/projects", {"name": "TCP chat (demo)"})["project_id"]  # type: ignore[index]

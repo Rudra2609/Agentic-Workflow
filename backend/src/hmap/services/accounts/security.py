@@ -62,20 +62,51 @@ def needs_rehash(stored: str) -> bool:
 DUMMY_HASH = hash_password(secrets.token_urlsafe(16))
 
 
+PASSWORD_RULES = (  # (rule id, label) in the order they are checked; the sign-up checklist shows the same list
+    ("length", f"At least {MIN_PASSWORD_LENGTH} characters"),
+    ("max_length", f"No more than {MAX_PASSWORD_LENGTH} characters"),
+    ("number", "At least one number"),
+    ("upper", "At least one uppercase letter"),
+    ("lower", "At least one lowercase letter"),
+    ("special", "At least one special character"),
+)
+
+
+# Compared case-insensitively. Only passwords that pass the character rules above are worth listing: the old list
+# ("password123", "qwertyuiop", ...) is now refused earlier for a missing uppercase letter or special character.
+COMMON_PASSWORDS = frozenset({
+    "password123!", "password@123", "p@ssw0rd123", "p@ssword123", "welcome123!", "welcome@123", "qwerty123!",
+    "qwerty@123", "admin@12345", "letmein123!", "iloveyou12!", "abc@123456", "test@12345",
+})
+
+
+def _is_special(char: str) -> bool:
+    return not char.isalnum() and not char.isspace()
+
+
 def password_problem(password: str, *, email: str = "", name: str = "") -> str | None:
-    """A human-readable reason the password is too weak, or None. Length first (NIST SP 800-63B), plus a few
-    obvious cases; no arbitrary composition rules."""
+    """A human-readable reason the password is too weak, or None. Length first (NIST SP 800-63B), then one number,
+    one uppercase letter, one lowercase letter and one special character (team decision, 3 Dec 2026), then a few
+    obvious cases."""
     if len(password) < MIN_PASSWORD_LENGTH:
         return f"Use at least {MIN_PASSWORD_LENGTH} characters."
     if len(password) > MAX_PASSWORD_LENGTH:
         return f"Use at most {MAX_PASSWORD_LENGTH} characters."
+    if not any(c.isdigit() for c in password):
+        return "Include at least one number."
+    if not any(c.isupper() for c in password):
+        return "Include at least one uppercase letter."
+    if not any(c.islower() for c in password):
+        return "Include at least one lowercase letter."
+    if not any(_is_special(c) for c in password):
+        return "Include at least one special character (for example ! ? # - _)."
     lowered = password.lower()
     if len(set(lowered)) < 4:
         return "Use a less repetitive password."
     local = email.split("@")[0].lower()
     if (local and len(local) >= 4 and local in lowered) or (name and len(name) >= 4 and name.lower() in lowered):
         return "Don't include your name or email address in the password."
-    if lowered in {"password123", "1234567890", "qwertyuiop", "letmein123", "iloveyou12"}:
+    if lowered in COMMON_PASSWORDS:
         return "This password is too common."
     return None
 

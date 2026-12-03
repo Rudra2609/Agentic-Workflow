@@ -68,7 +68,7 @@ def one_round(n: int) -> bool:
 def main() -> None:
     rounds = int(sys.argv[1]) if len(sys.argv) > 1 else 3
     demo.API = "http://127.0.0.1:8000/api"
-    demo.sign_up("Chaos demo", f"chaos-{secrets.token_hex(4)}@example.test", secrets.token_urlsafe(16))
+    demo.sign_up("Chaos demo", f"chaos-{secrets.token_hex(4)}@example.test", secrets.token_urlsafe(16) + "-Aa1")
     results = [one_round(n) for n in range(1, rounds + 1)]
     passed = sum(results)
     print(f"\nCHAOS: {passed}/{rounds} rounds recovered. Operations page: http://127.0.0.1:3000/features/ops "
