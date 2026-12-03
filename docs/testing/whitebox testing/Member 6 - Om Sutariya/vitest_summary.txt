@@ -1,0 +1,147 @@
+Command exited with code 0.
+
+Command output:
+operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try 
+again.
+ 
+operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try 
+again.
+ 
+
+> hmap-frontend@0.1.0 test:coverage
+> vitest run --coverage
+
+
+ RUN  v4.1.12 C:/Users/OM SUTARIYA/OneDrive/Desktop/hMap/frontend
+      Coverage enabled with v8
+
+ ✓ tests/format.whitebox.test.ts (3 tests) 33ms
+ ✓ tests/config.test.ts (4 tests) 32ms
+ ✓ src/features/verify/logic.test.ts (5 tests) 24ms
+ ✓ src/features/planning/logic.test.ts (10 tests) 30ms
+ ✓ tests/genFeatures.test.ts (6 tests) 137ms
+ ✓ src/features/review/logic.test.ts (4 tests) 19ms
+ ✓ src/features/refine/logic.test.ts (6 tests) 12ms
+ ✓ tests/documents.test.ts (9 tests) 14ms
+ ✓ tests/plain.test.ts (48 tests) 19ms
+ ✓ tests/workflow.test.ts (8 tests) 14ms
+ ✓ src/features/docgen/logic.test.ts (5 tests) 12ms
+ ✓ tests/eventStream.test.ts (14 tests) 15ms
+ ✓ src/features/coding/logic.test.ts (3 tests) 12ms
+ ✓ src/features/doc_intel/logic.test.ts (7 tests) 14ms
+ ✓ src/features/research/logic.test.ts (6 tests) 11ms
+ ✓ tests/password.test.ts (5 tests) 10ms
+ ✓ tests/format.test.ts (3 tests) 8ms
+ ✓ src/features/testing/logic.test.ts (5 tests) 10ms
+ ✓ src/features/ops/logic.test.ts (4 tests) 7ms
+ ✓ src/features/models/logic.test.ts (3 tests) 10ms
+ ✓ tests/api.test.ts (18 tests) 56ms
+ ✓ tests/StateChip.test.tsx (17 tests) 71ms
+ ✓ src/features/coding/CodingPanel.test.tsx (2 tests) 233ms
+ ✓ src/features/verify/VerifyPanel.test.tsx (2 tests) 259ms
+ ✓ src/features/ops/OpsPage.test.tsx (2 tests) 281ms
+ ✓ src/features/research/ResearchPanel.test.tsx (3 tests) 304ms
+ ✓ src/features/testing/TestingPanel.test.tsx (3 tests) 326ms
+ ✓ src/features/refine/RefinePanel.test.tsx (3 tests) 302ms
+ ✓ src/features/models/ModelsPage.test.tsx (2 tests) 343ms
+ ✓ src/features/docgen/DocsPanel.test.tsx (3 tests) 323ms
+ ✓ src/features/review/ReviewPanel.test.tsx (2 tests) 333ms
+ ✓ src/features/planning/PlanPanel.test.tsx (5 tests) 385ms
+ ✓ tests/useEventStream.test.tsx (4 tests) 559ms
+ ✓ tests/features.test.ts (3 tests) 5ms
+ ✓ tests/StopProjectButton.test.tsx (3 tests) 60ms
+
+ Test Files  35 passed (35)
+      Tests  230 passed (230)
+   Start at  23:27:38
+   Duration  4.23s (transform 4.78s, setup 0ms, import 13.97s, tests 4.28s, environment 23.76s)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   71.28 |    61.08 |   68.72 |   72.32 |                   
+ features          |     100 |      100 |     100 |     100 |                   
+  ....generated.ts |     100 |      100 |     100 |     100 |                   
+ features/coding   |   78.19 |       68 |      85 |   80.86 |                   
+  CodingPanel.tsx  |   88.13 |    70.37 |   95.45 |   96.07 | 39,249            
+  client.ts        |    4.34 |        0 |       0 |    4.76 | 11-34,40-52       
+  index.ts         |       0 |        0 |       0 |       0 |                   
+  logic.ts         |     100 |    83.33 |     100 |     100 | ...07-116,122-130 
+ ...ures/doc_intel |   34.95 |    21.17 |   35.52 |   30.76 |                   
+  ...entsPanel.tsx |    2.22 |        0 |       0 |    2.53 | 57-438            
+  SourceView.tsx   |       5 |        0 |       0 |    5.88 | 35-105            
+  client.ts        |    3.57 |        0 |       0 |       4 | 13-67             
+  index.ts         |       0 |        0 |       0 |       0 |                   
+  logic.ts         |     100 |    91.52 |     100 |     100 | 76,79,112-125     
+ features/docgen   |   77.93 |    59.93 |   72.72 |   78.84 |                   
+  ...tureGraph.tsx |      20 |        0 |       0 |      25 | 38-81             
+  DocsPanel.tsx    |   89.87 |    67.88 |   93.93 |   94.28 | 86,218,459,525    
+  Markdown.tsx     |   51.35 |    30.76 |   52.94 |   48.48 | 106-206           
+  client.ts        |       4 |        0 |       0 |    4.34 | 14-49,58-108      
+  index.ts         |       0 |        0 |       0 |       0 |                   
+  logic.ts         |   95.68 |    77.27 |     100 |   95.23 | 127-129,156-162   
+ features/echo     |     7.4 |        0 |       0 |    8.69 |                   
+  EchoPage.tsx     |   14.28 |        0 |       0 |      20 | 11-36             
+  EchoPanel.tsx    |       5 |        0 |       0 |    5.55 | 13-64             
+  index.ts         |       0 |        0 |       0 |       0 |                   
+ features/models   |   68.51 |     66.9 |   70.21 |   73.56 |                   
+  ModelsPage.tsx   |   85.18 |    73.46 |   81.48 |   88.63 | 51,71,175-178,324 
+  client.ts        |   23.52 |        0 |       0 |   30.76 | 11-44,50,52       
+  index.ts         |       0 |        0 |       0 |       0 |                   
+  logic.ts         |     100 |    79.31 |     100 |     100 | 12,32,34,43,52    
+ features/ops      |   71.09 |       60 |   69.23 |   74.31 |                   
+  OpsPage.tsx      |   82.92 |    63.23 |   74.35 |   86.11 | ...90,330,345,371 
+  client.ts        |   20.68 |        0 |       0 |      25 | 13-36,43,45       
+  index.ts         |       0 |        0 |       0 |       0 |                   
+  logic.ts         |     100 |    92.85 |     100 |     100 | 34                
+ features/planning |   66.25 |    45.49 |   60.93 |   65.01 |                   
+  PlanGraph.tsx    |    8.88 |        0 |       0 |   10.52 | 50-52,84-172      
+  PlanPanel.tsx    |    59.2 |    45.45 |   46.15 |   61.96 | ...06-590,630-659 
+  client.ts        |   15.78 |        0 |   33.33 |    14.7 | 23-54,61-89       
+  index.ts         |       0 |        0 |       0 |       0 |                   
+  logic.ts         |   96.42 |    82.75 |     100 |   98.43 | 242,246           
+ features/refine   |   75.89 |    73.97 |   79.22 |   77.34 |                   
+  RefinePanel.tsx  |   76.28 |    77.69 |      80 |   77.92 | ...94,125,133-152 
+  ScoreCurve.tsx   |     100 |    92.59 |     100 |     100 | 27-28             
+  client.ts        |    7.69 |        0 |       0 |    8.33 | 13-36,42-62       
+  index.ts         |       0 |        0 |       0 |       0 |                   
+  logic.ts         |   92.39 |    74.77 |   96.29 |   97.18 | 144,178           
+ features/research |   81.96 |    67.91 |   86.84 |   82.06 |                   
+  ...archPanel.tsx |   91.75 |    71.65 |    90.9 |   94.87 | 64,95,146-147     
+  client.ts        |       8 |        0 |       0 |    8.69 | 13-36,42-58       
+  index.ts         |       0 |        0 |       0 |       0 |                   
+  logic.ts         |   96.72 |       80 |     100 |   97.72 | 71                
+ features/review   |   79.16 |    62.32 |      86 |   80.95 |                   
+  ReviewPanel.tsx  |   92.55 |    65.71 |   97.14 |   96.34 | 104,237,394       
+  client.ts        |    4.16 |        0 |       0 |    4.54 | 14-49,55-96       
+  index.ts         |       0 |        0 |       0 |       0 |                   
+  logic.ts         |     100 |    84.61 |     100 |     100 | 66,90,101         
+ features/testing  |   72.13 |     65.5 |   80.43 |   72.97 |                   
+  TestingPanel.tsx |   87.01 |    67.08 |   92.85 |   88.88 | ...77,444,502,528 
+  client.ts        |       4 |        0 |       0 |    4.34 | 14-49,58-95       
+  index.ts         |       0 |        0 |       0 |       0 |                   
+  logic.ts         |     100 |    95.83 |     100 |     100 | 113               
+ features/verify   |   74.26 |    58.01 |   78.57 |   73.21 |                   
+  VerifyPanel.tsx  |   85.91 |    60.55 |   83.33 |   87.71 | ...52-157,218,228 
+  client.ts        |    4.34 |        0 |       0 |    4.76 | 12-35,41-54       
+  index.ts         |       0 |        0 |       0 |       0 |                   
+  logic.ts         |   92.85 |    68.42 |   93.33 |   91.17 | 68,80-85          
+ lib               |   75.87 |    75.37 |   66.21 |   78.21 |                   
+  api.ts           |   72.72 |    77.44 |   48.07 |   73.64 | ...41-352,363-364 
+  auth.tsx         |       0 |        0 |       0 |       0 | 1-90              
+  config.ts        |     100 |      100 |     100 |     100 |                   
+  documents.ts     |     100 |    89.47 |     100 |     100 | ...82,123,146-147 
+  eventStream.ts   |   92.85 |    88.88 |    92.3 |   96.42 | 136,180           
+  ...reRegistry.ts |     100 |      100 |     100 |     100 |                   
+  features.ts      |   85.29 |     77.5 |     100 |     100 | ...62-63,66-70,75 
+  format.ts        |     100 |      100 |     100 |     100 |                   
+  password.ts      |      95 |    91.66 |     100 |     100 | 41                
+  plain.ts         |     100 |    98.92 |     100 |     100 | 164               
+  preferences.tsx  |   11.11 |        0 |       0 |   12.19 | 19-42,59-97       
+  useApiQuery.ts   |   86.66 |       68 |   76.92 |   91.42 | 50-51,67          
+  ...ventStream.ts |   68.15 |    57.95 |   57.14 |   76.98 | ...50-151,227-247 
+  useNow.ts        |       0 |        0 |       0 |       0 | 1-12              
+  useUrlParam.ts   |    6.25 |        0 |       0 |    7.14 | 17-35             
+  workflow.ts      |   88.54 |    66.39 |   96.77 |   94.62 | 47-49,102,115     
+-------------------|---------|----------|---------|---------|-------------------
