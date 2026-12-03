@@ -1,0 +1,35 @@
+Command:
+.\backend\.venv\Scripts\pytest.exe tests\verify\test_layers.py tests\verify\test_verify_whitebox.py tests\verify\test_verify_mutation_killers.py -q --cov=hmap.agents.verify --cov-branch --cov-report=term-missing
+
+.................................................................        [100%]
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.11.18-final-0 _______________
+
+Name                                    Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------------------------------------
+src\hmap\agents\verify\agent.py           121      0     28      0   100%
+src\hmap\agents\verify\aggregate.py        72      0     30      0   100%
+src\hmap\agents\verify\benchmark.py        46      0      6      0   100%
+src\hmap\agents\verify\claims.py           46      0     12      0   100%
+src\hmap\agents\verify\compare.py          42      0     14      0   100%
+src\hmap\agents\verify\entail.py           79      0     18      0   100%
+src\hmap\agents\verify\hooks.py            42      0      8      0   100%
+src\hmap\agents\verify\independent.py      86      0     24      0   100%
+src\hmap\agents\verify\mechanical.py       31      0     14      0   100%
+src\hmap\agents\verify\model.py            94      0      0      0   100%
+src\hmap\agents\verify\pipeline.py         81      0     16      0   100%
+src\hmap\agents\verify\plugin.py            5      0      0      0   100%
+src\hmap\agents\verify\router.py          105      0     24      0   100%
+src\hmap\agents\verify\textual.py          42      0      6      0   100%
+-----------------------------------------------------------------------------------
+TOTAL                                     892      0    200      0   100%
+
+1 empty file skipped.
+65 passed in 7.97s
+
+Ruff (`ruff check src/hmap/agents/verify tests/verify`): All checks passed!
+Mypy (`mypy src/hmap/agents/verify`): Success: no issues found in 15 source files
+Backend collected tests (`pytest --collect-only -q`): 1881 tests collected in 15.29s
+Full Member 6 non-integration suite (`pytest tests/verify -m "not integration" -q`):
+  95 passed, 5 failed, 1 deselected, 1 xfailed in 77.01s
+  (4 LocalFSArtifactStore NTFS hardlink unlink PermissionError[WinError 5]; 1 POSIX 0o600 mode check)

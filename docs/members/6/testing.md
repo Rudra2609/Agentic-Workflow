@@ -26,3 +26,25 @@ Changed Member 1 tests: `tests/db/test_migrations.py` (migration 006 indexes), t
 
 Demos: `scripts/demo_sprint_6.sh` (memory, and on RabbitMQ + Postgres with agents in their own process when infra is
 up), `scripts/demo_chaos.sh` (3 rounds on `make demo`).
+
+---
+
+## White-Box & Mutation Testing (Member 6 Verification & Security)
+
+- **Mutation Testing Report:** See [`mutation-testing.md`](mutation-testing.md) and [`docs/testing/mutation testing/Member 6 - Om Sutariya/`](../../testing/mutation%20testing/Member%206%20-%20Om%20Sutariya/).
+- **White-Box Evidence Folder:** See [`docs/testing/whitebox testing/Member 6 - Om Sutariya/`](../../testing/whitebox%20testing/Member%206%20-%20Om%20Sutariya/).
+
+| Suite / Scope | Command | Latest Observed Result | Coverage |
+|---|---|---|---|
+| **Member 6 White-Box + Killers** (`test_layers.py` + `test_verify_whitebox.py` + `test_verify_mutation_killers.py`) | `uv run pytest tests/verify/test_layers.py tests/verify/test_verify_whitebox.py tests/verify/test_verify_mutation_killers.py -q --cov=hmap.agents.verify --cov-branch` | **65 passed** in 7.97s (`12` white-box + `21` mutation-killer items added) | **100%** statements (`892/892`), **100%** branches (`200/200`) across all 14 `hmap.agents.verify` modules |
+| **Member 6 AST Mutation Testing** (`hmap.agents.verify.*`, 13 logic modules) | Windows AST `MetaPathFinder` engine (`908` mutants across 4 iterative waves) | **811 / 908 killed+timeout (`89.3%`)** (`805` killed, `6` timeout, `97` survived — up from `46.3%` in Run 1) | `100.0%` on `claims`, `mechanical`, `entail`, `independent`, `model`; `100%` non-equiv on `textual` |
+| **Full Member 6 Non-Integration** (`tests/verify -m "not integration"`) on Windows | `uv run pytest tests/verify -m "not integration" -q` | **95 passed, 5 failed, 1 deselected, 1 xfailed** in 77.01s | All 5 failures are Windows-only OS incompatibilities in shared `LocalFSArtifactStore` / POSIX `0o600` (see below) |
+| **Backend Test Collection & Static Checks** | `pytest --collect-only -q`, `ruff check`, `mypy src/hmap/agents/verify` | **1,881 tests collected** (`1,848` prior + `33` Member 6 tests); `ruff` `0` issues; `mypy` `0` issues (15 files) | Baseline repo snapshot (`docs/testing/`): `1,754` backend tests at `91.1%` stmts / `82.6%` branches |
+| **Frontend Vitest Suite** | `cd frontend && npm run test:coverage` | **35 test files passed, 230 passed** in 4.23s | Overall: `71.28%` Stmts / `61.08%` Branch; `features/verify`: `74.26%` Stmts (`VerifyPanel.tsx` `85.91%`, `logic.ts` `92.85%`) |
+
+### Windows Environment Findings (Observed, Non-Member-6 Root Causes)
+
+1. **`LocalFSArtifactStore.write_once` on Windows NTFS (`backend/src/hmap/services/artifact/local.py:44-56`):** Marks `path` read-only (`0o444`) while a hardlinked `tmp` path still exists, then calls `tmp.unlink()`. On Windows NTFS both hardlinks share the read-only attribute, causing `PermissionError: [WinError 5] Access is denied` on every `LocalFSArtifactStore.put()` (accounting for 4 of the 5 Windows failures in `tests/verify`). Member 6 white-box tests use `HmapSystem.in_memory()` (`InMemoryArtifactStore`) for cross-platform determinism without modifying Member 1's artifact service.
+2. **POSIX Keyring Mode (`backend/tests/verify/security/test_security_layer.py::test_keyring_file_is_private_and_shared`):** Asserts `stat.S_IMODE(...) == 0o600` (`384`), which returns `0o666` (`438`) on Windows without POSIX permission bits.
+3. **`mutmut 3.8.1` on Windows:** Calls `os.fork()`, which is POSIX-only; Member 6 mutation testing ran via an equivalent single-site AST `MetaPathFinder` engine across identical operator categories in isolated child subprocesses.
+
